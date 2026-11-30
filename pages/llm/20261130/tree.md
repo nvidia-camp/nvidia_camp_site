@@ -1,7 +1,7 @@
 # Day31 강의구조와 핵심설명 · FastAPI & LangChain Integration
 
 - 원자료: `Day31_20261130.html` · 2026.11.30 (월) · Day 31 · 생성형 AI·LLM 및 RAG 엔지니어링
-- 범위: 표지·목차 2개, 8교시 48개 화면. 총 50개 화면
+- 범위: 표지·목차 2개, 8교시 51개 화면. 총 53개 화면
 - 교시는 HTML의 Chapter 01~08에 대응하며 교시 제목은 `chapters[].name` 원문 표기
 - 교시 아래 학습 주제와 ‘도입’ 묶음은 정리를 위해 붙인 편집 표현. 화면 제목은 원문 유지
 
@@ -18,6 +18,7 @@ FastAPI & LangChain Integration
 │  │  └─ 3일간 하나의 AI Agent 서비스를 완성합니다
 │  ├─ Layer 설계와 구현 순서
 │  │  ├─ Layer를 나누는 이유는 무엇일까요?
+│  │  ├─ Layer의 책임을 공간으로 나누어 봅니다
 │  │  └─ 프로젝트를 어떤 순서로 구현해야 할까요?
 │  └─ 실습
 │     └─ 실습 01 안내 · 프로젝트 구조와 환경 확인
@@ -46,8 +47,10 @@ FastAPI & LangChain Integration
 │  ├─ 기존 DB와 데이터 접근 계층
 │  │  ├─ 기존 6종 보고서 DB를 그대로 사용합니다
 │  │  ├─ Repository Pattern · SQL을 한 곳에서 관리합니다
-│  │  └─ Connection Pool과 Read-only Transaction
+│  │  ├─ Connection Pool과 Read-only Transaction
+│  │  └─ Connection은 어떻게 대여되고 반환될까요?
 │  ├─ Vector 검색과 Document 변환
+│  │  ├─ 질문은 어떻게 Vector가 되고 후보 보고서가 될까요?
 │  │  ├─ CUDA E5와 pgvector는 어떻게 연결되나요?
 │  │  └─ SQL Row를 LangChain Document로 변환합니다
 │  └─ 실습
@@ -143,6 +146,13 @@ FastAPI & LangChain Integration
 - Core(`core/`)는 Settings·Runtime·Model Factory 담당, 공통 의존 객체의 생성과 수명 관리
 - 호출 방향은 API → Service → RAG → Repository·Model
 - Layer 구조는 FastAPI가 강제하는 규칙이 아닌 유지보수와 검증을 위한 설계 선택
+
+##### Layer의 책임을 공간으로 나누어 봅니다
+
+- 요청·업무·AI·데이터 접근·공통 설정의 책임을 분리해 유지보수와 테스트 용이
+- Core는 요청마다 통과하는 순차 처리 단계가 아닌 공통 객체 구성·관리 영역
+- PostgreSQL과 LLM API는 FastAPI Application 밖의 외부 연계
+- Service는 동일한 업무 기능을 API와 이후 Tool에서 재사용
 
 ##### 프로젝트를 어떤 순서로 구현해야 할까요?
 
@@ -365,7 +375,20 @@ FastAPI & LangChain Integration
 - 운영에서는 DB Role의 `SELECT` 권한과 접근 범위도 별도 제한
 - Read-only는 사용자 인증과 별개의 정책
 
+##### Connection은 어떻게 대여되고 반환될까요?
+
+- Engine은 재사용, 요청마다 짧은 읽기 전용 Transaction으로 Connection 대여·반환
+- 반환은 Pool에 돌려주는 동작, 매 요청마다 DB 접속을 새로 생성한다는 뜻이 아님
+- 시연의 4개 슬롯은 교육용 고정값, 실제 Pool의 대기·overflow 정책은 설정에 따름
+
 #### Vector 검색과 Document 변환
+
+##### 질문은 어떻게 Vector가 되고 후보 보고서가 될까요?
+
+- 질문 Embedding은 GPU의 E5에서 생성(384차원·L2 정규화)
+- 기존 보고서 Vector와의 비교는 PostgreSQL(pgvector)에서 수행
+- 유효성·Category·ID 필터 후 Cosine Distance 오름차순으로 후보 문서 반환
+- 그림은 저차원 개념도, 실제 후보는 화면상 위치가 아닌 Cosine Distance와 유효성 조건으로 결정
 
 ##### CUDA E5와 pgvector는 어떻게 연결되나요?
 
