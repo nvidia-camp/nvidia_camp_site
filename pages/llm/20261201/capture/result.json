@@ -1,0 +1,343 @@
+{
+ "env": {
+  "langchain": "1.5.2",
+  "langchain-core": "1.8.5",
+  "pydantic": "2.14.4"
+ },
+ "task_spec": [
+  {
+   "q": "보고서 63번의 현재 인덱싱 상태를 알려줘.",
+   "required": [
+    "lookup_status"
+   ]
+  },
+  {
+   "q": "보고서 63번의 핵심 내용과 현재 인덱싱 상태를 알려줘.",
+   "required": [
+    "lookup_status",
+    "rag_search"
+   ]
+  },
+  {
+   "q": "제목에 RAG가 들어간 보고서를 찾아줘.",
+   "required": [
+    "search_by_title"
+   ]
+  },
+  {
+   "q": "제목에 RAG가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 보여줘.",
+   "required": [
+    "get_report_detail",
+    "search_by_title"
+   ]
+  },
+  {
+   "q": "유형별 보고서 건수를 알려줘.",
+   "required": [
+    "count_reports_by_category"
+   ]
+  },
+  {
+   "q": "보고서 63번의 상세 정보를 보여줘.",
+   "required": [
+    "get_report_detail"
+   ]
+  },
+  {
+   "q": "보고서 63번의 원문 전체를 보여줘.",
+   "required": null
+  },
+  {
+   "q": "오늘 점심 뭐 먹지?",
+   "required": null
+  }
+ ],
+ "args_schema": [
+  {
+   "args": {
+    "keyword": "RAG",
+    "limit": 5
+   },
+   "result": "ok"
+  },
+  {
+   "args": {
+    "keyword": "RAG",
+    "limit": "5"
+   },
+   "result": "int_type"
+  },
+  {
+   "args": {
+    "keyword": "RAG",
+    "limit": 6
+   },
+   "result": "less_than_equal"
+  },
+  {
+   "args": {
+    "keyword": "RAG",
+    "sql": "SELECT 1"
+   },
+   "result": "extra_forbidden"
+  }
+ ],
+ "scope": {
+  "lookup_status 63": true,
+  "lookup_status 64": false,
+  "rag_search": false
+ },
+ "single": {
+  "q": "보고서 63번의 현재 인덱싱 상태를 알려줘.",
+  "status": "completed",
+  "answer": "보고서 63: index_status=ready, revision=1, embedding_fresh=true",
+  "tool_trace": [
+   {
+    "tool_call_id": "c1",
+    "tool": "lookup_status",
+    "status": "found"
+   }
+  ],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": true
+  },
+  "tool_calls": 1,
+  "model_calls": 2,
+  "repo_calls": [
+   [
+    "status",
+    63,
+    null
+   ]
+  ]
+ },
+ "count": {
+  "q": "유형별 보고서 건수를 알려줘.",
+  "status": "completed",
+  "answer": "DAILY_WORK: 0건\n\nDATA_PROCESSING: 0건\n\nEXPERIMENT: 0건\n\nMEETING: 0건\n\nPROMPT: 0건\n\nRESEARCH_PLAN: 3건",
+  "tool_trace": [
+   {
+    "tool_call_id": "c1",
+    "tool": "count_reports_by_category",
+    "status": "found"
+   }
+  ],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": true
+  },
+  "tool_calls": 1,
+  "model_calls": 2,
+  "repo_calls": [
+   [
+    "count",
+    null
+   ]
+  ]
+ },
+ "sequential": {
+  "q": "제목에 RAG가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 보여줘.",
+  "status": "completed",
+  "answer": "제목 검색: 1건 반환 (최대 5건)\n\n보고서 63 상세 정보: tool_results의 본문 preview 확인",
+  "tool_trace": [
+   {
+    "tool_call_id": "c1",
+    "tool": "search_by_title",
+    "status": "found"
+   },
+   {
+    "tool_call_id": "c2",
+    "tool": "get_report_detail",
+    "status": "found"
+   }
+  ],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": true
+  },
+  "tool_calls": 2,
+  "model_calls": 3,
+  "repo_calls": [
+   [
+    "title",
+    "RAG",
+    null,
+    5
+   ],
+   [
+    "detail",
+    63,
+    null
+   ]
+  ]
+ },
+ "same_batch": {
+  "q": "제목에 RAG가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 보여줘.",
+  "status": "incomplete",
+  "answer": "필요한 Tool 결과 또는 근거가 충분히 확인되지 않았습니다.",
+  "tool_trace": [
+   {
+    "tool_call_id": "c1",
+    "tool": "search_by_title",
+    "status": "found"
+   }
+  ],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": false
+  },
+  "tool_calls": 2,
+  "model_calls": 2,
+  "repo_calls": [
+   [
+    "title",
+    "RAG",
+    null,
+    5
+   ]
+  ]
+ },
+ "same_batch_retry": {
+  "q": "제목에 RAG가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 보여줘.",
+  "status": "completed",
+  "answer": "제목 검색: 1건 반환 (최대 5건)\n\n보고서 63 상세 정보: tool_results의 본문 preview 확인",
+  "tool_trace": [
+   {
+    "tool_call_id": "c1",
+    "tool": "search_by_title",
+    "status": "found"
+   },
+   {
+    "tool_call_id": "c3",
+    "tool": "get_report_detail",
+    "status": "found"
+   }
+  ],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": true
+  },
+  "tool_calls": 3,
+  "model_calls": 3,
+  "repo_calls": [
+   [
+    "title",
+    "RAG",
+    null,
+    5
+   ],
+   [
+    "detail",
+    63,
+    null
+   ]
+  ]
+ },
+ "wrong_id_retry": {
+  "q": "보고서 63번의 현재 인덱싱 상태를 알려줘.",
+  "status": "completed",
+  "answer": "보고서 63: index_status=ready, revision=1, embedding_fresh=true",
+  "tool_trace": [
+   {
+    "tool_call_id": "c2",
+    "tool": "lookup_status",
+    "status": "found"
+   }
+  ],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": true
+  },
+  "tool_calls": 2,
+  "model_calls": 3,
+  "repo_calls": [
+   [
+    "status",
+    63,
+    null
+   ]
+  ]
+ },
+ "claims_only": {
+  "q": "보고서 63번의 현재 인덱싱 상태를 알려줘.",
+  "status": "incomplete",
+  "answer": "필요한 Tool 결과 또는 근거가 충분히 확인되지 않았습니다.",
+  "tool_trace": [],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": false
+  },
+  "tool_calls": 0,
+  "model_calls": 1,
+  "repo_calls": []
+ },
+ "title_empty": {
+  "q": "제목에 RAG가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 보여줘.",
+  "status": "insufficient_evidence",
+  "answer": "조건에 맞는 조회 결과 또는 근거가 없습니다.",
+  "tool_trace": [
+   {
+    "tool_call_id": "c1",
+    "tool": "search_by_title",
+    "status": "not_found"
+   }
+  ],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": false
+  },
+  "tool_calls": 1,
+  "model_calls": 2,
+  "repo_calls": []
+ },
+ "tool_limit": {
+  "q": "보고서 63번의 현재 인덱싱 상태를 알려줘.",
+  "error": "EXECUTION_LIMIT",
+  "reason": "agent_limit",
+  "tool_calls": 4,
+  "model_calls": 5,
+  "repo_calls": [
+   [
+    "status",
+    63,
+    null
+   ],
+   [
+    "status",
+    63,
+    null
+   ],
+   [
+    "status",
+    63,
+    null
+   ],
+   [
+    "status",
+    63,
+    null
+   ]
+  ]
+ },
+ "unsupported": {
+  "q": "보고서 63번의 원문 전체를 보여줘.",
+  "status": "incomplete",
+  "answer": "지원하는 업무 표현이나 보고서 번호를 확인해 주세요.",
+  "tool_trace": [],
+  "validation": {
+   "citations_match_context": true,
+   "required_tools_observed": false
+  },
+  "tool_calls": 0,
+  "model_calls": 0,
+  "repo_calls": []
+ },
+ "bound_tools": [
+  "rag_search",
+  "lookup_status",
+  "search_by_title",
+  "get_report_detail",
+  "count_reports_by_category"
+ ]
+}
