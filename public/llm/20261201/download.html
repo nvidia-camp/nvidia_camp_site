@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day32 · LangChain Agent &amp; Tool Control</title>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root {
+  --color-primary: #142849; --color-heading: #1C2B40; --color-text: #222F44; --color-muted: #52667E;
+  --color-canvas: #F9FBFE; --color-surface: #FFFFFF; --color-soft: #F0F6FD; --color-border: #D8E4F2;
+  --on-primary: #FFFFFF;
+  --in-bg: #E9F3FC; --in-fg: #245C9C;      /* 입력·검색·구성 */
+  --gen-bg: #F1ECFA; --gen-fg: #5B3F8C;    /* 생성 */
+  --out-bg: #E9F5EE; --out-fg: #2E6B45;    /* 확인·승인 */
+  --hum-bg: #FFF3D8; --hum-fg: #7A4F0E;    /* 사람·검증·주의 */
+  --bad-bg: #FBEDE6; --bad-fg: #8A4B2A;    /* 오류·중단 */
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-code: Consolas, "SFMono-Regular", Menlo, "Malgun Gothic", monospace;
+  --radius-card: 1rem; --radius-control: .75rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+    --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C; --on-primary: #0E1626;
+    --in-bg: #1C3352; --in-fg: #A9CDF5; --gen-bg: #2B2342; --gen-fg: #CDB8F2;
+    --out-bg: #183526; --out-fg: #9BD8B2; --hum-bg: #3A2E14; --hum-fg: #F2D28B;
+    --bad-bg: #3A2219; --bad-fg: #F0B79A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+  --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C; --on-primary: #0E1626;
+  --in-bg: #1C3352; --in-fg: #A9CDF5; --gen-bg: #2B2342; --gen-fg: #CDB8F2;
+  --out-bg: #183526; --out-fg: #9BD8B2; --hum-bg: #3A2E14; --hum-fg: #F2D28B;
+  --bad-bg: #3A2219; --bad-fg: #F0B79A;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-text); font: 400 1rem/1.7 var(--font-body); word-break: keep-all; overflow-wrap: break-word; }
+main { max-width: 64rem; margin-inline: auto; padding: 2.5rem 1.5rem 4.5rem; display: grid; gap: 2.2rem; }
+h1, h2, h3 { color: var(--color-heading); margin: 0; line-height: 1.35; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.3rem); letter-spacing: -.02em; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--color-primary); }
+a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--color-soft); color: var(--color-heading); padding: .05rem .35rem; border-radius: .35rem; }
+section { display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1rem; }
+
+/* 머리말 */
+.eyebrow { font-size: .875rem; font-weight: 700; color: var(--color-muted); }
+.head { display: grid; gap: .7rem; }
+.lead { font-size: 1.05rem; max-width: 50rem; }
+.jump { display: flex; flex-wrap: wrap; gap: .4rem .6rem; }
+.jump a { font-size: .88rem; font-weight: 700; text-decoration: none; color: var(--color-heading); border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 999px; padding: .2rem .8rem; }
+.jump a:hover { border-color: var(--color-primary); }
+
+/* 구역: 하나의 덩어리로 구분 */
+.blk { background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 1.25rem; padding: 1.5rem 1.5rem 1.7rem; gap: 1.2rem; }
+.blk-h { display: grid; gap: .55rem; padding-bottom: 1rem; border-bottom: 2px solid var(--color-border); }
+.blk-t { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.no { font: 800 .85rem var(--font-code); color: var(--on-primary); background: var(--color-primary); border-radius: .45rem; padding: .12rem .6rem; }
+.tag { display: inline-block; font-size: .78rem; font-weight: 800; color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 999px; padding: .05rem .6rem; margin-left: .2rem; vertical-align: middle; white-space: nowrap; }
+.def { max-width: 50rem; }
+.def b { color: var(--color-heading); }
+.lesson { border-left: 4px solid var(--color-primary); background: var(--color-surface); border-radius: 0 var(--radius-control) var(--radius-control) 0; padding: .7rem 1rem; font-weight: 700; color: var(--color-heading); }
+.fig { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+
+/* 흐름도 */
+.flow { display: grid; gap: 1rem; align-items: stretch; }
+.flow.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flow.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.node { position: relative; display: grid; gap: .15rem; align-content: start; text-align: center; color: var(--color-text); border: 2px solid var(--color-border); border-radius: .8rem; padding: .7rem .5rem; background: var(--color-surface); min-width: 0; }
+.node strong { color: var(--color-heading); font-size: .98rem; }
+.node span { font-size: .82rem; color: var(--color-muted); line-height: 1.45; }
+.node code { background: transparent; color: inherit; padding: 0; font-weight: 800; }
+.node:not(:last-child)::after { content: "→"; position: absolute; right: -.9rem; top: 50%; transform: translateY(-50%); color: var(--color-muted); font-weight: 800; z-index: 1; line-height: 1; }
+.node.in { background: var(--in-bg); border-color: var(--in-fg); }
+.node.in strong { color: var(--in-fg); }
+.node.gen { background: var(--gen-bg); border-color: var(--gen-fg); }
+.node.gen strong { color: var(--gen-fg); }
+.node.out { background: var(--out-bg); border-color: var(--out-fg); }
+.node.out strong { color: var(--out-fg); }
+.node.hum { background: var(--hum-bg); border-color: var(--hum-fg); }
+.node.hum strong { color: var(--hum-fg); }
+.node.pri { background: var(--color-primary); border-color: var(--color-primary); }
+.node.pri strong { color: var(--on-primary); }
+.node.pri span { color: var(--on-primary); opacity: .88; }
+
+/* 카드 묶음 */
+.box2, .box3 { display: grid; gap: .6rem; }
+.box2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.box3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bx { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: .8rem; padding: .75rem .95rem; display: grid; gap: .25rem; align-content: start; min-width: 0; }
+.bx p { font-size: .92rem; }
+.bx b { color: var(--color-heading); }
+.bx.keep { border-left: 4px solid var(--in-fg); }
+.bx.add { border-left: 4px solid var(--out-fg); }
+.bx.warn { border-left: 4px solid var(--hum-fg); }
+.bx.stop { border-left: 4px solid var(--bad-fg); }
+.bx code, .lesson code, .def code { overflow-wrap: anywhere; }
+
+.foot { display: grid; gap: .3rem; font-size: .85rem; color: var(--color-muted); border-top: 1px solid var(--color-border); padding-top: 1rem; }
+
+@media (max-width: 760px) {
+  .flow { gap: 1.15rem; }
+  .flow.n3, .flow.n4, .box2, .box3 { grid-template-columns: 1fr; }
+  .node:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -1.1rem; transform: translateX(50%); }
+  .blk { padding: 1.1rem 1rem 1.3rem; }
+}
+
+/* Day31·32: 5단 흐름·표·코드·접힘 */
+.flow.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tw { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: .55rem .85rem; border-bottom: 1px solid var(--color-border); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl th { font-size: .82rem; font-weight: 800; color: var(--color-muted); background: var(--color-soft); }
+.tbl b { color: var(--color-heading); }
+.tbl td { overflow-wrap: break-word; }
+.tbl code { overflow-wrap: anywhere; }
+.tbl .nw, .tbl .nw code, .tbl .st { white-space: nowrap; }
+.st { display: inline-block; font: 800 .8rem var(--font-code); border-radius: .4rem; padding: .05rem .45rem; margin-right: .3rem; }
+.st.ok { background: var(--out-bg); color: var(--out-fg); }
+.st.bad { background: var(--bad-bg); color: var(--bad-fg); }
+.st.warn { background: var(--hum-bg); color: var(--hum-fg); }
+pre { margin: 0; font: .86rem/1.6 var(--font-code); color: var(--color-heading); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1rem 1.1rem; overflow-x: auto; }
+.note { font-size: .88rem; color: var(--color-muted); }
+.more { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius-control); padding: .6rem 1rem; }
+.more summary { cursor: pointer; font-weight: 800; color: var(--color-heading); }
+.more-b { display: grid; gap: .6rem; padding-top: .7rem; font-size: .93rem; }
+@media (max-width: 760px) {
+  .flow.n5 { grid-template-columns: 1fr; }
+  .tbl { min-width: 34rem; }
+  .tbl code { overflow-wrap: normal; }
+}
+</style>
+
+</head>
+<body>
+<main>
+
+<header class="head">
+  <p class="eyebrow">Day32 · 2026.12.01 · 생성형 AI·LLM 및 RAG 엔지니어링</p>
+  <h1>LangChain Agent &amp; Tool Control</h1>
+  <p class="lead">어제의 Backend를 유지하고 단일 Agent의 Tool을 2개에서 5개로 늘립니다. 모델은 Tool Call을 제안하고, 서버가 실행 범위·횟수·완료 여부를 결정합니다(<code>POST /api/v1/agent/ask</code>).</p>
+  <div class="fig" role="group" aria-label="3일 일정에서 오늘의 위치">
+    <div class="flow n4">
+      <div class="node"><strong>Day30</strong><span>개인 프로젝트 · 2-Tool Agent</span></div>
+      <div class="node"><strong>Day31</strong><span>FastAPI 기반 Direct RAG</span></div>
+      <div class="node pri"><strong>Day32 · 오늘</strong><span>단일 Agent + 5개 Tool</span></div>
+      <div class="node"><strong>Day33</strong><span>Frontend + Backend 통합</span></div>
+    </div>
+  </div>
+  <div class="fig" role="group" aria-label="질문 한 건이 지나가는 경로">
+    <div class="flow n5">
+      <div class="node in"><strong>TaskSpec</strong><span>질문 → 허용 Tool 결정</span></div>
+      <div class="node gen"><strong>Model</strong><span><code>tool_calls</code> 제안</span></div>
+      <div class="node hum"><strong>Schema · Scope</strong><span>인수 형식 · 업무 범위 검사</span></div>
+      <div class="node in"><strong>Tool</strong><span>실행 → Ledger · ToolMessage</span></div>
+      <div class="node out"><strong>Validator</strong><span>증거 대조 → <code>status</code></span></div>
+    </div>
+    <p class="note">Model → 검사 → Tool은 필요한 만큼 반복됩니다. 모델이 더 이상 <code>tool_calls</code>를 내지 않으면 Validator로 넘어갑니다.</p>
+  </div>
+  <nav class="jump" aria-label="구역 이동">
+    <a href="#tools">5개 Tool</a><a href="#schema">Tool Schema</a><a href="#sql">SQL Tool</a><a href="#select">등록 · 선택</a><a href="#multi">Multi-step</a><a href="#control">실행 제어</a><a href="#finish">완료 판단</a><a href="#next">종합 · 내일 연결</a>
+  </nav>
+</header>
+
+<section id="tools" class="blk" aria-labelledby="tools-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="tools-h">Agent Architecture</h2><span class="tag">1교시</span></div></div>
+  <p class="def"><b>Tool</b>은 모델이 호출할 수 있도록 제공한 제한된 업무 기능입니다. <b>Agent</b>는 모델이 질문에 맞는 Tool을 고르고 결과를 보며 다음 행동을 정하는 구조입니다. 다섯 개의 Agent가 아니라 Agent 하나에 Tool 다섯 개를 등록합니다.</p>
+  <div class="tw"><table class="tbl" aria-label="5개 Tool">
+    <thead><tr><th>Tool</th><th>하는 일</th><th>실행하는 코드</th></tr></thead>
+    <tbody>
+      <tr><td><code>rag_search</code></td><td>의미 기반 검색 · 요약</td><td><code>RagService.run</code> (어제 만든 RAG)</td></tr>
+      <tr><td><code>lookup_status</code></td><td>ID의 인덱싱 상태 · Revision</td><td><code>Repository.lookup</code></td></tr>
+      <tr><td><code>search_by_title</code> <span class="st ok">신규</span></td><td>제목에 포함된 문자열 검색, 최대 5건</td><td>Repository 고정 SELECT</td></tr>
+      <tr><td><code>get_report_detail</code> <span class="st ok">신규</span></td><td>ID의 상세 정보, 본문 앞 3,000자</td><td>Repository 고정 SELECT</td></tr>
+      <tr><td><code>count_reports_by_category</code> <span class="st ok">신규</span></td><td>유형별 등록 건수</td><td>Repository 집계 SELECT</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box2" role="group" aria-label="유지하는 것과 바꾸는 것">
+    <div class="bx keep"><h3>유지</h3><p>Runtime · FastAPI · Direct RAG · E5 · Cross-Encoder · pgvector · 기존 DB</p></div>
+    <div class="bx add"><h3>오늘 추가·변경</h3><p>SQL Tool 3개 · TaskSpec · RequestScope · Validator · Trace · <code>tool_results</code></p></div>
+  </div>
+  <p class="lesson">등록한 Tool 수와 실제 실행한 Tool 수는 다릅니다. 기능이 이미 정해진 단순 조회는 Agent보다 일반 API가 맞을 수 있습니다.</p>
+</section>
+
+<section id="schema" class="blk" aria-labelledby="schema-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="schema-h">Tool Design &amp; Schema</h2><span class="tag">2교시</span></div></div>
+  <p class="def">Tool은 Name · Description · Input Schema · Output Contract로 정의합니다. 모델이 만든 인수도 외부 입력이므로 <b><code>args_schema</code></b>(Pydantic 모델)로 검증합니다.</p>
+  <pre aria-label="TitleSearchInput"># Contract: extra='forbid', strict=True
+class TitleSearchInput(Contract):
+    # 공백 제거 후 1~100자
+    keyword: Keyword
+    category_code: Category | None = None
+    limit: Annotated[StrictInt, Field(ge=1, le=5)] = 5</pre>
+  <div class="tw"><table class="tbl" aria-label="TitleSearchInput 검증 결과">
+    <thead><tr><th>모델이 제안한 인수</th><th>Schema 검증</th></tr></thead>
+    <tbody>
+      <tr><td><code>{"keyword": "RAG", "limit": 5}</code></td><td><span class="st ok">통과</span></td></tr>
+      <tr><td><code>{"keyword": "RAG", "limit": "5"}</code></td><td><span class="st bad">거절</span> <code>int_type</code> · 문자열을 정수로 바꾸지 않음</td></tr>
+      <tr><td><code>{"keyword": "RAG", "limit": 6}</code></td><td><span class="st bad">거절</span> <code>less_than_equal</code> · 1~5 초과</td></tr>
+      <tr><td><code>{"keyword": "RAG", "sql": "SELECT 1"}</code></td><td><span class="st bad">거절</span> <code>extra_forbidden</code> · 선언 안 된 필드</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tw"><table class="tbl" aria-label="RequestScope.allows 결과">
+    <thead><tr><th>질문: 보고서 63번의 현재 인덱싱 상태를 알려줘.</th><th><code>RequestScope.allows()</code></th></tr></thead>
+    <tbody>
+      <tr><td><code>lookup_status(report_id=63)</code></td><td><span class="st ok">True</span></td></tr>
+      <tr><td><code>lookup_status(report_id=64)</code> 형식은 맞지만 다른 ID</td><td><span class="st bad">False</span></td></tr>
+      <tr><td><code>rag_search(…)</code> 이 질문에 필요 없는 Tool</td><td><span class="st bad">False</span></td></tr>
+    </tbody>
+  </table></div>
+  <div class="box2" role="group" aria-label="모델 인수와 서버가 주입하는 값">
+    <div class="bx keep"><h3>모델이 채우는 값</h3><p><code>keyword</code> · <code>report_id</code> · <code>category_code</code> · <code>limit</code></p></div>
+    <div class="bx add"><h3>서버가 넣는 값</h3><p><code>tool_call_id</code>는 SDK가 <code>InjectedToolCallId</code>로, Repository · Scope · Meter는 Tool Factory가 Closure로 넣습니다. 모델이 보는 Schema에는 없습니다.</p></div>
+  </div>
+  <p class="lesson">Schema는 인수의 형식을, RequestScope는 현재 업무의 범위를 검사합니다. 둘 다 사용자 인증이나 권한 검사는 아닙니다.</p>
+</section>
+
+<section id="sql" class="blk" aria-labelledby="sql-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="sql-h">SQL Tool Implementation</h2><span class="tag">3교시</span></div></div>
+  <p class="def">모델은 SQL을 만들지 않습니다. Repository의 <b>고정 SELECT</b>에 값만 <b>bind parameter</b>(<code>:keyword</code>처럼 값을 따로 넘기는 자리)로 전달하고, 읽기 전용 Transaction에서 실행합니다.</p>
+  <pre aria-label="search_by_title의 SELECT">-- search_by_title: %와 _도 문자 그대로 검색
+SELECT report_id, title, category_code
+FROM public.report_read_view
+WHERE strpos(lower(title), lower(:keyword)) &gt; 0
+  AND (CAST(:cat AS text) IS NULL OR category_code = :cat)
+ORDER BY report_id ASC LIMIT :limit</pre>
+  <pre aria-label="get_report_detail의 SELECT">-- get_report_detail: 본문은 앞 3,000자만
+SELECT report_id, title, category_code, revision,
+       left(content, 3000) AS content_preview,
+       char_length(content) &gt; 3000 AS truncated
+FROM public.report_read_view
+WHERE report_id = :rid
+  AND (CAST(:cat AS text) IS NULL OR category_code = :cat)</pre>
+  <pre aria-label="count_reports_by_category의 SELECT">-- count_reports_by_category: 0건인 Category도 남김
+SELECT c.code AS category_code, COUNT(r.report_id) AS report_count
+FROM public.report_categories c
+LEFT JOIN public.reports r ON r.category_id = c.category_id
+WHERE (CAST(:cat AS text) IS NULL OR c.code = :cat)
+GROUP BY c.code ORDER BY c.code</pre>
+  <div class="tw"><table class="tbl" aria-label="LEFT JOIN에서 COUNT 비교">
+    <thead><tr><th>Category (보고서 수)</th><th><code>COUNT(*)</code></th><th><code>COUNT(r.report_id)</code></th></tr></thead>
+    <tbody>
+      <tr><td>RESEARCH_PLAN (3)</td><td>3</td><td>3</td></tr>
+      <tr><td>EXPERIMENT (2)</td><td>2</td><td>2</td></tr>
+      <tr><td>MEETING (0)</td><td><b>1</b></td><td><b>0</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="note">교육용 고정 행 5개를 메모리 SQLite에 넣고 같은 LEFT JOIN으로 집계한 결과입니다. 매칭이 없는 Category도 NULL Row 하나가 남아 <code>COUNT(*)</code>는 1이 됩니다.</p>
+  <p class="lesson">제목 검색 0건은 <code>not_found</code>, 집계 0건은 정상 결과, DB 장애는 오류입니다. <code>LIMIT 5</code>는 반환 행 수이지 전체 일치 건수가 아닙니다.</p>
+</section>
+
+<section id="select" class="blk" aria-labelledby="select-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="select-h">Tool Registration &amp; Selection</h2><span class="tag">4교시</span></div></div>
+  <p class="def"><b><code>create_agent</code></b>는 모델 호출과 Tool 실행을 반복하는 구조를 만듭니다. 등록만으로 SQL이나 GPU 추론이 실행되지는 않고, <code>invoke()</code>에서 모델이 Tool Call을 제안할 때 실행됩니다.</p>
+  <pre aria-label="create_agent 호출 (핵심 인자)">agent = create_agent(
+    model=self.model_factory(),
+    # 5개 Tool 모두 등록
+    tools=tools,
+    # 영속 Memory 없음
+    checkpointer=False,
+    # 뒤에 붙는 Context k 안내는 생략
+    system_prompt=SYSTEM,
+    middleware=middleware)</pre>
+  <div class="tw"><table class="tbl" aria-label="task_spec 실행 결과">
+    <thead><tr><th>질문</th><th><code>task_spec()</code>이 허용한 Tool</th></tr></thead>
+    <tbody>
+      <tr><td>보고서 63번의 현재 인덱싱 상태를 알려줘.</td><td><code>lookup_status</code></td></tr>
+      <tr><td>보고서 63번의 핵심 내용과 현재 인덱싱 상태를 알려줘.</td><td><code>rag_search</code> + <code>lookup_status</code></td></tr>
+      <tr><td>제목에 RAG가 들어간 보고서를 찾아줘.</td><td><code>search_by_title</code></td></tr>
+      <tr><td>제목에 RAG가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 보여줘.</td><td><code>search_by_title</code> + <code>get_report_detail</code></td></tr>
+      <tr><td>유형별 보고서 건수를 알려줘.</td><td><code>count_reports_by_category</code></td></tr>
+      <tr><td>보고서 63번의 상세 정보를 보여줘.</td><td><code>get_report_detail</code></td></tr>
+      <tr><td>보고서 63번의 원문 전체를 보여줘.</td><td><span class="st warn">없음</span> <code>incomplete</code> · 모델 호출 0회</td></tr>
+      <tr><td>오늘 점심 뭐 먹지?</td><td><span class="st warn">없음</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="lesson">System Prompt와 Description은 모델의 선택을 돕고, 허용 집합은 서버의 TaskSpec이 정합니다. AIMessage의 <code>tool_calls</code>는 실행 요청이지 실행 성공의 증거가 아닙니다.</p>
+</section>
+
+<section id="multi" class="blk" aria-labelledby="multi-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="multi-h">Multi-step Tool Calling</h2><span class="tag">5교시</span></div></div>
+  <p class="def">한 요청에 여러 Tool이 필요할 때, 서로의 결과가 필요 없으면 <b>독립 호출</b>, 앞 결과가 다음 입력이 되면 <b>순차 호출</b>(Sequential Calling)입니다.</p>
+  <div class="box2" role="group" aria-label="독립 호출과 순차 호출">
+    <div class="bx keep"><h3>독립 · 내용 + 상태</h3><p><code>rag_search</code>와 <code>lookup_status</code>. 한 AIMessage에 함께 올 수 있고 완료 순서는 보장되지 않습니다.</p></div>
+    <div class="bx add"><h3>순차 · 제목 → 상세</h3><p><code>search_by_title</code> → <code>get_report_detail</code>. 첫 번째 ID는 다음 모델 호출 직전에 확정됩니다.</p></div>
+  </div>
+  <div class="tw"><table class="tbl" aria-label="제목 검색 후 상세 조회 실행 결과">
+    <thead><tr><th>모델의 제안 (제목 → 상세 질문)</th><th>실행된 Tool</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>라운드 1 제목 검색 → 라운드 2 상세(63)</td><td>제목, 상세</td><td><span class="st ok">completed</span> Model 3회 · Tool 시도 2회</td></tr>
+      <tr><td>라운드 1에 제목 검색과 상세(63)를 함께</td><td>제목</td><td><span class="st warn">incomplete</span> 상세는 거절</td></tr>
+      <tr><td>함께 제안해 상세가 거절된 뒤 라운드 2에 상세(63)를 다시 제안</td><td>제목, 상세</td><td><span class="st ok">completed</span> Tool 시도 3회 · <code>tool_trace</code> 2건</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lesson">ID가 우연히 맞아도 같은 라운드의 상세 조회는 거절합니다. 앞 라운드의 ToolMessage와 Ledger로 확인된 ID만 다음 Tool의 입력이 됩니다.</p>
+</section>
+
+<section id="control" class="blk" aria-labelledby="control-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="control-h">Agent Execution Control</h2><span class="tag">6교시</span></div></div>
+  <p class="def"><b>Middleware</b>는 모델 호출 전후나 Tool 호출 주변에 검증·측정·상한을 끼워 넣는 LangChain 기능입니다. <b>Meter</b>는 요청마다 호출 수와 시간을 세는 프로젝트 코드입니다.</p>
+  <div class="box2" role="group" aria-label="모델이 정하는 것과 서버가 정하는 것">
+    <div class="bx warn"><h3>모델이 제안</h3><p>Tool 선택 · 인수 · 호출 순서 · 종료 시점. 성공을 보장하지 않습니다.</p></div>
+    <div class="bx add"><h3>서버가 통제</h3><p>Input Schema · RequestScope · Read-only DB · 호출 상한(Middleware·Meter) · Validator</p></div>
+  </div>
+  <div class="tw"><table class="tbl" aria-label="호출 상한">
+    <thead><tr><th>상한</th><th>기본값</th><th>세는 것</th></tr></thead>
+    <tbody>
+      <tr><td><code>ToolCallLimitMiddleware</code></td><td class="nw">4</td><td>한 번의 <code>invoke()</code>에서 Tool Call 수</td></tr>
+      <tr><td><code>ModelCallLimitMiddleware</code></td><td class="nw">14</td><td>Agent의 Model 호출. RAG Tool 안의 생성 호출은 포함하지 않음</td></tr>
+      <tr><td><code>Meter.reserve()</code></td><td class="nw">4 · 14</td><td>Tool 본문 진입, Agent와 RAG 내부의 LLM 호출 합산</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box2" role="group" aria-label="상한 실행 결과와 오류 구분">
+    <div class="bx stop"><h3>같은 Tool을 계속 제안하면</h3><p><code>lookup_status</code> 4회 실행 후 <code>EXECUTION_LIMIT</code>(503)으로 중단</p></div>
+    <div class="bx keep"><h3>오류 구분</h3><p>인수·범위 거절: 모델이 고쳐서 다시 제안 가능 · <code>DB_UNAVAILABLE</code> 503 · <code>LLM_TIMEOUT</code> 504 · <code>TOOL_CONTRACT_ERROR</code> 500</p></div>
+  </div>
+  <p class="lesson">호출 상한은 비용 상한이 아니고, 이미 시작한 SQL·GPU·HTTP 작업을 취소하지도 않습니다. LLM Timeout 30초는 개별 호출 제한입니다.</p>
+</section>
+
+<section id="finish" class="blk" aria-labelledby="finish-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="finish-h">Backend Integration &amp; Validation · Testing &amp; Debugging</h2><span class="tag">7·8교시</span></div></div>
+  <p class="def"><b>Ledger</b>는 검증을 통과한 Tool 실행 결과를 Tool Call ID별로 남기는 요청 메모리의 기록입니다. <b>Validator</b>는 AIMessage(요청) · ToolMessage(결과) · Ledger(실행)를 같은 ID로 대조해 최종 <code>status</code>를 정합니다.</p>
+  <div class="tw"><table class="tbl" aria-label="AgentService.ask 실행 결과">
+    <thead><tr><th>상황</th><th>status</th><th>tool_trace</th></tr></thead>
+    <tbody>
+      <tr><td>상태 조회 정상</td><td><span class="st ok">completed</span></td><td>1건</td></tr>
+      <tr><td>Tool 호출 없이 모델이 <code>completed</code>라고 답함</td><td><span class="st warn">incomplete</span></td><td>0건</td></tr>
+      <tr><td>ID 64를 제안해 거절된 뒤 63으로 다시 제안</td><td><span class="st ok">completed</span></td><td>1건 (Tool 시도 2회)</td></tr>
+      <tr><td>제목 검색 0건이라 상세 조회 불가</td><td><span class="st warn">insufficient_evidence</span></td><td>1건 (<code>not_found</code>)</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tw"><table class="tbl" aria-label="세 가지 status">
+    <thead><tr><th>이름이 같은 세 <code>status</code></th><th>값</th><th>뜻</th></tr></thead>
+    <tbody>
+      <tr><td>SDK <code>ToolMessage.status</code></td><td><code>success</code> · <code>error</code></td><td>Tool 호출 처리 결과</td></tr>
+      <tr><td>Tool 결과 JSON</td><td><code>found</code> · <code>not_found</code> · <code>error</code></td><td>조회 결과</td></tr>
+      <tr><td>HTTP 응답 <code>AskResponse</code></td><td><code>completed</code> · <code>insufficient_evidence</code> · <code>incomplete</code></td><td>서버가 판단한 업무 결과</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box2" role="group" aria-label="서버가 작성하는 답과 확인 순서">
+    <div class="bx add"><h3>정형 값은 서버가 작성</h3><p><code>보고서 63: index_status=ready, revision=1, embedding_fresh=true</code><br>모델의 최종 답은 “완료”였고, 숫자와 상태는 Tool 결과에서 가져왔습니다.</p></div>
+    <div class="bx keep"><h3>문제가 생기면 볼 순서</h3><p>Tool 선택(Description·TaskSpec) → 인수(Schema·Scope) → DB 결과 → 누락된 Tool(<code>tool_trace</code>) → 호출 수(Meter)</p></div>
+  </div>
+  <p class="lesson"><code>completed</code>는 모델의 선언이 아니라 실행 증거로 결정됩니다. HTTP 200이 업무 완료를 뜻하지 않습니다.</p>
+</section>
+
+<section id="next" class="blk" aria-labelledby="next-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="next-h">종합 · 내일 연결</h2></div></div>
+  <div class="box2" role="group" aria-label="오늘 연결한 구성 요소">
+    <div class="bx keep"><h3>선택</h3><p>TaskSpec이 허용 Tool을 정하고, 모델이 그 안에서 호출을 제안합니다.</p></div>
+    <div class="bx keep"><h3>검사와 실행</h3><p>Schema와 RequestScope가 인수를 검사하고, Tool이 읽기 전용으로 실행합니다.</p></div>
+    <div class="bx add"><h3>상한과 기록</h3><p>Middleware와 Meter가 횟수를 제한하고, Ledger가 검증된 결과를 남깁니다.</p></div>
+    <div class="bx add"><h3>완료 판단</h3><p>Validator가 메시지와 Ledger를 대조해 <code>status</code>를 정합니다.</p></div>
+  </div>
+  <div class="tw"><table class="tbl" aria-label="Day33 Frontend에 연결할 응답 필드">
+    <thead><tr><th>응답 필드</th><th>Day33 Frontend에서 표시할 의미</th></tr></thead>
+    <tbody>
+      <tr><td><code>answer</code></td><td>서버가 구성한 답변</td></tr>
+      <tr><td><code>sources</code></td><td>실제 RAG 출처</td></tr>
+      <tr><td><code>tool_trace</code></td><td>검증된 실행 요약 (Tool Call ID · 이름 · 상태)</td></tr>
+      <tr><td><code>tool_results</code></td><td>검증된 SQL 결과</td></tr>
+      <tr><td><code>validation</code></td><td>구조·업무 검증 결과 (사실성 보증 아님)</td></tr>
+      <tr><td><code>latency_ms</code></td><td>서버 측정 범위의 경과 시간</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lesson">내일은 HTML·CSS·JavaScript의 Fetch API로 이 응답을 화면에 연결합니다. 세 <code>status</code>를 따로 보여 주고, 일부 결과를 전체 성공처럼 표시하지 않습니다.</p>
+  <details class="more">
+    <summary>더 알아보기</summary>
+    <div class="more-b">
+      <p><b>요청마다 다른 Scope</b> · Tool Factory가 현재 요청의 RequestScope와 Meter를 Closure로 잡습니다. 두 요청이 같은 Repository와 GPU 모델을 써도 ID와 호출 예산은 섞이지 않습니다.</p>
+      <p><b>단일 Snapshot이 아님</b> · 각 SELECT는 서로 다른 Transaction일 수 있습니다. 반복 검색에서 첫 ID가 바뀌면 <code>title_target_changed</code>로 실패 처리합니다.</p>
+      <p><b>Audit Log와 Ledger</b> · Ledger는 요청이 끝나면 사라지고, 거절된 호출은 <code>tool_trace</code>에 없을 수 있습니다. 감사 기록은 별도 영속 로그가 필요합니다.</p>
+      <p><b>운영에 더 필요한 것</b> · 사용자 인증·인가, 외부 LLM 전송 정책, 전체 Deadline, Rate Limit. 읽기 전용 DB와 Prompt 지시만으로 데이터 유출을 막을 수 없습니다.</p>
+    </div>
+  </details>
+</section>
+
+<footer class="foot">
+  <p>출처 · 강사님 강의 자료 (2026.12.01) · 표의 결과는 실습 <code>01_basic</code> mentor 코드를 그대로 import해 Python 3.13.15, <code>langchain 1.5.2</code>, <code>langchain-core 1.8.5</code>, Pydantic 2.14.4에서 실행한 값 (Repository와 Chat Model은 Stub · 보고서 값은 실습 테스트의 고정값 · 실제 DB·GPU·LLM과 <code>rag_search</code> 실행은 포함하지 않음)</p>
+</footer>
+
+</main>
+</body>
+</html>
