@@ -1,5 +1,6 @@
 {
  "env": {
+  "python": "3.13.15",
   "langchain": "1.5.2",
   "langchain-core": "1.8.5",
   "pydantic": "2.14.4"
@@ -87,6 +88,23 @@
   "lookup_status 64": false,
   "rag_search": false
  },
+ "count_join": [
+  [
+   "EXPERIMENT",
+   2,
+   2
+  ],
+  [
+   "MEETING",
+   1,
+   0
+  ],
+  [
+   "RESEARCH_PLAN",
+   3,
+   3
+  ]
+ ],
  "single": {
   "q": "보고서 63번의 현재 인덱싱 상태를 알려줘.",
   "status": "completed",

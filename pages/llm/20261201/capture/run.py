@@ -1,8 +1,8 @@
 # Day32 페이지 실측: 실습 01_basic mentor 코드를 그대로 import해 DB·GPU·LLM 없이 실행한다.
-# Repository와 Chat Model만 Stub으로 주입(DI)하고, Scope·Tool·create_agent·Ledger·Validator는 원본 코드다.
+# COUNT 비교만 메모리 SQLite에서 실행(교육용 고정 행). Repository와 Chat Model만 Stub으로 주입(DI)하고, Scope·Tool·create_agent·Ledger·Validator는 원본 코드다.
 # 실행: uv run --no-project --with fastapi --with sqlalchemy --with pydantic --with python-dotenv \
 #        --with langchain --with langchain-core --with langchain-openai python -B run.py
-import json, sys, importlib.metadata as md
+import json, platform, sqlite3, sys, importlib.metadata as md
 from pathlib import Path
 from types import SimpleNamespace
 PROJECT = Path(__file__).resolve().parents[5] / '05_LLM_RAG/20261201/mentor/01_basic/report-agent-service'
@@ -17,7 +17,7 @@ from app.services.metrics import Meter
 from app.services.task import RequestScope, task_spec
 from tests.helpers import Repo
 
-out = {'env': {p: md.version(p) for p in ('langchain', 'langchain-core', 'pydantic')}}
+out = {'env': {'python': platform.python_version(), **{p: md.version(p) for p in ('langchain', 'langchain-core', 'pydantic')}}}
 QS = ['보고서 63번의 현재 인덱싱 상태를 알려줘.', '보고서 63번의 핵심 내용과 현재 인덱싱 상태를 알려줘.',
       '제목에 RAG가 들어간 보고서를 찾아줘.', '제목에 RAG가 들어간 보고서를 찾아서 첫 번째 보고서의 상세 내용을 보여줘.',
       '유형별 보고서 건수를 알려줘.', '보고서 63번의 상세 정보를 보여줘.', '보고서 63번의 원문 전체를 보여줘.', '오늘 점심 뭐 먹지?']
@@ -33,6 +33,14 @@ for a in ({'keyword': 'RAG', 'limit': 5}, {'keyword': 'RAG', 'limit': '5'}, {'ke
 sc = RequestScope(task_spec(QS[0]), None)
 out['scope'] = {f'lookup_status {i}': sc.allows('lookup_status', {'report_id': i}) for i in (63, 64)}
 out['scope']['rag_search'] = sc.allows('rag_search', {'query': 'x'})
+
+db = sqlite3.connect(':memory:')
+db.executescript("""CREATE TABLE report_categories(category_id int, code text);
+CREATE TABLE reports(report_id int, category_id int);
+INSERT INTO report_categories VALUES (1,'RESEARCH_PLAN'),(2,'MEETING'),(3,'EXPERIMENT');
+INSERT INTO reports VALUES (1,1),(2,1),(3,1),(4,3),(5,3);""")
+out['count_join'] = db.execute('''SELECT c.code, COUNT(*), COUNT(r.report_id) FROM report_categories c
+ LEFT JOIN reports r ON r.category_id = c.category_id GROUP BY c.code ORDER BY c.code''').fetchall()
 
 class Model(GenericFakeChatModel):
     def bind_tools(self, tools, **kw):
