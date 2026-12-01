@@ -264,3 +264,4 @@
 | 2026-11-30 | llm/20261130 | 시트의 Day31 Slack 강의 자료 링크를 lectures.json에 동기화 | main |
 | 2026-11-30 | llm/20261201 | Day32 LangChain Agent & Tool Control 강의 목차 8교시 52화면·강의 HTML 추가, 요약 구성안 1차 초안(요약은 준비 중) | main |
 | 2026-11-30 | llm/20261201 | Day32 요약 7구역 추가 (실습 mentor 코드 Stub 주입 실측), 모바일 표 가로 스크롤 | main |
+| 2026-12-01 | llm/20261201 | Day32 Colab 기본 노트북 02~06 Drive 폴더 링크 등록 | main |
