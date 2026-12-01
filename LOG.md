@@ -267,3 +267,4 @@
 | 2026-12-01 | llm/20261201 | Day32 Colab 기본 노트북 02~06 Drive 폴더 링크 등록 | main |
 | 2026-12-01 | llm/20261202 | Day33 AI Agent Service Integration 강의 목차 8교시 58화면·강의 HTML 추가, 요약 구성안 1차 초안(요약은 준비 중) | main |
 | 2026-12-01 | llm/20261202 | Day33 요약 9구역 추가 (실습 참조 화면 사진 1장에 번호 설명, 가상 응답·TestClient 실측) | main |
+| 2026-12-01 | llm/20261202 | Day33 Colab 통합 노트북(CPU) Drive 폴더 링크 등록 | main |
