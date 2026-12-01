@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day33 · AI Agent Service Integration</title>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+/*CSS*/
+/* Day33: 화면 사진과 번호 설명 */
+.shot { display: grid; grid-template-columns: minmax(0, 29rem) minmax(0, 1fr); gap: 1.6rem; align-items: start; }
+.shot figure { margin: 0; position: relative; }
+.shot img { display: block; width: 100%; height: auto; border: 1px solid var(--color-border); border-radius: .8rem; }
+.pin, .pins b.n { display: inline-grid; place-items: center; width: 1.5rem; height: 1.5rem; border-radius: 50%; background: #142849; color: #fff; font: 800 .8rem/1 var(--font-code); }
+.pin { position: absolute; transform: translate(-60%, -50%); border: 2px solid #fff; box-sizing: content-box; }
+.pins { position: sticky; top: 4.5rem; list-style: none; margin: 0; padding: 0; display: grid; gap: .75rem; }
+.pins li { display: grid; grid-template-columns: 1.5rem minmax(0, 1fr); gap: .7rem; font-size: .92rem; }
+.pins b.n { margin-top: .1rem; }
+.pins code { overflow-wrap: anywhere; }
+@media (max-width: 760px) { .shot { grid-template-columns: 1fr; } .pins { position: static; } .pin { width: 1.1rem; height: 1.1rem; font-size: .68rem; border-width: 1px; } .fig .shot { gap: 1.1rem; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="head">
+  <p class="eyebrow">Day33 · 2026.12.02 · 생성형 AI·LLM 및 RAG 엔지니어링</p>
+  <h1>AI Agent Service Integration</h1>
+  <p class="lead">어제 만든 Agent에 브라우저 화면을 붙입니다. 화면 코드는 AI Tool에 요청하고, API 계약과 변경 범위, 실제 응답과 화면이 같은지는 개발자가 확인합니다.</p>
+  <div class="fig" role="group" aria-label="3일 일정에서 오늘의 위치">
+    <div class="flow n4">
+      <div class="node"><strong>Day31</strong><span>FastAPI 기반 Direct RAG</span></div>
+      <div class="node"><strong>Day32</strong><span>단일 Agent + 5개 Tool</span></div>
+      <div class="node pri"><strong>Day33 · 오늘</strong><span>Browser 화면 연결</span></div>
+      <div class="node"><strong>다음 수업</strong><span>팀 프로젝트 준비</span></div>
+    </div>
+  </div>
+  <div class="fig" role="group" aria-label="질문 한 건이 지나가는 경로">
+    <div class="flow n5">
+      <div class="node in"><strong>화면 받기</strong><span><code>GET /</code> → HTML · CSS · JS</span></div>
+      <div class="node in"><strong>전송</strong><span><code>fetch</code>로 <code>POST /api/v1/agent/ask</code></span></div>
+      <div class="node gen"><strong>Agent</strong><span>Tool · Validator (Day32 그대로)</span></div>
+      <div class="node hum"><strong>응답 검사</strong><span>HTTP → JSON → <code>checkResponse</code></span></div>
+      <div class="node out"><strong>표시</strong><span><code>renderResult</code> → DOM</span></div>
+    </div>
+    <p class="note">화면을 받는 요청과 업무 요청은 다릅니다. Agent는 전송 버튼을 누른 뒤에 실행됩니다.</p>
+  </div>
+  <nav class="jump" aria-label="구역 이동">
+    <a href="#screen">오늘 만드는 화면</a><a href="#arch">구조</a><a href="#contract">API 계약</a><a href="#prompt">요구사항</a><a href="#static">생성 · 연결</a><a href="#errors">오류 처리</a><a href="#result">결과 표시</a><a href="#verify">통합 · 검증</a><a href="#next">종합</a>
+  </nav>
+</header>
+
+<section id="screen" class="blk" aria-labelledby="screen-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="screen-h">오늘 만드는 화면</h2></div></div>
+  <p class="def">질문을 보내고 Agent의 결과를 보는 웹 페이지 한 장입니다. 번호는 화면의 각 칸이 요청·응답의 어떤 값인지 나타냅니다.</p>
+  <div class="fig">
+    <div class="shot">
+      <figure><img src="{{IMG}}" width="1200" height="3092" alt="Report Agent Service 참조 화면. 보고서 유형별 등록 건수를 알려줘 라는 질문에 업무 완료 안내와 Agent 답변, Sources, Tool Trace, Tool Results가 표시됨">{{PINS}}</figure>
+      <ol class="pins">
+        <li><b class="n">1</b><span><b>보고서 유형</b> · 요청의 <code>category_code</code>. 전체는 빈 문자열이 아니라 <code>null</code></span></li>
+        <li><b class="n">2</b><span><b>질문</b> · 요청의 <code>question</code>. 공백 제거 후 5~1,000자</span></li>
+        <li><b class="n">3</b><span><b>전송</b> · <code>POST /api/v1/agent/ask</code> 한 건</span></li>
+        <li><b class="n">4</b><span><b>안내</b> · 응답의 업무 <code>status</code> = <code>completed</code></span></li>
+        <li><b class="n">5</b><span><b>Agent 답변</b> · <code>answer</code></span></li>
+        <li><b class="n">6</b><span><b>Sources</b> · <code>sources</code> = <code>[]</code>. RAG 출처가 없는 SQL 업무에서는 정상</span></li>
+        <li><b class="n">7</b><span><b>Tool Trace</b> · <code>tool_trace</code>. 실행한 Tool과 결과 상태</span></li>
+        <li><b class="n">8</b><span><b>Tool Results</b> · <code>tool_results[].data.rows</code>. <code>MEETING</code> 0건도 그대로 표시</span></li>
+        <li><b class="n">9</b><span><b>요청 정보</b> · <code>request_id</code> · <code>status</code> · <code>latency_ms</code> · <code>validation</code>과 Browser가 잰 시간</span></li>
+      </ol>
+    </div>
+    <p class="note">실습 참조 화면에 교육용 가상 응답(Fixture <code>count</code>)을 표시한 사진입니다. 실제 DB·LLM 결과가 아닙니다.</p>
+  </div>
+  <p class="lesson">AI Tool로 만든 화면은 이 사진과 모양이 달라도 됩니다. API 계약, 변경 범위, 실제 동작이 기준입니다.</p>
+</section>
+
+<section id="arch" class="blk" aria-labelledby="arch-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="arch-h">AI Agent Service Architecture</h2><span class="tag">1교시</span></div></div>
+  <p class="def"><b>Layer</b>는 책임을 나눈 구분이고, <b>Deployment</b>는 프로그램이 실제로 실행되는 위치입니다. Browser·Python(Uvicorn)·PostgreSQL은 서로 다른 프로세스이고, Chat Model은 외부 서비스입니다.</p>
+  <div class="tw"><table class="tbl" aria-label="변경 범위">
+    <thead><tr><th>구분</th><th>파일 · 구성 요소</th><th>하는 일</th></tr></thead>
+    <tbody>
+      <tr><td><span class="st ok">신규</span></td><td><code>app/static/index.html</code> · <code>styles.css</code> · <code>app.js</code></td><td>화면 구조 · 표현 · 동작</td></tr>
+      <tr><td><span class="st warn">수정</span></td><td><code>app/main.py</code></td><td>정적 파일 제공만 추가</td></tr>
+      <tr><td>유지</td><td>API · Agent · Tool · RAG · DB</td><td>Day32 그대로 재사용</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lesson">변경은 파일 4개로 제한합니다. 새 DB · React · npm은 도입하지 않고, API Key는 Backend에만 둡니다.</p>
+</section>
+
+<section id="contract" class="blk" aria-labelledby="contract-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="contract-h">Frontend &amp; Backend Contract</h2><span class="tag">2교시</span></div></div>
+  <p class="def"><b>API 계약</b>은 URL·Method·입력·출력·실패 형식의 약속입니다. 화면은 기존 <code>AskRequest</code>와 <code>AskResponse</code>에 맞춥니다.</p>
+  <div class="tw"><table class="tbl" aria-label="요청 계약 실행 결과">
+    <thead><tr><th><code>/api/v1/agent/ask</code> 요청</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET</code></td><td><span class="st bad">405</span> Method가 다름</td></tr>
+      <tr><td><code>POST</code> · <code>"category_code": ""</code></td><td><span class="st bad">422</span> <code>VALIDATION_ERROR</code> · 전체는 <code>null</code></td></tr>
+      <tr><td><code>POST</code> · 질문 4자 <code>RAG?</code></td><td><span class="st bad">422</span> <code>VALIDATION_ERROR</code></td></tr>
+      <tr><td><code>POST</code> · 정의하지 않은 필드 <code>sql</code></td><td><span class="st bad">422</span> <code>VALIDATION_ERROR</code></td></tr>
+      <tr><td><code>POST</code> · JSON이 아닌 Body</td><td><span class="st bad">422</span> <code>VALIDATION_ERROR</code></td></tr>
+    </tbody>
+  </table></div>
+  <p class="def"><b>Origin</b>은 scheme · host · port의 조합입니다. 오늘은 화면과 API가 같은 Origin <code>http://127.0.0.1:8000</code>입니다.</p>
+  <div class="box3" role="group" aria-label="Origin 비교">
+    <div class="bx add"><h3>같은 Origin</h3><p><code>http://127.0.0.1:8000/docs</code><br>Path만 다름</p></div>
+    <div class="bx warn"><h3>다른 Origin</h3><p><code>http://localhost:8000</code><br>host가 다름</p></div>
+    <div class="bx stop"><h3>파일로 열기</h3><p><code>file://</code>로 열지 않고 서버 주소로 접속</p></div>
+  </div>
+  <p class="lesson">HTTP 상태, 응답 형식, 업무 <code>status</code>는 따로 검사합니다. HTTP 200이어도 업무는 <code>incomplete</code>일 수 있습니다.</p>
+</section>
+
+<section id="prompt" class="blk" aria-labelledby="prompt-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="prompt-h">Frontend &amp; AI-assisted Development</h2><span class="tag">3교시</span></div></div>
+  <p class="def">HTML은 구조, CSS는 표현, JavaScript는 동작입니다. <b>DOM</b>은 브라우저가 화면을 다루는 객체 구조이고, <b>Fetch API</b>는 서버에 요청을 보내는 기능입니다.</p>
+  <div class="tw"><table class="tbl" aria-label="AI Tool에 전달할 요구사항">
+    <thead><tr><th>정할 것</th><th>구체적인 요구</th></tr></thead>
+    <tbody>
+      <tr><td class="nw"><b>화면</b></td><td>질문 1개 · Category · 전송 · 상태 · 결과</td></tr>
+      <tr><td class="nw"><b>기술</b></td><td>HTML · CSS · Vanilla JavaScript만</td></tr>
+      <tr><td class="nw"><b>API</b></td><td><code>POST /api/v1/agent/ask</code>와 기존 JSON 계약</td></tr>
+      <tr><td class="nw"><b>변경 범위</b></td><td><code>app/static</code> 3개와 <code>main.py</code>의 정적 파일 제공</td></tr>
+      <tr><td class="nw"><b>완료 기준</b></td><td>실제 응답 · 출처 · Tool 결과 · 실패 처리 · 회귀 확인</td></tr>
+    </tbody>
+  </table></div>
+  <div class="box2" role="group" aria-label="AI Tool에 전달하는 것과 전달하지 않는 것">
+    <div class="bx add"><h3>전달</h3><p>폴더 구조와 허용 파일 · Schema · 가상 JSON(정상·미완료·오류) · 완료 기준과 실행 방법</p></div>
+    <div class="bx stop"><h3>전달하지 않음</h3><p><code>.env</code> · API Key · DB URL · 실제 보고서 본문 · 개인정보 · 운영 로그</p></div>
+  </div>
+  <p class="lesson">요구사항 → Context → Code Generation → Code Review → Integration Test. 변경 검토와 실제 검증의 책임은 개발자에게 있습니다.</p>
+</section>
+
+<section id="static" class="blk" aria-labelledby="static-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="static-h">AI Tool · Code Generation &amp; Integration</h2><span class="tag">4교시</span></div></div>
+  <p class="def"><b><code>StaticFiles</code></b>는 CSS·JS 같은 파일을 그대로 보내고, <b><code>FileResponse</code></b>는 파일 하나를 응답으로 보냅니다.</p>
+  <pre aria-label="main.py의 정적 파일 제공"># main.py에 추가: app/static만 공개
+static_dir = Path(__file__).resolve().parent / 'static'
+app.mount('/static', StaticFiles(directory=static_dir), name='static')
+
+@app.get('/', include_in_schema=False)
+def index():
+    return FileResponse(static_dir / 'index.html')</pre>
+  <div class="tw"><table class="tbl" aria-label="정적 파일 실행 결과">
+    <thead><tr><th>요청</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td><code>GET /</code> · <code>/static/styles.css</code> · <code>/static/app.js</code></td><td><span class="st ok">200</span> Runtime 생성 0회</td></tr>
+      <tr><td><code>GET /.env.example</code> · <code>/static/%2e%2e/main.py</code></td><td><span class="st bad">404</span> 공개 폴더 밖</td></tr>
+    </tbody>
+  </table></div>
+  <pre aria-label="app.js의 fetch 요청">// app.js: 상대 URL → 현재 페이지와 같은 Origin
+response = await fetch("/api/v1/agent/ask", {
+  method: "POST",
+  headers: { "Content-Type": "application/json" },
+  body: JSON.stringify(payload)
+});</pre>
+  <p class="lesson">정적 파일의 200은 GPU·DB·LLM이 준비됐다는 증거가 아닙니다. Network의 실제 POST 요청과 응답을 확인합니다.</p>
+</section>
+
+<section id="errors" class="blk" aria-labelledby="errors-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="errors-h">Code Review &amp; Error Handling</h2><span class="tag">5교시</span></div></div>
+  <p class="def">AI의 설명이 아니라 실제 <b>Diff</b>(변경 전후의 차이)를 검토합니다. 4xx·5xx 응답에서도 <code>fetch</code>의 Promise는 이행되므로 <b><code>response.ok</code></b>(200~299)로 확인합니다.</p>
+  <div class="box2" role="group" aria-label="변경 검토">
+    <div class="bx add"><h3>허용</h3><p><code>app/static</code> 3개 추가 · <code>StaticFiles</code>와 <code>FileResponse</code> 추가</p></div>
+    <div class="bx stop"><h3>반려</h3><p>npm·React·외부 CDN 추가 · <code>validator.py</code> 검증 제거 · 응답 필드 변경 · 고정 JSON만 표시 · API Key 삽입 · <code>innerHTML</code>에 원문 전달</p></div>
+  </div>
+  <div class="tw"><table class="tbl" aria-label="실패별 화면 안내">
+    <thead><tr><th>상황 (가상 응답)</th><th>HTTP</th><th>화면 안내</th></tr></thead>
+    <tbody>
+      <tr><td>입력 오류</td><td><span class="st bad">422</span></td><td>HTTP 422 · VALIDATION_ERROR · 질문·보고서 ID·검색 조건을 확인하세요.</td></tr>
+      <tr><td>DB 오류</td><td><span class="st bad">503</span></td><td>HTTP 503 · DB_UNAVAILABLE · 서버의 DB 연결 및 권한을 확인하세요.</td></tr>
+      <tr><td>LLM 시간 초과</td><td><span class="st bad">504</span></td><td>HTTP 504 · LLM_TIMEOUT · LLM 응답 시간 제한을 초과했습니다.</td></tr>
+      <tr><td>503인데 Body가 HTML</td><td><span class="st bad">503</span></td><td>HTTP 503 · 서버 응답 오류입니다.</td></tr>
+      <tr><td>네트워크 오류</td><td><span class="st warn">없음</span></td><td>HTTP 응답을 받지 못했습니다. 서버·네트워크·Console을 확인하세요.</td></tr>
+      <tr><td>200인데 JSON이 아님</td><td><span class="st warn">200</span></td><td>서버 응답이 올바른 JSON이 아닙니다.</td></tr>
+      <tr><td>200인데 필드 누락</td><td><span class="st warn">200</span></td><td>서버 응답 형식이 Agent API 계약과 다릅니다.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="tw"><table class="tbl" aria-label="UI State 실행 결과">
+    <thead><tr><th>UI State 확인</th><th>결과</th></tr></thead>
+    <tbody>
+      <tr><td>처리 중 submit을 한 번 더 발생</td><td>요청 1건 · 버튼은 <code>처리 중...</code>으로 잠김</td></tr>
+      <tr><td>정상 결과 뒤 504</td><td>이전 결과를 숨기고 입력을 다시 허용</td></tr>
+      <tr><td>질문 <code> RAG </code> (공백 제거 후 3자)</td><td>HTTP 요청 0건 · 화면에서 안내</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lesson">버튼 잠금은 현재 화면의 중복 제출만 막습니다. 다른 탭의 요청을 막거나 서버 작업을 취소하지 않습니다.</p>
+</section>
+
+<section id="result" class="blk" aria-labelledby="result-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="result-h">Agent Result Visualization</h2><span class="tag">6교시</span></div></div>
+  <p class="def">서버가 검증한 필드를 화면에 그대로 옮깁니다. <code>answer</code> 문장에서 값을 다시 뽑지 않고, <code>tool</code> 이름에 따라 <code>tool_results</code>를 나눠 표시합니다.</p>
+  <pre aria-label="app.js의 appendText">// app.js: 0과 false는 남기고 null·undefined만 "—"로
+node.textContent = String(value ?? "—");</pre>
+  <div class="tw"><table class="tbl" aria-label="응답별 화면 표시 결과">
+    <thead><tr><th>가상 응답</th><th>업무 <code>status</code></th><th>화면</th></tr></thead>
+    <tbody>
+      <tr><td>건수 집계</td><td><span class="st ok">completed</span></td><td><code>MEETING</code> 0건 표시 · 반환된 RAG 출처 없음</td></tr>
+      <tr><td>상태 조회</td><td><span class="st ok">completed</span></td><td><code>embedding_fresh</code> false 표시</td></tr>
+      <tr><td>제목 → 상세</td><td><span class="st ok">completed</span></td><td><code>search_by_title</code>의 첫 ID 63 = <code>get_report_detail</code>의 ID 63</td></tr>
+      <tr><td>일부만 확인</td><td><span class="st warn">incomplete</span></td><td>전체 업무를 완료하지 못했습니다. <code>lookup_status</code> 결과는 표시</td></tr>
+      <tr><td>검색 결과 없음</td><td><span class="st warn">insufficient_evidence</span></td><td><code>search_by_title</code> · <code>not_found</code></td></tr>
+      <tr><td>본문에 HTML 문자</td><td><span class="st ok">completed</span></td><td><code>&lt;img src=x onerror="alert(1)"&gt;</code>가 글자로 표시 · 생성된 img 0개</td></tr>
+      <tr><td>안전 정수 범위 초과</td><td><span class="st ok">completed</span></td><td><span class="st bad">표시 차단</span> 정수 값의 정확한 표시를 보장할 수 없습니다.</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lesson">Tool Trace는 검증된 실행 요약이지 실시간 진행률이 아닙니다. 가짜 진행률이나 성공 표시를 만들지 않습니다.</p>
+</section>
+
+<section id="verify" class="blk" aria-labelledby="verify-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="verify-h">End-to-End Integration &amp; Debugging · Testing &amp; Project Readiness</h2><span class="tag">7·8교시</span></div></div>
+  <p class="def">같은 화면이라도 실행 경로가 다릅니다. <b>Fixture</b>는 미리 정해 둔 응답이고, <b>Live</b>는 실제 서버와 Agent의 실행입니다.</p>
+  <div class="box2" role="group" aria-label="Fixture와 Live">
+    <div class="bx keep"><h3>Fixture · 포트 8010</h3><p>고정 JSON으로 정상·실패 화면을 반복 확인. DB·GPU·LLM 호출 없음</p></div>
+    <div class="bx add"><h3>Live · 포트 8000</h3><p>실제 HTTP · Tool · DB · LLM 실행. 응답 JSON · Tool · DB 결과를 화면과 대조</p></div>
+  </div>
+  <div class="tw"><table class="tbl" aria-label="대표 업무">
+    <thead><tr><th>대표 업무</th><th>필요한 Tool</th></tr></thead>
+    <tbody>
+      <tr><td><b>T01</b> 의미 검색</td><td><code>rag_search</code></td></tr>
+      <tr><td><b>T02</b> 상태 조회</td><td><code>lookup_status</code></td></tr>
+      <tr><td><b>T03</b> 제목 검색</td><td><code>search_by_title</code></td></tr>
+      <tr><td><b>T04</b> 상세 조회</td><td><code>get_report_detail</code></td></tr>
+      <tr><td><b>T05</b> 유형별 집계</td><td><code>count_reports_by_category</code></td></tr>
+      <tr><td><b>T06</b> 제목 → 상세</td><td><code>search_by_title</code> → <code>get_report_detail</code></td></tr>
+      <tr><td><b>T07</b> 내용 + 상태</td><td><code>rag_search</code> + <code>lookup_status</code></td></tr>
+    </tbody>
+  </table></div>
+  <div class="tw"><table class="tbl" aria-label="문제가 생기면 볼 곳">
+    <thead><tr><th>증상</th><th>먼저 볼 곳</th></tr></thead>
+    <tbody>
+      <tr><td>버튼 무반응</td><td>Console의 이벤트 등록</td></tr>
+      <tr><td>422</td><td>Request Payload와 Schema</td></tr>
+      <tr><td>503 · 504</td><td><code>error.code</code>와 Backend 로그</td></tr>
+      <tr><td>200인데 결과 없음</td><td>업무 <code>status</code> · Tool Trace · 실제 JSON</td></tr>
+      <tr><td>JSON은 정상인데 화면만 다름</td><td><code>renderResult</code>와 DOM</td></tr>
+    </tbody>
+  </table></div>
+  <p class="lesson">화면이 잘 보인다고 실제 Agent가 실행된 것은 아닙니다. 기존 API와 pytest도 다시 확인하고, skip은 미검증으로 기록합니다.</p>
+</section>
+
+<section id="next" class="blk" aria-labelledby="next-h">
+  <div class="blk-h"><div class="blk-t"><h2 id="next-h">종합 · 다음 수업 연결</h2></div></div>
+  <div class="box2" role="group" aria-label="오늘 연결한 구성 요소">
+    <div class="bx keep"><h3>계약</h3><p>기존 API 계약과 요구사항을 AI Tool에 주고 화면 코드를 받습니다.</p></div>
+    <div class="bx keep"><h3>변경</h3><p>파일 4개의 변경만 Diff로 확인합니다.</p></div>
+    <div class="bx add"><h3>표시</h3><p>HTTP → 응답 형식 → 업무 <code>status</code> 순서로 검사해 표시합니다.</p></div>
+    <div class="bx add"><h3>검증</h3><p>Fixture로 화면을, Live로 실제 업무를 따로 확인합니다.</p></div>
+  </div>
+  <p class="lesson">다음 수업은 팀 프로젝트 준비입니다. Agile·GitLab과 역할 분담(Data Analysis · AI Core · Agent Platform · Infra), 팀별 API 계약을 다룹니다.</p>
+  <details class="more">
+    <summary>더 알아보기</summary>
+    <div class="more-b">
+      <p><b>CORS와 Preflight</b> · 다른 Origin으로 보내는 <code>application/json</code> POST는 일반적으로 OPTIONS Preflight와 CORS 응답 헤더가 필요합니다. CORS는 인증·인가가 아닙니다.</p>
+      <p><b>배포 구성</b> · 단일 서버는 단순하고, 분리 Origin은 독립 배포가 가능하며, Reverse Proxy는 공개 Origin을 하나로 합칩니다. 오늘은 단일 서버만 구현합니다.</p>
+      <p><b>Streaming</b> · SSE는 생성 중 진행 표시, WebSocket은 상호작용이 많은 서비스에 씁니다. 오늘은 검증된 전체 JSON을 한 번에 받습니다.</p>
+      <p><b>안전 정수</b> · JavaScript Number의 안전 정수 상한은 2<sup>53</sup>−1이고 PostgreSQL <code>bigint</code>는 더 클 수 있습니다. <code>Number.isSafeInteger</code>로 걸러 표시를 막습니다.</p>
+    </div>
+  </details>
+</section>
+
+<footer class="foot">
+  <p>출처 · 강사님 강의 자료 (2026.12.02) · 요청 계약과 정적 파일은 실습 <code>01_basic</code> mentor의 <code>app.main</code>을 FastAPI 0.165.0, Pydantic 2.14.4, Python 3.13.15의 <code>TestClient</code>로 호출한 값 · 화면 안내·표시와 사진은 실습 <code>tools/fixture_server</code>의 가상 응답을 Chrome 158에 표시한 값 (실제 DB·GPU·LLM 실행은 포함하지 않음)</p>
+</footer>
+
+</main>
+</body>
+</html>

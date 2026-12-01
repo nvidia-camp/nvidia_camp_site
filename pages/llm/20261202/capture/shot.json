@@ -1,0 +1,54 @@
+{
+ "size": [
+  1200,
+  3092
+ ],
+ "calls": 1,
+ "boxes": {
+  "category": {
+   "left": 3.5,
+   "top": 9.05,
+   "right": 96.5
+  },
+  "question": {
+   "left": 3.5,
+   "top": 14.53,
+   "right": 96.5
+  },
+  "send": {
+   "left": 3.5,
+   "top": 22.05,
+   "right": 14.78
+  },
+  "notice": {
+   "left": 3.5,
+   "top": 25.78,
+   "right": 96.5
+  },
+  "answer": {
+   "left": 3.5,
+   "top": 33.79,
+   "right": 96.5
+  },
+  "sources": {
+   "left": 3.5,
+   "top": 55.95,
+   "right": 96.5
+  },
+  "trace": {
+   "left": 3.5,
+   "top": 61.05,
+   "right": 96.5
+  },
+  "tool-results": {
+   "left": 3.5,
+   "top": 69.39,
+   "right": 96.5
+  },
+  "meta": {
+   "left": 3.5,
+   "top": 93.75,
+   "right": 96.5
+  }
+ }
+}
