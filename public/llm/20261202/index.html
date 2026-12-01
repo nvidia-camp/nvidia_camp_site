@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day33 AI Agent Service Integration · 학습 아카이브</title>
+<link rel="stylesheet" href="../../fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root{--bg:#FBFCFE;--surface:#FFFFFF;--soft:#EFF4FB;--line:rgba(20,40,73,.10);--line-2:rgba(20,40,73,.18);
+  --primary:#142849;--heading:#1C2B40;--text:#222F44;--muted:#52667E;--accent:#2F66DE;--accent-soft:rgba(47,102,222,.10);
+  --cell:#E3EAF4;--cell-past:#52667E;--focus:#2F66DE;
+  --font:"Pretendard Variable",Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --mono:ui-monospace,"SFMono-Regular",Consolas,"Malgun Gothic",monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0E1626;--surface:#152038;--soft:#1A2844;--line:rgba(169,195,236,.12);--line-2:rgba(169,195,236,.22);
+  --primary:#A9C3EC;--heading:#E7EEF9;--text:#D4DDEB;--muted:#9DADC4;--accent:#7FA6FF;--accent-soft:rgba(127,166,255,.16);
+  --cell:#1C2943;--cell-past:#5E7699;--focus:#A9C3EC;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:400 16px/1.6 var(--font);word-break:keep-all;overflow-wrap:break-word;-webkit-font-smoothing:antialiased}
+main{max-width:1160px;margin:0 auto;padding:36px 24px 80px}
+h1,h2,h3,p,ol,ul{margin:0}
+ol,ul{padding:0;list-style:none}
+h1,h2,h3{color:var(--heading);text-wrap:balance}
+a{color:inherit;text-decoration:none}
+a:focus-visible{outline:2px solid var(--focus);outline-offset:3px;border-radius:8px}
+svg{display:block}
+
+/* 맨 위: 브랜드 줄 + 문제 풀이 */
+.top{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.brand{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px}
+.brand-logos{display:inline-flex;align-items:center;gap:12px;border-radius:8px}
+.brand-logos img{display:block;width:auto;height:32px;object-fit:contain}
+.brand-sep{width:1px;height:22px;background:#D8E4F2}
+.brand p{color:var(--muted);font-size:14px;font-weight:600}
+.links{display:flex;flex-wrap:wrap;gap:8px}
+.links a{display:inline-flex;align-items:center;gap:8px;height:36px;padding:0 14px 0 10px;border:1px solid var(--line);border-radius:999px;
+  background:var(--surface);font-size:13px;font-weight:600;color:var(--heading);transition:border-color .15s}
+.links a:hover{border-color:var(--accent)}
+.top-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.top .theme-toggle{width:36px;height:36px;padding:0;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--heading)}
+.top .theme-toggle:hover{border-color:var(--accent)}
+.top .theme-toggle:focus-visible{outline:2px solid var(--focus);outline-offset:3px}
+.links img{display:block;width:20px;height:20px;border-radius:5px}
+@media (prefers-color-scheme:dark){.brand-logos{background:#FFFFFF;padding:4px 10px}}
+
+/* 첫 화면: 제목 · 최근 수업 · 지금 과목 표지 */
+.hero{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:48px;align-items:end;margin:44px 0 40px}
+.hero-l{display:grid;gap:22px}
+.title{font-size:clamp(40px,6vw,60px);font-weight:800;letter-spacing:-.045em;line-height:1.02}
+.count{font-size:15px;color:var(--muted);font-variant-numeric:tabular-nums}
+.count b{color:var(--heading)}
+.label{font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--muted);margin-bottom:10px}
+.recent{border-top:1px solid var(--line-2)}
+.recent a{display:grid;grid-template-columns:72px minmax(0,1fr) auto 20px;gap:12px;align-items:center;padding:13px 4px;
+  border-bottom:1px solid var(--line);font-size:15px;color:var(--heading);transition:background .15s,padding .15s}
+.recent .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent a:hover{background:var(--soft);padding-left:10px}
+.recent .no,.recent .d{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.recent .go{opacity:0;transition:opacity .15s;color:var(--accent)}
+.recent a:hover .go{opacity:1}
+.recent .go svg{width:16px;height:16px}
+.recent li.on .t{font-weight:700}
+.recent li.on .no{color:var(--accent);font-weight:700}
+.recent li.on .no::before{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent);margin-right:7px;vertical-align:2px;box-shadow:0 0 0 3px var(--accent-soft)}
+.cover{position:relative;overflow:hidden;display:grid;gap:12px;align-content:end;min-height:340px;padding:30px;border-radius:20px;color:#FFFFFF;
+  background:radial-gradient(120% 90% at 100% 0%,#2A4B82 0%,rgba(42,75,130,0) 55%),linear-gradient(165deg,#1A335E 0%,#142849 50%,#0D1B33 100%);
+  box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 24px 48px -24px rgba(20,40,73,.55)}
+.cover::before{content:"";position:absolute;inset:0;background-image:radial-gradient(rgba(255,255,255,.16) 1px,transparent 1px);background-size:16px 16px;
+  -webkit-mask:linear-gradient(200deg,#000 0%,transparent 55%);mask:linear-gradient(200deg,#000 0%,transparent 55%)}
+.cover>*{position:relative}
+.cover .wm{position:absolute;right:-6px;top:-34px;font-size:190px;font-weight:800;letter-spacing:-.06em;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.13)}
+.cover .eyebrow{font-size:11px;font-weight:700;letter-spacing:.14em;opacity:.65}
+.cover b{font-size:44px;letter-spacing:-.04em;line-height:1}
+.cover .c-n{font-size:15px;opacity:.72}
+.cover .prog{display:flex;align-items:center;gap:12px;margin-top:4px}
+.cover .bar{flex:1;height:4px;border-radius:99px;background:rgba(255,255,255,.16)}
+.cover .bar i{display:block;height:100%;border-radius:99px;background:#5B8BF0;box-shadow:0 0 12px #5B8BF0}
+.cover .c-k{font-family:var(--mono);font-size:12px;opacity:.75}
+.cover .c-go{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);font-weight:600;font-size:15px}
+.cover .c-go svg{width:18px;height:18px;flex:none;transition:transform .15s}
+.cover:hover .c-go svg{transform:translateX(4px)}
+@media (prefers-color-scheme:dark){.cover{box-shadow:0 0 0 1px rgba(169,195,236,.16)}}
+
+/* 100일 일정 */
+.timeline{display:flex;flex-wrap:wrap;gap:12px 22px;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tl{display:grid;gap:6px;min-width:0}
+.tl-name{font-size:12px;font-weight:700;color:var(--heading)}
+.tl-cells{display:flex;flex-wrap:wrap;gap:3px}
+.cell{width:11px;height:11px;border-radius:2px;display:inline-block;background:var(--cell)}
+.cell.past{background:var(--cell-past)}
+.cell.has{background:var(--primary)}
+a.cell:hover{transform:scale(1.3)}
+.cell.today{background:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+
+/* 참고 문서 모음 */
+.shelf{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));margin:32px 0 12px;border:1px solid var(--line);border-radius:16px;background:var(--surface)}
+.shelf .col{display:grid;gap:2px;align-content:start;padding:14px 18px}
+.shelf .col+.col{border-left:1px solid var(--line)}
+.shelf+.chapter{border-top:0}
+.shelf h2{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--muted);margin-bottom:4px}
+.shelf a{display:flex;align-items:center;gap:8px;padding:4px 8px;margin:0 -8px;border-radius:8px;font-size:14px;font-weight:600;color:var(--heading);transition:background .15s}
+.shelf a:hover{background:var(--soft)}
+.ref-logo{display:flex;align-items:center;justify-content:center;flex:none;border-radius:6px}
+.ref-logo img{display:block;width:auto;height:18px;max-width:30px;object-fit:contain}
+.ch-refs{display:grid;gap:2px;margin-top:12px}
+.ch-refs a{display:flex;align-items:center;gap:8px;padding:4px 8px;margin:0 -8px;border-radius:8px;font-size:13px;font-weight:600;color:var(--heading);transition:background .15s}
+.ch-refs a:hover{background:var(--soft)}
+.ref-logo .lg-d{display:none}
+@media (prefers-color-scheme:dark){.ref-logo .lg-l{display:none}.ref-logo .lg-d{display:block}}
+.shelf .soon{margin:2px 0}
+.soon{white-space:nowrap;font-size:12px;font-weight:600;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:2px 10px;justify-self:start}
+
+/* 과목 = 챕터 */
+.chapter{display:grid;grid-template-columns:220px minmax(0,1fr);gap:40px;padding:44px 0;border-top:1px solid var(--line-2)}
+.row.off{cursor:default}.row.off:hover{background:none}.row.off .t{color:var(--text);font-weight:500}
+.pend{display:inline-block;margin-left:8px;vertical-align:2px;white-space:nowrap;font-size:11px;font-weight:600;color:var(--muted);border:1px solid var(--line-2);border-radius:999px;padding:1px 8px;letter-spacing:0}
+.rows li.all .row.off,.rows li.all .row.off:hover{background:linear-gradient(90deg,var(--soft),transparent 70%)}
+.ch-side{display:grid;gap:4px;align-content:start}
+.ch-no{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent)}
+.ch-side h2{font-size:28px;letter-spacing:-.03em;line-height:1.15;margin:2px 0 6px}
+.ch-side h2 a:hover{text-decoration:underline;text-underline-offset:4px}
+.ch-meta{font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
+.ch-side .soon{margin-top:6px}
+.rows li{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:12px;border-bottom:1px solid var(--line)}
+.rows li:first-child{border-top:1px solid var(--line)}
+.row{display:grid;grid-template-columns:72px minmax(0,1fr) 52px;gap:14px;align-items:center;padding:16px 6px;transition:background .15s}
+.row:hover{background:var(--soft)}
+.row:hover .t{color:var(--accent)}
+.row .no{font-family:var(--mono);font-size:12px;font-weight:600;color:var(--muted)}
+.row .t{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:17px;font-weight:600;letter-spacing:-.01em;color:var(--heading);transition:color .15s}
+.t.has-pend{display:flex;align-items:center;gap:8px;overflow:visible}
+.t.has-pend .tt{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t.has-pend .pend{margin-left:0;flex:none}
+.row .d{font-family:var(--mono);font-size:12px;color:var(--muted);text-align:right}
+.lk{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end;padding-right:4px}
+.lk:empty{display:none}
+.mini{position:relative;display:inline-flex;align-items:center;gap:6px;height:28px;padding:0 10px;border-radius:8px;border:0;background:var(--soft);
+  font-size:12px;font-weight:600;color:var(--heading);white-space:nowrap;transition:background .15s,box-shadow .15s}
+.mini:hover{box-shadow:inset 0 0 0 1px var(--accent)}
+.mini[data-tip]:hover::after,.mini[data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + 6px);right:0;z-index:50;white-space:nowrap;
+  padding:5px 9px;border-radius:6px;background:#0B1730;color:#fff;font-size:12px;font-weight:500;line-height:1.4;box-shadow:0 2px 8px rgba(0,0,0,.3);pointer-events:none}
+.mini svg{width:14px;height:14px}
+.mini.view{background:var(--accent-soft);color:var(--accent)}
+.rows li.all .row{background:linear-gradient(90deg,var(--soft),transparent 70%)}
+.rows li.all .no{color:var(--accent)}
+.mini.slack{padding:0 8px}.mini.slack img{display:block;width:16px;height:16px}
+.mini.colab{padding:0 8px}.mini.colab img{display:block;width:27px;height:16px}
+/* 그날 페이지: 머리 · 자료 줄 · 강의 목차 한눈에 보기 */
+.day-head{display:grid;gap:10px;margin:8px 0 22px}
+.day-head .eyebrow{font-family:var(--mono);font-size:13px;font-weight:600;color:var(--accent)}
+.day-head h1{font-size:clamp(28px,4.4vw,40px);font-weight:800;letter-spacing:-.035em;line-height:1.15}
+.day-head .sub{font-size:15px;color:var(--muted)}
+.sum-empty{margin-top:28px;padding:28px 20px;border:1px dashed var(--line-2);border-radius:16px;text-align:center;color:var(--muted);font-size:15px}
+
+@media (max-width:880px){.hero{grid-template-columns:1fr;gap:28px;margin-top:32px}.shelf{grid-template-columns:1fr}.shelf .col+.col{border-top:1px solid var(--line)}
+  .shelf .col+.col{border-left:0}.chapter{grid-template-columns:1fr;gap:16px;padding:32px 0}}
+@media (max-width:720px){.row{grid-template-columns:60px minmax(0,1fr) 44px;gap:10px}}
+@media (max-width:600px){main{padding:24px 16px 64px}.cover{min-height:280px;padding:24px}.cover b{font-size:36px}.cover .wm{font-size:150px}
+  .rows li{gap:8px}.row{grid-template-columns:auto minmax(0,1fr);gap:2px 8px;padding:12px 4px;align-items:baseline}
+  .row .no{grid-row:1;grid-column:1;font-size:11px}.row .d{grid-row:1;grid-column:2;text-align:left;font-size:11px;opacity:.85}
+  .row .t{grid-row:2;grid-column:1/-1;font-size:15px;line-height:1.35}
+  .lk{flex-wrap:nowrap;gap:4px;padding-right:0}.mini{height:28px;padding:0 7px;gap:4px;font-size:11px}
+  .mini.view .v-lbl{display:none}.mini.view,.mini.slack,.mini.colab{padding:0 7px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}a.cell:hover{transform:none}}
+</style>
+<script>/* =====================================================================
+ * 라이트/다크 전환 — 화면 밝기 버튼(.theme-toggle)
+ *
+ * build_site.py가 다크 CSS가 있는 페이지의 <head>에 이 파일을 끼워 넣는다.
+ * (홈·과목 목록은 항상, 요약·가이드는 원본에 prefers-color-scheme가 있을 때만)
+ *
+ * 원리
+ *   페이지마다 어두운 화면용 CSS가 @media (prefers-color-scheme: dark) { … } 안에 있다.
+ *   원래는 컴퓨터(OS) 설정을 따라 켜지고 꺼진다. 버튼을 누르면 그 media 조건 글자를
+ *     다크 고정 → (min-width:0px)                     항상 참
+ *     라이트 고정 → (max-width:0px) and (min-width:1px)  항상 거짓
+ *   으로 바꿔 끼워, OS 설정과 관계없이 고른 쪽을 보여 준다.
+ *
+ * 저장
+ *   고른 값은 localStorage 'site-theme'에 둔다 (다른 페이지·새로고침에도 유지).
+ *   OS 설정과 같은 쪽을 고르면 저장값을 지워 다시 OS 설정을 따른다.
+ *
+ * 번쩍임 막기
+ *   페이지를 읽는 도중에 추가되는 <style>(강의 목차 블록 등)도 화면에 그려지기 전에
+ *   바꿔 끼우도록, 읽기가 끝날 때(DOMContentLoaded)까지 새 style·link를 지켜본다.
+ * ===================================================================== */
+(function () {
+
+  /* ── 1. 설정 ──────────────────────────────────────────────────────── */
+  var STORAGE_KEY = 'site-theme';
+  var DARK_QUERY = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/i;   // 바꿔 끼울 media 조건
+  var ALWAYS = '(min-width:0px)';                                  // 항상 참
+  var NEVER = '(max-width:0px) and (min-width:1px)';               // 항상 거짓
+
+  var doc = document;
+  var root = doc.documentElement;
+  var osDark = matchMedia('(prefers-color-scheme: dark)');         // OS 설정
+
+  var seenSheets = [];   // 이미 훑어본 스타일시트
+  var darkRules = [];    // [규칙, 원래 media 글자] — 바꿔 끼울 대상
+  var memory = '';       // localStorage를 못 쓰는 브라우저(사생활 보호 모드 등)용 임시 저장
+
+
+  /* ── 2. 고른 값 읽기·저장: 'dark' · 'light' · ''(OS 설정 따름) ────── */
+  function getChoice() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      return v === 'dark' || v === 'light' ? v : '';
+    } catch (e) {
+      return memory;
+    }
+  }
+
+  function saveChoice(v) {
+    memory = v;
+    try {
+      if (v) localStorage.setItem(STORAGE_KEY, v);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function osMode() {
+    return osDark.matches ? 'dark' : 'light';
+  }
+
+
+  /* ── 3. 다크 CSS 규칙 찾기 ──────────────────────────────────────────
+   *   스타일시트 안에서 media 조건에 prefers-color-scheme: dark가 있는 규칙을
+   *   모두 모은다. @media 안의 @media처럼 겹친 규칙도 따라 들어간다.        */
+  function collectDarkRules(rules) {
+    for (var i = 0; i < rules.length; i++) {
+      var rule = rules[i];
+      if (rule.media && DARK_QUERY.test(rule.media.mediaText)) {
+        darkRules.push([rule, rule.media.mediaText]);
+      }
+      if (rule.cssRules) collectDarkRules(rule.cssRules);
+    }
+  }
+
+  function scanNewSheets() {
+    var sheets = doc.styleSheets;
+    for (var i = 0; i < sheets.length; i++) {
+      var sheet = sheets[i];
+      if (seenSheets.indexOf(sheet) >= 0) continue;
+      seenSheets.push(sheet);
+      try { collectDarkRules(sheet.cssRules); } catch (e) {}   // 다른 도메인 CSS는 읽을 수 없다
+    }
+  }
+
+
+  /* ── 4. 화면에 적용 ─────────────────────────────────────────────── */
+  function apply() {
+    scanNewSheets();
+    var choice = getChoice();
+    var mode = choice || osMode();   // 지금 보여 줄 쪽
+
+    // 다크 CSS 규칙의 media 조건 바꿔 끼우기 (고른 값이 없으면 원래대로)
+    for (var j = 0; j < darkRules.length; j++) {
+      var rule = darkRules[j][0], original = darkRules[j][1];
+      rule.media.mediaText = choice
+        ? original.replace(DARK_QUERY, choice === 'dark' ? ALWAYS : NEVER)
+        : original;
+    }
+
+    // 버튼 아이콘(해·달)과 브라우저 기본 색(스크롤바·입력창)
+    root.setAttribute('data-theme', mode);
+    root.style.colorScheme = choice;
+
+    // 버튼 설명: 누르면 무엇이 되는지
+    var label = mode === 'dark' ? '밝은 화면으로 보기' : '어두운 화면으로 보기';
+    var buttons = doc.querySelectorAll('.theme-toggle');
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].setAttribute('aria-label', label);
+      buttons[k].setAttribute('data-tip', label);
+    }
+  }
+
+
+  /* ── 5. 버튼 누름: 지금과 반대쪽으로 ──────────────────────────────── */
+  doc.addEventListener('click', function (e) {
+    var button = e.target.closest && e.target.closest('.theme-toggle');
+    if (!button) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    saveChoice(next === osMode() ? '' : next);   // OS 설정과 같으면 저장값을 지운다
+    apply();
+  });
+
+
+  /* ── 6. OS 설정이 바뀌면 다시 적용 ────────────────────────────────── */
+  if (osDark.addEventListener) osDark.addEventListener('change', apply);
+  else osDark.addListener(apply);   // 옛 Safari
+
+
+  /* ── 7. 시작: 지금 한 번, 읽는 도중 새 CSS가 생길 때마다, 다 읽은 뒤 한 번 ── */
+  apply();
+
+  var watcher = window.MutationObserver && new MutationObserver(function (changes) {
+    for (var i = 0; i < changes.length; i++) {
+      for (var j = 0; j < changes[i].addedNodes.length; j++) {
+        var name = changes[i].addedNodes[j].nodeName;
+        if (name === 'STYLE' || name === 'LINK') { apply(); return; }
+      }
+    }
+  });
+  if (watcher) watcher.observe(root, { childList: true, subtree: true });
+
+  doc.addEventListener('DOMContentLoaded', function () {
+    if (watcher) watcher.disconnect();
+    apply();
+  });
+})();</script>
+<style>
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;line-height:1}
+.theme-toggle svg{display:block;width:1.05rem;height:1.05rem}
+.theme-toggle .i-sun,:root[data-theme=dark] .theme-toggle .i-moon{display:none}
+:root[data-theme=dark] .theme-toggle .i-sun{display:block}
+.cn-nav .theme-toggle{margin:0;width:2rem;height:2rem;padding:0;border:0;border-radius:.5rem;background:none;color:#fff}
+.cn-nav .theme-toggle:hover,.cn-nav .theme-toggle:focus-visible{background:rgba(255,255,255,.16);outline:none}
+/* [data-tip]까지 붙여야 nav.css의 .cn-nav [data-tip]{position:relative}보다 우선해서 sticky가 실제로 걸린다 */
+@media (max-width:760px){.cn-nav .theme-toggle[data-tip]{width:auto;height:auto;position:sticky;right:-.75rem;flex:none;margin-right:-.75rem;padding:.35rem .75rem;border-radius:0;
+  background:#142849;box-shadow:-10px 0 10px -4px #142849}.cn-nav .theme-toggle:hover{background:#142849}}
+@media print{.theme-toggle{display:none!important}}
+</style>
+<script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>/* =====================================================================
+ * Google Analytics 4 — 사이트 방문·행동 기록
+ *
+ * build_site.py가 이 파일을 모든 사이트 화면에 <script>로 끼워 넣는다.
+ * (내려받기용 download.html 원본과 강의 view.html에는 넣지 않는다)
+ *
+ * 확인 방법: 주소 끝에 ?ga_debug=1 → GA 관리 > DebugView 에서 바로 보인다.
+ *
+ * 보내는 이벤트
+ *   page_view         페이지 열림 (GA 기본)
+ *   section_view      요약의 단락 제목(h2)까지 내려옴 — 단락마다 1번
+ *   toc_open          강의 목차 상자를 펼침 (details_open: 그 밖의 접힌 상자)
+ *   site_click        링크 클릭 — link_type으로 종류 구분 (colab, html_download, …)
+ *   theme_toggle      다크/라이트 전환
+ *   slide_view        강의 자료에서 슬라이드를 넘김
+ *   lecture_progress  강의 자료를 떠날 때 본 슬라이드 수
+ * ===================================================================== */
+(function () {
+
+  /* ── 1. 설정 ──────────────────────────────────────────────────────── */
+  var GA_ID = 'G-9743VJ73E0';                 // GA 측정 ID
+  var LIVE_HOST = 'nvidiasesac.vercel.app';   // 이 주소에서만 기록을 보낸다
+  var PENDING_KEY = 'ga-pending-click';       // 페이지 이동 클릭을 잠시 맡겨 두는 이름
+
+  // 미리보기·내 컴퓨터에서 열면 아무것도 하지 않는다 (통계에 섞이지 않게)
+  if (location.hostname !== LIVE_HOST) return;
+
+  var doc = document;
+  var debug = /[?&]ga_debug=1/.test(location.search);
+
+
+  /* ── 2. GA 기본 설치 (GA 공식 코드와 같다) ─────────────────────────── */
+  var tag = doc.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  doc.head.appendChild(tag);
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+
+
+  /* ── 3. 공통 도구 ─────────────────────────────────────────────────── */
+
+  // 이벤트 보내기: 모든 이벤트는 여기를 지난다
+  function send(name, params) {
+    params = params || {};
+    if (debug) params.debug_mode = true;
+    gtag('event', name, params);
+  }
+
+  // 글자 정리: 공백을 하나로 줄이고 100자까지만 (GA 값 길이 제한)
+  function shorten(text) {
+    return (text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  }
+
+
+  /* ── 4. 페이지 정보: 과목·페이지 종류·Day ───────────────────────────
+   *   주소 예: /llm/20261118/lecture/  →  과목 llm · 종류 lecture
+   *   Day는 위쪽 메뉴 글자(Day24)에서 읽는다.                            */
+  function pageType(parts) {
+    var top = parts[0];
+    if (!parts.length) return 'home';
+    if (top === 'setup') return 'guide';
+    if (top === 'cheatsheet') return 'cheatsheet';
+    if (parts.length === 1) return 'subject';                // /llm/
+    if (/^\d{8}/.test(parts[1])) {                           // /llm/20261118/…
+      if (parts[2] === 'lecture') return 'lecture';
+      return parts[2] ? 'day_sub' : 'day';
+    }
+    return 'other';
+  }
+
+  function startPage() {
+    var parts = location.pathname.split('/').filter(Boolean);
+    var nav = doc.querySelector('.cn-nav');
+    var day = nav && nav.textContent.match(/Day\d+(?:-\d+)?/);
+
+    // 이 페이지에서 보내는 모든 이벤트에 붙는 값
+    gtag('set', {
+      content_group: parts[0] || 'home',
+      page_type: pageType(parts),
+      day_label: day ? day[0] : '(none)'
+    });
+    gtag('config', GA_ID, debug ? { debug_mode: true } : {});   // ← 여기서 page_view가 나간다
+
+    // 앞 페이지에서 맡겨 둔 클릭이 있으면 지금 보낸다 (8번 참고)
+    try {
+      var pending = sessionStorage.getItem(PENDING_KEY);
+      if (pending) {
+        sessionStorage.removeItem(PENDING_KEY);
+        send('site_click', JSON.parse(pending));
+      }
+    } catch (e) {}
+  }
+
+
+  /* ── 5. 단락 도달: section_view ────────────────────────────────────
+   *   h2 제목이 화면 위쪽 60%까지 올라오면 한 번 보낸다.
+   *   위쪽 경계를 크게 열어 두어, 빠르게 스크롤해 지나친 단락도 센다.     */
+  function watchSections() {
+    if (!('IntersectionObserver' in window)) return;
+    var headings = [].slice.call(doc.querySelectorAll('h2')).filter(function (h) {
+      return !h.closest('.cn-nav');
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);                     // 단락마다 한 번만
+        send('section_view', {
+          section_id: entry.target.id || '(none)',
+          section_title: shorten(entry.target.textContent),
+          section_index: headings.indexOf(entry.target) + 1
+        });
+      });
+    }, { rootMargin: '100000px 0px -40% 0px' });
+    headings.forEach(function (h) { observer.observe(h); });
+  }
+
+
+  /* ── 6. 접힌 상자 펼침: toc_open / details_open ────────────────── */
+  function watchDetails() {
+    doc.addEventListener('toggle', function (e) {
+      var box = e.target;
+      if (box.tagName !== 'DETAILS' || !box.open) return;
+      var summary = box.querySelector('summary');
+      send(box.classList.contains('lt-box') ? 'toc_open' : 'details_open', {
+        details_label: shorten(summary && (summary.innerText || summary.textContent))
+      });
+    }, true);
+  }
+
+
+  /* ── 7. 링크 종류 나누기 (site_click의 link_type) ──────────────── */
+  function linkType(a) {
+    var url = a.href, href = a.getAttribute('href');
+    var external = a.host && a.host !== location.host;
+    if (a.classList.contains('cn-colab') || /colab\.research|drive\.google/.test(url)) return 'colab';
+    if (a.classList.contains('cn-dl') || a.hasAttribute('download')) return 'html_download';
+    if (a.classList.contains('cn-slack') || /slack\.com/.test(url)) return 'slack';
+    if (/swexpertacademy/.test(url)) return 'swea';
+    if (/programmers\.co\.kr/.test(url)) return 'programmers';
+    if (/\.pdf(\?|#|$)/i.test(url)) return 'pdf';
+    if (/(^|\/)lecture\/?$/.test(href)) return 'lecture_view';
+    if (href.charAt(0) === '#') return 'anchor';
+    return external ? 'outbound' : 'internal';
+  }
+
+
+  /* ── 8. 클릭: site_click · theme_toggle ────────────────────────────
+   *   같은 탭에서 사이트 안 다른 페이지로 가면, 떠나는 순간 기록이 사라질
+   *   수 있다. 그런 클릭은 sessionStorage에 맡겨 두고 다음 페이지가 보낸다. */
+  function watchClicks() {
+    doc.addEventListener('click', function (e) {
+      // 다크 모드 버튼: 테마가 바뀐 뒤의 값을 보낸다
+      var themeBtn = e.target.closest && e.target.closest('.theme-toggle');
+      if (themeBtn) {
+        setTimeout(function () {
+          send('theme_toggle', { theme: doc.documentElement.getAttribute('data-theme') || '' });
+        }, 0);
+        return;
+      }
+
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var type = linkType(a);
+      var external = a.host && a.host !== location.host;
+      var params = {
+        link_type: type,
+        link_text: shorten(a.getAttribute('aria-label') || a.textContent),
+        link_url: a.href,
+        link_area: a.closest('.cn-nav') ? 'nav' : 'body',
+        link_from: location.pathname
+      };
+
+      var leavesThisTab = !external && type !== 'anchor' && type !== 'html_download' &&
+        a.target !== '_blank' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+      if (leavesThisTab) {
+        try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(params)); return; } catch (x) {}
+      }
+      send('site_click', params);
+    }, true);
+  }
+
+
+  /* ── 9. 강의 자료: slide_view · lecture_progress ───────────────────
+   *   강의는 iframe 안에서 열리고, 슬라이드를 넘기면 주소의 #id만 바뀐다.
+   *   (replaceState라 알림 이벤트가 없어서 1초마다 주소를 읽는다)          */
+  function watchLecture() {
+    var frame = doc.querySelector('iframe.lecture-frame');
+    if (!frame) return;
+    var last = '', seen = {}, count = 0, reported = false;
+
+    setInterval(function () {
+      var id = '';
+      try { id = frame.contentWindow.location.hash.slice(1); } catch (x) { return; }
+      if (!id || id === last) return;
+      last = id;
+      if (!seen[id]) { seen[id] = 1; count++; }
+      send('slide_view', { slide_id: id, slides_seen: count });
+    }, 1000);
+
+    // 탭을 닫거나 다른 곳으로 갈 때 한 번: 몇 장까지 봤나
+    doc.addEventListener('visibilitychange', function () {
+      if (doc.visibilityState === 'hidden' && count && !reported) {
+        reported = true;
+        send('lecture_progress', { slides_seen: count, last_slide: last });
+      }
+    });
+  }
+
+
+  /* ── 10. 시작 ──────────────────────────────────────────────────── */
+  function init() {
+    startPage();
+    watchSections();
+    watchDetails();
+    watchClicks();
+    watchLecture();
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
+  else init();
+})();</script>
+</head>
+<body><style>
+.cn-nav{position:sticky;top:0;z-index:100;box-sizing:border-box;width:100%;max-width:none;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;
+  padding:.5rem 1rem;background:#142849;color:#fff;font:500 .875rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.cn-nav a{color:#fff;text-decoration:none;padding:.125rem .375rem;border-radius:.375rem}
+.cn-nav a:hover,.cn-nav a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.cn-nav .cn-here{opacity:.7}
+.cn-nav .cn-right{margin-left:auto;display:flex;gap:.25rem .75rem;flex-wrap:wrap}
+.cn-nav .cn-ico{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:2rem;height:2rem;padding:0;border-radius:.5rem}
+.cn-nav .cn-ico svg{display:block;width:1.15rem;height:1.15rem}
+.cn-nav .cn-slack img{display:block;width:1.15rem;height:1.15rem}
+.cn-nav .cn-colab{width:auto;padding:0 .3rem}.cn-nav .cn-colab img{display:block;width:1.7rem;height:1rem}
+.cn-nav .cn-right{align-items:center}
+.cn-nav [data-tip]{position:relative}
+.cn-nav [data-tip]:hover::after,.cn-nav [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + .5rem);right:0;z-index:200;
+  white-space:nowrap;padding:.35rem .6rem;border-radius:.4rem;background:#0B1730;color:#fff;font:500 .8125rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+html{scroll-padding-top:3rem}
+@media (max-width:760px){.cn-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:.25rem .5rem;padding:.4rem .75rem}.cn-nav .cn-right{flex-wrap:nowrap}html{scroll-padding-top:2.5rem}}
+@media print{.cn-nav{display:none}}
+</style><nav class="cn-nav" aria-label="사이트 메뉴"><a href="../../">← 학습 아카이브</a><a href="../../llm/">LLM·RAG</a><span class="cn-here">Day33</span><span class="cn-right"><a class="cn-ico" href="lecture/" data-tip="강의 자료 보기" aria-label="강의 자료 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></a></span><button class="theme-toggle" type="button" aria-label="화면 밝기 바꾸기" data-tip="화면 밝기 바꾸기"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav>
+<main>
+<header class="day-head"><p class="eyebrow">Day33 · 12/2 · LLM·RAG</p>
+<h1>AI Agent Service Integration</h1></header>
+<div class="lt-top"><style>
+.lt{--lt-bg:#FFFFFF;--lt-soft:#F0F6FD;--lt-line:#D8E4F2;--lt-head:#142849;--lt-text:#2B3A52;--lt-muted:#5B6E86;--lt-acc:#2F66DE;--lt-acc-soft:rgba(47,102,222,.10);
+  margin:0 0 8px;color:var(--lt-text);font-size:16px;line-height:1.5;word-break:keep-all;overflow-wrap:break-word}
+@media (prefers-color-scheme:dark){.lt-top:not(.lt-light) .lt,.lt-top:not(.lt-light) .lt-res,body>main>.lt{--lt-bg:#152038;--lt-soft:#1A2844;--lt-line:rgba(169,195,236,.18);--lt-head:#E7EEF9;--lt-text:#D4DDEB;--lt-muted:#9DADC4;--lt-acc:#7FA6FF;--lt-acc-soft:rgba(127,166,255,.16)}}
+.lt-top{display:grid;gap:12px}
+.lt-res{--lt-bg:#FFFFFF;--lt-soft:#F0F6FD;--lt-line:#D8E4F2;--lt-head:#142849;--lt-acc:#2F66DE;--lt-acc-soft:rgba(47,102,222,.10);display:flex;flex-wrap:wrap;gap:8px}
+.lt-res a{box-sizing:border-box;display:inline-flex;align-items:center;gap:8px;height:38px;padding:0 14px;border:1px solid var(--lt-line);border-radius:8px;
+  background:var(--lt-bg);font-size:14px;font-weight:600;line-height:1;color:var(--lt-head);text-decoration:none;transition:border-color .15s,background .15s}
+.lt-res a:hover{border-color:var(--lt-acc);background:var(--lt-soft)}
+.lt-res svg{display:block;width:16px;height:16px}.lt-res img{display:block;width:27px;height:16px}
+.lt-res a.view{background:var(--lt-acc-soft);border-color:transparent;color:var(--lt-acc)}
+.lt-res a.slack img{width:16px;height:16px}
+.lt-res a.slack:not(:has(span)){padding:0 11px}
+.lt-res a.colab img{display:block}
+.lt *{box-sizing:border-box}.lt ol,.lt ul{margin:0;padding:0;list-style:none}.lt h3,.lt p{margin:0}
+.lt{display:block}.lt details.lt-box{padding:0;margin:0}.lt summary{font-weight:inherit;color:inherit}
+.lt summary::before,.lt summary::after{content:none;display:none}.lt-top{margin-top:16px;text-align:left}
+.lt-box{border:1px solid var(--lt-line);border-radius:16px;background:var(--lt-bg)}
+.lt-box>summary{display:flex;align-items:center;gap:12px;padding:16px 20px;cursor:pointer;list-style:none;border-radius:16px}
+.lt-box[open]>summary{border-radius:16px 16px 0 0}
+.lt-box>summary::-webkit-details-marker{display:none}
+.lt-box>summary:hover{background:var(--lt-soft)}
+.lt-box>summary:focus-visible{outline:2px solid var(--lt-acc);outline-offset:2px}
+.lt-t{flex:1;min-width:0;display:grid;gap:2px}
+.lt-t b{font-size:18px;font-weight:800;color:var(--lt-head);letter-spacing:-.02em}
+.lt-t small{font-size:13px;color:var(--lt-muted)}
+.lt-btn{flex:none;display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--lt-acc);background:var(--lt-acc-soft);border-radius:999px;padding:6px 12px}
+.lt-btn::after{content:"";width:6px;height:6px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg) translateY(-2px);transition:transform .15s}
+.lt-box[open] .lt-btn::after{transform:rotate(-135deg) translateX(-2px)}
+.lt-box .lt-btn .c{display:none}.lt-box[open] .lt-btn .o{display:none}.lt-box[open] .lt-btn .c{display:inline}
+.lt-body{display:grid;gap:12px;padding:4px 20px 20px}
+.lt-intro{display:flex;gap:10px;align-items:baseline;font-size:13px;color:var(--lt-muted)}
+.lt-intro b{flex:none;font-size:12px;color:var(--lt-head)}
+.lt-board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.lt-cd{display:flex;flex-direction:column;border:1px solid var(--lt-line);border-radius:12px;background:var(--lt-bg);overflow:hidden}
+.lt-cd header{display:grid;grid-template-columns:1fr auto;align-items:center;gap:2px 8px;padding:12px 14px 10px;border-bottom:1px solid var(--lt-line);background:var(--lt-soft)}
+.lt-n{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:12px;font-weight:700;color:var(--lt-acc)}
+.lt-c{font-size:11px;color:var(--lt-muted);font-variant-numeric:tabular-nums}
+.lt-cd h3{grid-column:1/-1;font-size:15px;font-weight:700;line-height:1.3;color:var(--lt-head)}
+.lt-cd>ol{flex:1;display:grid;align-content:start;gap:1px;padding:10px 14px 12px}
+.lt-cd li{display:grid;grid-template-columns:4px minmax(0,1fr) auto;column-gap:8px;font-size:13px;line-height:1.45;padding:2px 0}
+.lt-cd li::before{content:"";width:4px;height:4px;border-radius:50%;background:var(--lt-line);margin-top:.6em}
+.lt-cd li em{flex:none;font-style:normal;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:11px;color:var(--lt-muted)}
+.lt-cd li.lt-sg{display:block;margin-top:4px}.lt-cd li.lt-sg::before{display:none}.lt-cd li.lt-sg>span{font-size:12px;font-weight:700;color:var(--lt-muted)}
+.lt-cd li.lt-sg ul{padding:0 0 4px 10px}
+.lt-cd li.lt-lab>span{font-weight:700;color:var(--lt-acc)}
+.lt-lab-row{display:flex;gap:8px;align-items:baseline;padding:10px 14px;border-top:1px solid var(--lt-line);background:var(--lt-acc-soft);font-size:13px;font-weight:700;color:var(--lt-acc)}
+.lt-lab-row span{flex:1;min-width:0}.lt-lab-row em{flex:none;font-style:normal;font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;font-size:11px;font-weight:500;opacity:.8}
+.lt-lab-row b{flex:none;font-size:11px;color:#fff;background:var(--lt-acc);border-radius:6px;padding:1px 6px}
+.lt-note{font-size:12px;color:var(--lt-muted)}
+@media (max-width:1000px){.lt-board{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:600px){.lt-board{grid-template-columns:1fr}.lt-body{padding:4px 12px 14px}.lt-box>summary{padding:14px}.lt-t b{font-size:16px}}
+@media print{.lt-box>summary .lt-btn{display:none}}
+</style><section class="lt" id="lecture-tree" aria-label="강의 목차">
+<details class="lt-box">
+<summary><span class="lt-t"><b>강의 목차 한눈에 보기</b><small>강사님 강의 자료 기준 · 8개 묶음 · 화면 58개</small></span>
+<span class="lt-btn"><span class="o">펼치기</span><span class="c">접기</span></span></summary>
+<div class="lt-body"><p class="lt-intro"><b>도입</b><span>AI Agent Service Integration · 목차</span></p><div class="lt-board"><article class="lt-cd"><header><span class="lt-n">1교시</span><span class="lt-c">화면 6</span><h3>AI Agent Service Architecture</h3></header><ol><li class="lt-sg"><span>서비스 전체 구조와 3일 일정</span><ul><li><span>전체 지도 ·<wbr> 사용자의 요청부터 AI Agent 결과까지</span></li><li><span>3일간 구현한 기술을 하나의 서비스로 완성합니다</span></li></ul></li><li class="lt-sg"><span>논리 구조와 실행 위치</span><ul><li><span>Logical Architecture ·<wbr> Layer는 책임을 구분합니다</span></li><li><span>Deployment Architecture ·<wbr> 실제로 어디에서 실행될까요?</span></li></ul></li><li class="lt-sg"><span>변경 파일의 범위</span><ul><li><span>프로젝트 폴더 구조 ·<wbr> 변경 파일은 4개입니다</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>01 안내 ·<wbr> 기존 Backend 정상 실행 확인</span></p></article><article class="lt-cd"><header><span class="lt-n">2교시</span><span class="lt-c">화면 9</span><h3>Frontend &amp; Backend Contract</h3></header><ol><li class="lt-sg"><span>Frontend와 Backend, Client와 Server</span><ul><li><span>Frontend와 Backend의 역할을 구분합니다</span></li><li><span>Client–Server ·<wbr> 화면을 받는 요청과 업무 요청은 다릅니다</span></li></ul></li><li class="lt-sg"><span>HTTP 요청과 응답</span><ul><li><span>HTTP Request ·<wbr> URL, Method, Header, Body</span></li><li><span>HTTP Response ·<wbr> 상태 코드만으로 업무 성공을 판단하지 않습니다</span></li></ul></li><li class="lt-sg"><span>API 방식과 Origin, 신뢰 경계</span><ul><li><span>HTTP API 설계 ·<wbr> 일반 API와 Agent API의 선택</span></li><li><span>Browser ·<wbr> HTTP Server ·<wbr> Same-Origin</span></li><li><span>Trust Boundary ·<wbr> 입력 검증과 접근 권한은 다릅니다</span></li></ul></li><li class="lt-sg"><span>기존 API 계약</span><ul><li><span>기존 Agent Request와 Response 계약을 재사용합니다</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>02 안내 ·<wbr> API 계약 및 Context 준비</span></p></article><article class="lt-cd"><header><span class="lt-n">3교시</span><span class="lt-c">화면 7</span><h3>Frontend &amp; AI-assisted Development</h3></header><ol><li class="lt-sg"><span>Frontend 핵심 개념</span><ul><li><span>Frontend 핵심 개념 ·<wbr> AI Tool이 만든 코드를 어디서 확인할까요?</span></li></ul></li><li class="lt-sg"><span>요구사항과 AI-assisted Development</span><ul><li><span>요구사항을 먼저 정의해야 AI가 원하는 UI를 만듭니다</span></li><li><span>AI-assisted Development ·<wbr> AI에 맡길 일과 직접 할 일</span></li></ul></li><li class="lt-sg"><span>API Contract와 팀 개발</span><ul><li><span>API Contract ·<wbr> 팀이 동시에 개발할 수 있는 이유</span></li><li><span>하나의 API 계약으로 두 개발 영역을 연결합니다</span></li></ul></li><li class="lt-sg"><span>AI Tool에 줄 Context</span><ul><li><span>AI Tool에 제공할 Context와 Prompt</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>03 안내 ·<wbr> 요구사항 및 AI Prompt 작성</span></p></article><article class="lt-cd"><header><span class="lt-n">4교시</span><span class="lt-c">화면 8</span><h3>AI Tool · Code Generation &amp; Integration</h3></header><ol><li class="lt-sg"><span>생성과 연동 구성</span><ul><li><span>AI Tool로 Frontend를 생성하고 변경 파일을 확인합니다</span></li><li><span>Frontend 연동 방식 ·<wbr> 배포 구성에 따라 달라집니다</span></li></ul></li><li class="lt-sg"><span>정적 파일 제공과 페이지 로딩</span><ul><li><span>생성 코드 검토 ·<wbr> FastAPI에서 UI를 어떻게 제공할까요?</span></li><li><span>페이지 로딩 Sequence ·<wbr> AI는 언제 실행되기 시작할까요?</span></li></ul></li><li class="lt-sg"><span>Fetch와 응답 방식</span><ul><li><span>생성 코드 검토 ·<wbr> 실제 API를 호출하는 Fetch API</span></li><li><span>Request–Response와 Streaming ·<wbr> 언제 다른 구조가 필요한가?</span></li></ul></li><li class="lt-sg"><span>Network 확인</span><ul><li><span>Browser Network ·<wbr> 실제 요청을 확인합니다</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>04 안내 ·<wbr> AI Tool로 UI 생성 및 실제 API 연결</span></p></article><article class="lt-cd"><header><span class="lt-n">5교시</span><span class="lt-c">화면 7</span><h3>Code Review &amp; Error Handling</h3></header><ol><li class="lt-sg"><span>변경 검토</span><ul><li><span>Code Review ·<wbr> AI가 변경한 내용을 직접 검토합니다</span></li><li><span>Code Review ·<wbr> 파일 목록이 아니라 실제 Diff를 검토합니다</span></li></ul></li><li class="lt-sg"><span>UI State와 비동기</span><ul><li><span>생성 코드의 UI State를 검토합니다</span></li><li><span>Asynchronous UI ·<wbr> 기다리는 동안 Browser가 할 수 있는 일</span></li></ul></li><li class="lt-sg"><span>오류 위치와 수정 요청</span><ul><li><span>Failure Boundary ·<wbr> Frontend 오류인가 Backend 오류인가?</span></li><li><span>생성 코드 오류를 재현하고 AI에게 정확히 수정 요청합니다</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>05 안내 ·<wbr> 생성 코드 검토 및 오류 수정</span></p></article><article class="lt-cd"><header><span class="lt-n">6교시</span><span class="lt-c">화면 6</span><h3>Agent Result Visualization</h3></header><ol><li class="lt-sg"><span>답변·출처·실행 기록 표시</span><ul><li><span>Agent 답변·<wbr>Sources·<wbr>Tool Trace가 실제 응답과 일치하는지 확인합니다</span></li></ul></li><li class="lt-sg"><span>JSON에서 DOM으로</span><ul><li><span>Data Mapping ·<wbr> Backend 결과를 화면으로 옮기는 과정</span></li><li><span>SQL Tool Results ·<wbr> AI가 올바른 필드를 사용하는지 확인합니다</span></li><li><span>Execution Trace ·<wbr> 화면의 진행 표시와 서버의 실행 증거</span></li></ul></li><li class="lt-sg"><span>참조 UI 시연</span><ul><li><span>참조 UI 시연 ·<wbr> 실제 코드로 정상·<wbr>실패 결과를 비교합니다</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>06 안내 ·<wbr> 실제 응답 표시 확인 및 개선</span></p></article><article class="lt-cd"><header><span class="lt-n">7교시</span><span class="lt-c">화면 8</span><h3>End-to-End Integration &amp; Debugging</h3></header><ol><li class="lt-sg"><span>파일과 전체 실행 순서</span><ul><li><span>VS Code ·<wbr> 전체 프로젝트 파일과 실행 흐름</span></li><li><span>Sequence Diagram ·<wbr> 의미 검색 업무의 전체 실행 순서</span></li><li><span>Sequence Diagram ·<wbr> 선행 조회에 의존하는 복합 업무</span></li><li><span>버튼 클릭부터 결과 표시까지 ·<wbr> 실제 함수 호출</span></li></ul></li><li class="lt-sg"><span>Fixture와 Live</span><ul><li><span>Fixture와 Live ·<wbr> 생성 코드의 실제 연동을 확인합니다</span></li><li><span>같은 화면, 서로 다른 실행 경로 ·<wbr> Fixture vs Live</span></li></ul></li><li class="lt-sg"><span>Debugging</span><ul><li><span>Debugging ·<wbr> 오류를 재현하고 AI에게 최소 수정 요청</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>07 안내 ·<wbr> End-to-End 연결 및 Debugging</span></p></article><article class="lt-cd"><header><span class="lt-n">8교시</span><span class="lt-c">화면 5</span><h3>Testing &amp; Project Readiness</h3></header><ol><li class="lt-sg"><span>테스트 계획과 범위</span><ul><li><span>End-to-End 테스트 ·<wbr> 실제 업무와 실패 사례</span></li><li><span>Testing Architecture ·<wbr> 화면 검증과 실제 업무 검증을 분리합니다</span></li></ul></li><li class="lt-sg"><span>회귀 검증</span><ul><li><span>기존 API·<wbr>DB·<wbr>실행 기록을 다시 검증합니다</span></li></ul></li><li class="lt-sg"><span>팀 프로젝트 준비</span><ul><li><span>팀 프로젝트 준비 ·<wbr> 서비스 완성 기준</span></li></ul></li></ol><p class="lt-lab-row"><b>실습</b><span>08 안내 ·<wbr> 최종 서비스 검증 및 제출</span></p></article></div>
+<p class="lt-note">강의 자료의 화면 제목을 원문 그대로 옮겼습니다. 실습은 각 교시 카드 맨 아래에 모았습니다.</p></div>
+</details></section></div>
+<p class="sum-empty">요약 준비 중입니다.</p>
+</main>
+<style>
+/* 맨 위로 버튼 — 강의 요약·치트시트·설치 가이드 페이지 오른쪽 아래.
+   꺾쇠 아이콘 + 테두리 원이 읽은 만큼 찬다. 한 화면쯤 내려가면 나타난다 (web/totop.js).
+   색은 버튼 안에서만 쓰는 변수(--tt-*)로 둬서 페이지 변수와 섞이지 않게 한다.
+   어두운 화면 색은 totop-dark.css (다크 모드가 있는 페이지에만 붙인다). */
+.to-top{
+  --tt-bg:rgba(255,255,255,.86);--tt-fg:#172d49;--tt-track:#d8e1eb;--tt-accent:#124d8a;--tt-shadow:rgba(15,30,55,.16);
+  position:fixed;right:24px;bottom:24px;z-index:900;
+  width:44px;height:44px;margin:0;padding:0;border:0;border-radius:999px;
+  display:grid;place-items:center;cursor:pointer;
+  background:var(--tt-bg);color:var(--tt-fg);
+  box-shadow:0 4px 14px var(--tt-shadow);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s,color .15s,box-shadow .15s;
+}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top.show:hover{transform:translateY(-2px);color:var(--tt-accent);box-shadow:0 8px 22px var(--tt-shadow)}
+.to-top:focus-visible{outline:3px solid var(--tt-accent);outline-offset:3px}
+.to-top .tt-ring{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg);pointer-events:none}
+.to-top .tt-track{fill:none;stroke:var(--tt-track);stroke-width:2}
+.to-top .tt-bar{fill:none;stroke:var(--tt-accent);stroke-width:2;stroke-linecap:round}
+.to-top .tt-icon{width:20px;height:20px;display:block}
+@media (max-width:720px){.to-top{right:16px;bottom:16px}}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+@media print{.to-top{display:none}}
+/* 맨 위로 버튼의 어두운 화면 색. 다크 모드가 있는 페이지에만 붙인다
+   (다크 모드가 없는 페이지에 붙이면 OS가 어두울 때 밝은 페이지 위에 어두운 버튼이 뜬다).
+   화면 밝기 버튼(theme.js)이 이 media 조건도 함께 바꿔 끼운다. */
+@media (prefers-color-scheme: dark){
+  .to-top{--tt-bg:rgba(19,32,51,.86);--tt-fg:#e5eaf2;--tt-track:#2d425d;--tt-accent:#93c5fd;--tt-shadow:rgba(0,0,0,.45)}
+}
+</style>
+<button class="to-top" type="button" aria-label="맨 위로" title="맨 위로"><svg class="tt-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="tt-track" cx="22" cy="22" r="21"/><circle class="tt-bar" cx="22" cy="22" r="21"/></svg><svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+<script>/* =====================================================================
+ * 맨 위로 버튼(.to-top) — 강의 요약·치트시트·설치 가이드 페이지
+ *
+ * - 한 화면의 60%쯤 내려가면 나타나고, 위로 돌아오면 사라진다.
+ * - 테두리 원(.tt-bar)이 페이지를 읽은 만큼 찬다.
+ * - 누르면 맨 위로 부드럽게 올라간다 (동작 줄이기 설정이면 바로 이동).
+ * ===================================================================== */
+(function () {
+  var btn = document.querySelector('.to-top');
+  if (!btn) return;
+  var bar = btn.querySelector('.tt-bar');
+  var LENGTH = 2 * Math.PI * 21;          // 원 둘레 (반지름 21)
+  bar.style.strokeDasharray = LENGTH;
+  var waiting = false;
+
+  function update() {
+    waiting = false;
+    var root = document.documentElement;
+    var y = window.scrollY || root.scrollTop;
+    var max = root.scrollHeight - window.innerHeight;
+    var read = max > 0 ? Math.min(1, y / max) : 0;
+    bar.style.strokeDashoffset = LENGTH * (1 - read);
+    btn.classList.toggle('show', y > window.innerHeight * 0.6);
+  }
+
+  function schedule() {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', update);
+  update();
+
+  btn.addEventListener('click', function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();</script>
+</body>
+</html>
