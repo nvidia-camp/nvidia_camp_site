@@ -271,3 +271,4 @@
 | 2026-12-03 | llm/20261203 | Day34 AI Agent Engineering Review & Team Project Management 강의 목차 12교시 83화면·강의 HTML 추가(요약은 준비 중) | main |
 | 2026-12-03 | llm/20261203 | Day34 요약 12구역 추가 (강사님 강의 HTML 핵심요약을 본문 글자 그대로 옮김, 텍스트 노드 대조) | main |
 | 2026-12-17 | agent/20261218 | Day45 Data Acquisition & Collection 강의 HTML 추가(목차·요약은 준비 중, 오전 진로 특강 HTML은 보류) · 학습 자료 시트 동기화 | main |
+| 2026-12-17 | agent/20261218~22 · 홈 | Day45~47 강의 목차(강의 HTML DATA.scenes 원문 제목)·Day46~47 강의 HTML 추가 · 팀 프로젝트 과목은 Day 줄 대신 기간 한 줄(site.toml project = true) | main |

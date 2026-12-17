@@ -45,6 +45,7 @@ short = "LLM·RAG"
 [[subjects]]
 sheet_name = "LLM·RAG 실전 프로젝트"
 path = "llm-project"
+project = true   # 팀 프로젝트: Day 줄·요약을 만들지 않고 기간만 보인다
 short = "LLM·RAG 프로젝트"
 
 [[subjects]]
@@ -60,6 +61,7 @@ short = "Agent"
 [[subjects]]
 sheet_name = "AI Agent End-to-End 종합 프로젝트"
 path = "agent-project"
+project = true   # 팀 프로젝트: Day 줄·요약을 만들지 않고 기간만 보인다
 short = "Agent 프로젝트"
 
 [[subjects]]

@@ -40,6 +40,8 @@ ICON_ARROW = icon("arrow")      # 카드·링크의 화살표
 
 # 시트의 교과목 → (사이트 경로, 짧은 이름). 경로가 None이면 일정 띠에만 보인다.
 SUBJECTS = {s["sheet_name"]: (s["path"] or None, s["short"]) for s in CONFIG["subjects"]}
+# 팀 프로젝트 과목(project = true): Day 줄·종합 없이 기간 한 줄만 보인다
+PROJECTS = {s["path"] for s in CONFIG["subjects"] if s.get("project")}
 # 문제 풀이 사이트 (홈 위쪽 링크): (이름, assets/logos의 공식 아이콘, 주소)
 PRACTICE = [(p["name"], p["logo"], p["url"]) for p in CONFIG["practice"]]
 # 치트시트: 경로 → (보이는 이름, 공식 로고 파일, 용도, 과목). 과목 블록 아래 '참고' 줄에 나온다.

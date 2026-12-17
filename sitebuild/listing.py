@@ -1,7 +1,7 @@
 """목록 페이지: 홈, 과목 페이지, 요약 전 강의 목차 페이지."""
 import html
 
-from .config import COMMON_GROUPS, DAY_SUBPAGES, HERE, ICON_ARROW, ICON_VIEW, PAGES, PRACTICE, RELEASE, SITE_NAME, SUBJECTS, TODAY, refs_of, setup_items, web
+from .config import COMMON_GROUPS, DAY_SUBPAGES, HERE, ICON_ARROW, ICON_VIEW, PAGES, PRACTICE, PROJECTS, RELEASE, SITE_NAME, SUBJECTS, TODAY, refs_of, setup_items, web
 from .tree import day_top, read_tree
 from .data import PLANNED_TITLES, day_title, has_page, image_data, md, page_h1
 from .nav import ANALYTICS, DOWNLOAD_MARK, THEME_BTN, THEME_HEAD, THEME_MARK, nav_html
@@ -115,9 +115,14 @@ def chapter_block(key, ds, up, link_head=True):
     refs = "".join(f'<a href="{up}{p}" title="{html.escape(desc)}">{logo_span(lg)}<span>{html.escape(n)}</span></a>'
                    for p, n, lg, desc in refs_of(key))
     refs = f'<div class="ch-refs" aria-label="참고 문서">{refs}</div>' if refs else ""
-    status = '' if has_page else '<span class="soon">준비 중</span>'
+    status = '' if has_page or key in PROJECTS else '<span class="soon">준비 중</span>'
     side = (f'<div class="ch-side"><span class="ch-no">{CHAPTER[key]:02d}</span><h2 title="{html.escape(ds[0]["subject"])}">{name}</h2>'
             f'<span class="ch-meta">{rng}</span>{status}{refs}</div>')
+    if key in PROJECTS:   # 팀 프로젝트: Day 줄·종합 없이 기간 한 줄
+        span = f'{md(ds[0]["date"])} – {md(ds[-1]["date"])}'
+        row = (f'<li><span class="row off"><span class="no">기간</span><span class="t">팀 프로젝트 · {len(ds)}일</span>'
+               f'<span class="d">{span}</span></span><span class="lk"></span></li>')
+        return f'<section class="chapter" id="{key}">{side}<ol class="rows">{row}</ol></section>'
     pend = '<span class="pend">요약 준비 중</span>'
     rows = []
     # 과목 종합: 있으면 링크, 없으면 제목 + 요약 준비 중
