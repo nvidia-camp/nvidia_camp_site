@@ -270,3 +270,4 @@
 | 2026-12-01 | llm/20261202 | Day33 Colab 통합 노트북(CPU) Drive 폴더 링크 등록 | main |
 | 2026-12-03 | llm/20261203 | Day34 AI Agent Engineering Review & Team Project Management 강의 목차 12교시 83화면·강의 HTML 추가(요약은 준비 중) | main |
 | 2026-12-03 | llm/20261203 | Day34 요약 12구역 추가 (강사님 강의 HTML 핵심요약을 본문 글자 그대로 옮김, 텍스트 노드 대조) | main |
+| 2026-12-17 | agent/20261218 | Day45 Data Acquisition & Collection 강의 HTML 추가(목차·요약은 준비 중, 오전 진로 특강 HTML은 보류) · 학습 자료 시트 동기화 | main |
