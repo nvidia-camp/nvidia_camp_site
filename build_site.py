@@ -71,7 +71,8 @@ def main():
         ds = [d for d in days if d["subject"] == name]
         if not key or not ds:
             continue
-        if ds[0]["date"] <= today:
+        # main(미리보기)은 확인용이라 자료가 준비된 과목이면 시작 전이어도 홈에 보인다. deploy는 시작한 과목만
+        if ds[0]["date"] <= today or (not RELEASE and any(d["src"] or d["tree"] or d["lecture"] for d in ds)):
             started.append((key, ds))
         if any(d["src"] or d["tree"] for d in ds) or (PAGES / key / "all" / "index.html").exists():
             subjects.append((key, ds))

@@ -156,7 +156,7 @@ def cover_card(days, subjects, today):
     """지금 과목 표지: 오늘이 속한(없으면 마지막으로 시작한) 과목"""
     key, ds = subjects[-1]
     n_done = len([d for d in ds if d["date"] <= today])
-    shown = [d for d in ds if has_page(d) and d["date"] <= today]   # 요약이 없어도 강의 목차가 있으면 그날로 (내일 수업은 제외)
+    shown = [d for d in ds if has_page(d) and (d["date"] <= today or not RELEASE)]   # 요약이 없어도 강의 목차가 있으면 그날로 (deploy는 내일 수업 제외, main은 준비된 날 모두)
     if shown:
         go_href, go_text = f'{shown[-1]["key"]}/{shown[-1]["ymd"]}/', f'Day{shown[-1]["n"]} · {day_title(shown[-1])}'
     else:
@@ -212,7 +212,7 @@ def tree_day_page(d):
 def home_page(days, subjects, today):
     dates = sorted({d["date"] for d in days})
     done = sum(x <= today for x in dates)
-    shown = [d for d in days if has_page(d) and d["date"] <= today]   # 최근 수업: 오늘까지, 요약 또는 강의 목차가 있는 날
+    shown = [d for d in days if has_page(d) and (d["date"] <= today or not RELEASE)]   # 최근 수업: 요약 또는 강의 목차가 있는 날 (deploy는 오늘까지, main은 준비된 날 모두)
     latest = shown[-1] if shown else None
     pend = '<span class="pend">요약 준비 중</span>'
     recent_items = []

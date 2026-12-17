@@ -272,3 +272,4 @@
 | 2026-12-03 | llm/20261203 | Day34 요약 12구역 추가 (강사님 강의 HTML 핵심요약을 본문 글자 그대로 옮김, 텍스트 노드 대조) | main |
 | 2026-12-17 | agent/20261218 | Day45 Data Acquisition & Collection 강의 HTML 추가(목차·요약은 준비 중, 오전 진로 특강 HTML은 보류) · 학습 자료 시트 동기화 | main |
 | 2026-12-17 | agent/20261218~22 · 홈 | Day45~47 강의 목차(강의 HTML DATA.scenes 원문 제목)·Day46~47 강의 HTML 추가 · 팀 프로젝트 과목은 Day 줄 대신 기간 한 줄(site.toml project = true) | main |
+| 2026-12-17 | agent/20261218~22 · 빌드 | Day45~47 요약(강사님 강의 HTML 핵심요약 본문 글자 그대로, 텍스트 노드 대조) · main 빌드는 날짜와 상관없이 준비된 과목·Day를 홈에 모두 보임(deploy는 그대로) | main |
