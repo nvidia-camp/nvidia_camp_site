@@ -134,6 +134,9 @@ def main():
     print("치트시트")
     for k, (name, *_) in CHEATSHEETS.items():
         src = PAGES / "cheatsheet" / k
+        if not (src / "index.html").exists() and (src / "lecture" / "index.html").exists():   # 강의 HTML 참고 자료 (진로 특강)
+            copy_lecture(src / "lecture", f"cheatsheet/{k}", nav_html(2, [], here=name, on_lecture=True))
+            continue
         copy_page(src, f"cheatsheet/{k}", nav_html(2, [], here=name), totop=True)
 
     print("설치 가이드" + (" (--release: 공개 전 페이지 제외)" if RELEASE else ""))

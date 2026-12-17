@@ -9,7 +9,7 @@ from .nav import ANALYTICS, DOWNLOAD_MARK, THEME_BTN, THEME_HEAD, THEME_MARK, na
 
 # ── 목록 페이지 (홈, 과목) ───────────────────────────────────────────────
 # 이 저장소에서 그린 아이콘: 두 테마 모두에서 보이는 색이라 다크 모드 흰 받침을 깔지 않는다
-OWN_ICONS = {"code.svg", "terminal.svg", "path.svg"}
+OWN_ICONS = {"code.svg", "terminal.svg", "path.svg", "career.svg"}
 # 어두운 배경에서 안 보이는 로고 → 공식 다크 버전 (출처는 assets/logos/README.md)
 DARK_LOGOS = {"ollama.png": "ollama-dark.png"}
 
@@ -119,7 +119,7 @@ def chapter_block(key, ds, up, link_head=True):
     side = (f'<div class="ch-side"><span class="ch-no">{CHAPTER[key]:02d}</span><h2 title="{html.escape(ds[0]["subject"])}">{name}</h2>'
             f'<span class="ch-meta">{rng}</span>{status}{refs}</div>')
     if key in PROJECTS:   # 팀 프로젝트: Day 줄·종합 없이 기간 한 줄
-        span = f'{md(ds[0]["date"])} – {md(ds[-1]["date"])}'
+        span = f'{md(ds[0]["date"])}–{md(ds[-1]["date"])}'
         row = (f'<li><span class="row off"><span class="no">기간</span><span class="t">팀 프로젝트 · {len(ds)}일</span>'
                f'<span class="d">{span}</span></span><span class="lk"></span></li>')
         return f'<section class="chapter" id="{key}">{side}<ol class="rows">{row}</ol></section>'
