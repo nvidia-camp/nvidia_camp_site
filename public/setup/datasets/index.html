@@ -1,0 +1,1851 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kaggle · Hugging Face · 공통 흐름</title>
+<meta name="description" content="Kaggle과 Hugging Face에서 웹으로 데이터를 검색·미리보기·다운로드하는 4단계 큰 흐름과 대표 사례 가이드">
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>
+:root {
+  --color-primary: #142849;
+  --color-heading: #1C2B40;
+  --color-text: #222F44;
+  --color-muted: #52667E;
+  --color-canvas: #F9FBFE;
+  --color-surface: #FFFFFF;
+  --color-soft: #F0F6FD;
+  --color-border: #D8E4F2;
+  --color-code-bg: #1B2435;
+  --color-code-text: #FFFFFF;
+  --code-muted: #9AACC4;
+  --on-primary: #FFFFFF;
+  --accent: #2F66DE;
+  --accent-soft: rgba(47, 102, 222, 0.12);
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-code: Consolas, "SFMono-Regular", Menlo, "Malgun Gothic", monospace;
+  --radius-card: 1rem;
+  --radius-control: 0.75rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #A9C3EC;
+    --color-heading: #E7EEF9;
+    --color-text: #D4DDEB;
+    --color-muted: #9DADC4;
+    --color-canvas: #0E1626;
+    --color-surface: #152038;
+    --color-soft: #1A2844;
+    --color-border: #2A3B5C;
+    --color-code-bg: #0A111E;
+    --on-primary: #0E1626;
+    --accent: #7FA6FF;
+    --accent-soft: rgba(127, 166, 255, 0.16);
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-primary: #A9C3EC;
+  --color-heading: #E7EEF9;
+  --color-text: #D4DDEB;
+  --color-muted: #9DADC4;
+  --color-canvas: #0E1626;
+  --color-surface: #152038;
+  --color-soft: #1A2844;
+  --color-border: #2A3B5C;
+  --color-code-bg: #0A111E;
+  --on-primary: #0E1626;
+  --accent: #7FA6FF;
+  --accent-soft: rgba(127, 166, 255, 0.16);
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--color-canvas);
+  color: var(--color-text);
+  font: 400 1rem/1.7 var(--font-body);
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+main {
+  max-width: 56rem;
+  margin-inline: auto;
+  padding: 2.5rem 1rem 4.5rem;
+  display: grid;
+  gap: 1.5rem;
+}
+h1, h2, h3 { color: var(--color-heading); margin: 0; line-height: 1.35; text-wrap: balance; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.2rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.25rem; }
+h3 { font-size: 1.02rem; }
+p { margin: 0; }
+a { color: var(--color-primary); text-underline-offset: 0.2em; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+code {
+  font-family: var(--font-code);
+  font-size: 0.9em;
+  background: var(--color-soft);
+  color: var(--color-heading);
+  padding: 0.05rem 0.4rem;
+  border-radius: 0.35rem;
+  overflow-wrap: anywhere;
+}
+
+.head { display: grid; gap: 0.7rem; }
+.eyebrow { font-size: 0.875rem; font-weight: 700; color: var(--color-muted); }
+.lead { color: var(--color-muted); max-width: 46rem; }
+
+/* 가이드 안 페이지 탭 */
+.tabs { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.tabs a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  min-height: 2.65rem;
+  padding: 0.35rem 1rem 0.35rem 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  text-decoration: none;
+  font-weight: 700;
+}
+.tabs a:hover { border-color: var(--color-primary); }
+.tabs .n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.65rem;
+  height: 1.65rem;
+  border-radius: 999px;
+  background: var(--color-soft);
+  color: var(--color-primary);
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+.tabs a[aria-current="page"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--on-primary);
+}
+.tabs a[aria-current="page"] .n {
+  background: var(--on-primary);
+  color: var(--color-primary);
+}
+
+/* 빠른 목차 */
+.toc { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.toc a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--color-heading);
+  text-decoration: none;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0.3rem 0.75rem;
+  background: var(--color-surface);
+}
+.toc a:hover { border-color: var(--color-primary); }
+section[id] { scroll-margin-top: 3.75rem; }
+
+/* 카드 */
+.card {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  padding: 1.5rem;
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+.card.soft { background: var(--color-soft); }
+.card.method { border: 2px solid var(--color-primary); }
+
+.step-head { display: flex; flex-wrap: nowrap; align-items: center; gap: 0.65rem 0.75rem; }
+.step-head h2 { min-width: 0; }
+.num {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--on-primary);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.opt {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--color-muted);
+  border: 1px dashed var(--color-border);
+  border-radius: 999px;
+  padding: 0.05rem 0.55rem;
+}
+.hint { font-size: 0.88rem; color: var(--color-muted); }
+
+/* 핵심 안내 박스 */
+.note {
+  border-left: 4px solid var(--color-primary);
+  background: var(--color-soft);
+  border-radius: 0 var(--radius-control) var(--radius-control) 0;
+  padding: 0.8rem 1rem;
+}
+.card.soft .note { background: var(--color-surface); }
+.note b:first-child { color: var(--color-heading); margin-right: 0.35rem; }
+
+/* 목록 & 번호 주석 설명 */
+ol.rules { margin: 0; padding-left: 1.35rem; display: grid; gap: 0.65rem; }
+ol.rules b { color: var(--color-heading); }
+ol.rules span { display: block; color: var(--color-muted); font-size: 0.94rem; }
+
+.callouts {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.5rem;
+}
+.callouts li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.55rem 0.8rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+  font-size: 0.95rem;
+}
+.callouts .cnum {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin-top: 0.12rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--on-primary);
+  font-size: 0.8rem;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+.callouts b { color: var(--color-heading); }
+
+/* 대표 사례 선택 카드 */
+.choose { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.pick {
+  display: grid;
+  gap: 0.45rem;
+  align-content: start;
+  padding: 1.15rem 1.25rem;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  background: var(--color-surface);
+  text-decoration: none;
+  font-weight: 400;
+  color: var(--color-text);
+}
+.pick:hover { background: var(--color-soft); }
+.pick-tag {
+  justify-self: start;
+  font-size: 0.8rem;
+  font-weight: 800;
+  background: var(--color-primary);
+  color: var(--on-primary);
+  border-radius: 999px;
+  padding: 0.1rem 0.75rem;
+}
+.pick b { font-size: 1.12rem; color: var(--color-heading); }
+.pick .meta { font-size: 0.86rem; color: var(--color-muted); }
+.pick .go { margin-top: 0.2rem; font-size: 0.9rem; font-weight: 700; color: var(--color-primary); }
+
+/* 대표 사례 요약 띠 */
+.case-strip {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 0.95rem 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.case-strip div { display: grid; gap: 0.15rem; align-content: start; min-width: 0; }
+.case-strip dt { font-size: 0.78rem; font-weight: 700; color: var(--color-muted); }
+.case-strip dd { margin: 0; font-size: 0.94rem; font-weight: 700; color: var(--color-heading); overflow-wrap: anywhere; }
+.case-strip dd code { background: none; padding: 0; font-size: 0.92em; }
+
+/* 표 */
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 0.94rem; }
+th, td {
+  text-align: left;
+  vertical-align: top;
+  padding: 0.6rem 0.75rem;
+  border-bottom: 1px solid var(--color-border);
+}
+th {
+  font-size: 0.8rem;
+  color: var(--color-muted);
+  background: var(--color-soft);
+  font-weight: 700;
+}
+tr:last-child td { border-bottom: 0; }
+td:first-child { font-weight: 700; color: var(--color-heading); white-space: nowrap; }
+
+/* 스크린샷 + 클릭 확대 */
+figure.shot { margin: 0.25rem 0 0; display: grid; gap: 0.45rem; }
+figure.shot img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: #FFFFFF;
+  cursor: zoom-in;
+}
+figure.shot figcaption { font-size: 0.85rem; color: var(--color-muted); }
+dialog.zoom {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  max-width: 96vw;
+  max-height: 94vh;
+}
+dialog.zoom::backdrop { background: rgba(10, 17, 30, 0.82); }
+dialog.zoom img {
+  display: block;
+  max-width: 96vw;
+  max-height: 94vh;
+  border-radius: var(--radius-control);
+  cursor: zoom-out;
+  background: #FFFFFF;
+}
+
+/* 코드 */
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.two > div { display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.code {
+  background: var(--color-code-bg);
+  color: var(--color-code-text);
+  border-radius: var(--radius-control);
+  overflow: hidden;
+  min-width: 0;
+}
+.code-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 0.9rem;
+  font-size: 0.8rem;
+  color: var(--code-muted);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.code-head button {
+  font: inherit;
+  font-size: 0.78rem;
+  color: #CFE0F5;
+  background: transparent;
+  border: 1px solid rgba(207, 224, 245, 0.45);
+  border-radius: 999px;
+  padding: 0.15rem 0.7rem;
+  cursor: pointer;
+  min-height: 1.85rem;
+}
+.code-head button:hover { background: rgba(255, 255, 255, 0.08); }
+.code-head button:focus-visible { outline: 2px solid #FFFFFF; outline-offset: 2px; }
+.code pre {
+  margin: 0;
+  padding: 0.8rem 0.95rem;
+  overflow-x: auto;
+  font: 0.88rem/1.68 var(--font-code);
+  white-space: pre;
+  word-break: normal;
+  overflow-wrap: normal;
+}
+.code .c { color: var(--code-muted); }
+
+/* 이전/다음 이동 */
+.pager { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.9rem; }
+.pager a {
+  display: grid;
+  gap: 0.15rem;
+  padding: 1rem 1.2rem;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-card);
+  text-decoration: none;
+  color: var(--color-text);
+}
+.pager a:hover { border-color: var(--color-primary); background: var(--color-soft); }
+.pager a.next { justify-items: end; text-align: right; }
+.pager span { font-size: 0.8rem; font-weight: 700; color: var(--color-muted); }
+.pager b { font-size: 1.05rem; color: var(--color-heading); }
+.pager small { font-size: 0.85rem; color: var(--color-muted); font-weight: 400; }
+
+.refs { font-size: 0.875rem; color: var(--color-muted); display: grid; gap: 0.3rem; }
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* License 미니 카드 */
+.cc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.cc-box {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.cc-code {
+  justify-self: start;
+  font-family: var(--font-code);
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 0.08rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--on-primary);
+}
+.cc-box b { color: var(--color-heading); font-size: 0.95rem; }
+.cc-box span { font-size: 0.86rem; color: var(--color-muted); line-height: 1.5; }
+.ex-box {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.ex-box b { color: var(--color-heading); }
+.ex-box p { font-size: 0.92rem; color: var(--color-text); }
+.ex-badge {
+  justify-self: start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
+@media (max-width: 760px) {
+  main { padding: 1.5rem 0.9rem 3.5rem; }
+  .card { padding: 1.15rem; }
+  .choose, .two, .pager { grid-template-columns: minmax(0, 1fr); }
+  .pager a.next { justify-items: start; text-align: left; }
+  .case-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  td:first-child { white-space: normal; }
+  table.stack thead { display: none; }
+  table.stack tr {
+    display: grid;
+    gap: 0.25rem;
+    padding: 0.7rem 0;
+    border-bottom: 1px solid var(--color-border);
+  }
+  table.stack tr:last-child { border-bottom: 0; }
+  table.stack td { border: 0; padding: 0 0.2rem; }
+  table.stack td[data-label]::before {
+    content: attr(data-label) " · ";
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--color-muted);
+  }
+}
+@media print {
+  body { background: #FFFFFF; color: #1C2B40; }
+  .tabs, .toc, .pager, .code-head button, .ctl, .mode-sw { display: none; }
+  .card, figure.shot { break-inside: avoid; }
+  .code { background: #1B2435 !important; color: #FFFFFF !important; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+}
+/* ───────── 4단계 움직이는 그림 (git 가이드 패턴) ───────── */
+.mode-sw { display: inline-flex; flex-wrap: wrap; gap: 0.4rem; }
+.mode-sw button {
+  font: inherit;
+  font-size: 0.86rem;
+  font-weight: 700;
+  min-height: 2.4rem;
+  padding: 0.25rem 0.95rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  cursor: pointer;
+}
+.mode-sw button:hover { border-color: var(--color-primary); }
+.mode-sw button[aria-pressed="true"] {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--on-primary);
+}
+.scene { display: grid; gap: 0.85rem; min-width: 0; }
+.stage { position: relative; }
+.g4 {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr) 2rem minmax(0, 1fr) 2.5rem minmax(0, 1.12fr);
+  row-gap: 0.55rem;
+}
+.box-web {
+  position: relative;
+  z-index: 0;
+  grid-row: 1 / 3;
+  grid-column: 1 / 6;
+  border: 2px solid var(--color-primary);
+  border-radius: var(--radius-card);
+  background: var(--color-soft);
+}
+.box-label {
+  position: relative;
+  z-index: 1;
+  grid-row: 1;
+  grid-column: 1 / 6;
+  padding: 0.5rem 0.85rem 0;
+  font-weight: 800;
+  color: var(--color-heading);
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.94rem;
+}
+.box-label svg { width: 1.05rem; height: 1.05rem; color: var(--color-primary); flex: none; }
+.box-label small { font-weight: 600; color: var(--color-muted); font-size: 0.78rem; }
+.zone {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  min-width: 0;
+}
+.zone .zh { padding: 0.5rem 0.65rem 0.15rem; display: grid; gap: 0.05rem; }
+.zone .zh b { font-size: 0.9rem; color: var(--color-heading); display: flex; align-items: center; gap: 0.35rem; }
+.zone .zh b svg { width: 1rem; height: 1rem; flex: none; color: var(--color-primary); }
+.zone .zh span { font-size: 0.74rem; color: var(--color-muted); line-height: 1.38; }
+.zone.pc { border: 2px solid var(--color-primary); background: var(--color-surface); }
+.g4 .z-find { grid-row: 2; grid-column: 1; margin: 0 0 0.65rem 0.65rem; }
+.g4 .a-pick { grid-row: 2; grid-column: 2; margin-bottom: 0.65rem; }
+.g4 .z-view { grid-row: 2; grid-column: 3; margin-bottom: 0.65rem; }
+.g4 .a-prep { grid-row: 2; grid-column: 4; margin-bottom: 0.65rem; }
+.g4 .z-files { grid-row: 2; grid-column: 5; margin: 0 0.65rem 0.65rem 0; }
+.g4 .a-dl { grid-row: 2; grid-column: 6; margin-bottom: 0.65rem; }
+.g4 .z-pc { grid-row: 1 / 3; grid-column: 7; }
+
+.arw {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  align-content: center;
+  gap: 0.05rem;
+  color: var(--color-muted);
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-align: center;
+  transition: color 0.25s;
+  min-width: 0;
+}
+.arw i { font-style: normal; font-size: 1.2rem; line-height: 1; display: inline-block; }
+.arw i::before { content: attr(data-d); }
+.arw code { background: none; padding: 0; font-size: 0.76rem; color: inherit; white-space: nowrap; }
+.arw.on { color: var(--accent); }
+.arw.on i { animation: nudge 0.7s ease 2; }
+@keyframes nudge { 50% { transform: scale(1.3); } }
+
+.tok {
+  position: absolute;
+  top: 0;
+  left: 0;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0 0.45rem;
+  border: 1px solid var(--color-border);
+  border-radius: 0.55rem;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  font-size: 0.77rem;
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  z-index: 2;
+  box-shadow: 0 1px 2px rgba(20, 40, 73, 0.08);
+  transition: transform 0.72s cubic-bezier(0.2, 0.8, 0.2, 1), width 0.28s, opacity 0.35s, border-color 0.3s, background 0.3s;
+}
+.tok svg { width: 0.9rem; height: 0.9rem; flex: none; color: var(--color-muted); }
+.tok .t { overflow: hidden; text-overflow: ellipsis; min-width: 0; flex: 1; }
+.tok.new { border: 2px solid var(--accent); }
+.tok.ghost { border-style: dashed; background: transparent; color: var(--color-muted); box-shadow: none; }
+.tok.flying { z-index: 5; box-shadow: 0 8px 20px rgba(20, 40, 73, 0.22); }
+.tok.flash { animation: flash 0.85s ease; }
+@keyframes flash { 0% { box-shadow: 0 0 0 0 rgba(47, 102, 222, 0.55); } 100% { box-shadow: 0 0 0 11px rgba(47, 102, 222, 0); } }
+.bd { flex: none; font-size: 0.66rem; font-weight: 800; border-radius: 999px; padding: 0 0.38rem; line-height: 1.5; }
+.bd.m { color: var(--accent); border: 1px solid var(--accent); }
+.bd.s { background: var(--color-soft); color: var(--color-primary); border: 1px solid var(--color-border); }
+.bd.u { background: var(--accent); color: #FFFFFF; }
+.instant .tok { transition: none !important; animation: none !important; }
+
+.readout { display: grid; gap: 0.45rem; }
+.term {
+  background: var(--color-code-bg);
+  color: var(--color-code-text);
+  border-radius: var(--radius-control);
+  padding: 0.6rem 0.9rem;
+  font: 0.88rem/1.6 var(--font-code);
+  min-height: 2.7rem;
+  overflow-x: auto;
+  white-space: pre;
+}
+.term .pr { color: var(--code-muted); }
+.term .act { color: #CFE0F5; font-family: var(--font-body); }
+.say { font-size: 0.96rem; color: var(--color-text); min-height: 1.7em; }
+.out { font-size: 0.85rem; color: var(--color-muted); display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: baseline; }
+.out[hidden] { display: none; }
+.out b {
+  font-size: 0.75rem;
+  font-weight: 800;
+  color: var(--color-muted);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  padding: 0 0.45rem;
+}
+.ctl { display: flex; flex-wrap: wrap; gap: 0.4rem; align-items: center; }
+.ctl button {
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+  min-height: 2.5rem;
+  padding: 0.2rem 0.8rem 0.2rem 0.4rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-heading);
+  cursor: pointer;
+}
+.ctl button .n {
+  display: inline-grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  border-radius: 999px;
+  background: var(--color-soft);
+  color: var(--color-primary);
+  font-size: 0.78rem;
+  font-variant-numeric: tabular-nums;
+}
+.ctl button:hover { border-color: var(--color-primary); }
+.ctl button.done { color: var(--color-muted); }
+.ctl button[aria-pressed="true"] { background: var(--color-primary); border-color: var(--color-primary); color: var(--on-primary); }
+.ctl button[aria-pressed="true"] .n { background: var(--on-primary); color: var(--color-primary); }
+.ctl .play { margin-left: auto; padding: 0.2rem 0.95rem; background: var(--color-soft); }
+.ctl .play[aria-pressed="true"] { background: var(--color-surface); color: var(--color-heading); border-color: var(--color-primary); }
+
+@media (max-width: 760px) {
+  .g4 { grid-template-columns: minmax(0, 1fr); row-gap: 0.3rem; }
+  .box-web { grid-row: 1 / 7; grid-column: 1; }
+  .box-label { grid-row: 1; grid-column: 1; padding-bottom: 0.25rem; }
+  .g4 .z-find { grid-row: 2; grid-column: 1; margin: 0 0.65rem; }
+  .g4 .a-pick { grid-row: 3; grid-column: 1; margin: 0; }
+  .g4 .z-view { grid-row: 4; grid-column: 1; margin: 0 0.65rem; }
+  .g4 .a-prep { grid-row: 5; grid-column: 1; margin: 0; }
+  .g4 .z-files { grid-row: 6; grid-column: 1; margin: 0 0.65rem 0.65rem; }
+  .g4 .a-dl { grid-row: 7; grid-column: 1; margin: 0.2rem 0; }
+  .g4 .z-pc { grid-row: 8; grid-column: 1; }
+  .g4 .arw { grid-auto-flow: column; gap: 0.45rem; justify-content: center; }
+  .arw i::before { content: attr(data-m); }
+  .ctl .play { margin-left: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tok, .arw, .arw i { transition: none !important; animation: none !important; }
+}
+</style>
+<script>/* =====================================================================
+ * 라이트/다크 전환 — 화면 밝기 버튼(.theme-toggle)
+ *
+ * build_site.py가 다크 CSS가 있는 페이지의 <head>에 이 파일을 끼워 넣는다.
+ * (홈·과목 목록은 항상, 요약·가이드는 원본에 prefers-color-scheme가 있을 때만)
+ *
+ * 원리
+ *   페이지마다 어두운 화면용 CSS가 @media (prefers-color-scheme: dark) { … } 안에 있다.
+ *   원래는 컴퓨터(OS) 설정을 따라 켜지고 꺼진다. 버튼을 누르면 그 media 조건 글자를
+ *     다크 고정 → (min-width:0px)                     항상 참
+ *     라이트 고정 → (max-width:0px) and (min-width:1px)  항상 거짓
+ *   으로 바꿔 끼워, OS 설정과 관계없이 고른 쪽을 보여 준다.
+ *
+ * 저장
+ *   고른 값은 localStorage 'site-theme'에 둔다 (다른 페이지·새로고침에도 유지).
+ *   OS 설정과 같은 쪽을 고르면 저장값을 지워 다시 OS 설정을 따른다.
+ *
+ * 번쩍임 막기
+ *   페이지를 읽는 도중에 추가되는 <style>(강의 목차 블록 등)도 화면에 그려지기 전에
+ *   바꿔 끼우도록, 읽기가 끝날 때(DOMContentLoaded)까지 새 style·link를 지켜본다.
+ * ===================================================================== */
+(function () {
+
+  /* ── 1. 설정 ──────────────────────────────────────────────────────── */
+  var STORAGE_KEY = 'site-theme';
+  var DARK_QUERY = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/i;   // 바꿔 끼울 media 조건
+  var ALWAYS = '(min-width:0px)';                                  // 항상 참
+  var NEVER = '(max-width:0px) and (min-width:1px)';               // 항상 거짓
+
+  var doc = document;
+  var root = doc.documentElement;
+  var osDark = matchMedia('(prefers-color-scheme: dark)');         // OS 설정
+
+  var seenSheets = [];   // 이미 훑어본 스타일시트
+  var darkRules = [];    // [규칙, 원래 media 글자] — 바꿔 끼울 대상
+  var memory = '';       // localStorage를 못 쓰는 브라우저(사생활 보호 모드 등)용 임시 저장
+
+
+  /* ── 2. 고른 값 읽기·저장: 'dark' · 'light' · ''(OS 설정 따름) ────── */
+  function getChoice() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      return v === 'dark' || v === 'light' ? v : '';
+    } catch (e) {
+      return memory;
+    }
+  }
+
+  function saveChoice(v) {
+    memory = v;
+    try {
+      if (v) localStorage.setItem(STORAGE_KEY, v);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function osMode() {
+    return osDark.matches ? 'dark' : 'light';
+  }
+
+
+  /* ── 3. 다크 CSS 규칙 찾기 ──────────────────────────────────────────
+   *   스타일시트 안에서 media 조건에 prefers-color-scheme: dark가 있는 규칙을
+   *   모두 모은다. @media 안의 @media처럼 겹친 규칙도 따라 들어간다.        */
+  function collectDarkRules(rules) {
+    for (var i = 0; i < rules.length; i++) {
+      var rule = rules[i];
+      if (rule.media && DARK_QUERY.test(rule.media.mediaText)) {
+        darkRules.push([rule, rule.media.mediaText]);
+      }
+      if (rule.cssRules) collectDarkRules(rule.cssRules);
+    }
+  }
+
+  function scanNewSheets() {
+    var sheets = doc.styleSheets;
+    for (var i = 0; i < sheets.length; i++) {
+      var sheet = sheets[i];
+      if (seenSheets.indexOf(sheet) >= 0) continue;
+      seenSheets.push(sheet);
+      try { collectDarkRules(sheet.cssRules); } catch (e) {}   // 다른 도메인 CSS는 읽을 수 없다
+    }
+  }
+
+
+  /* ── 4. 화면에 적용 ─────────────────────────────────────────────── */
+  function apply() {
+    scanNewSheets();
+    var choice = getChoice();
+    var mode = choice || osMode();   // 지금 보여 줄 쪽
+
+    // 다크 CSS 규칙의 media 조건 바꿔 끼우기 (고른 값이 없으면 원래대로)
+    for (var j = 0; j < darkRules.length; j++) {
+      var rule = darkRules[j][0], original = darkRules[j][1];
+      rule.media.mediaText = choice
+        ? original.replace(DARK_QUERY, choice === 'dark' ? ALWAYS : NEVER)
+        : original;
+    }
+
+    // 버튼 아이콘(해·달)과 브라우저 기본 색(스크롤바·입력창)
+    root.setAttribute('data-theme', mode);
+    root.style.colorScheme = choice;
+
+    // 버튼 설명: 누르면 무엇이 되는지
+    var label = mode === 'dark' ? '밝은 화면으로 보기' : '어두운 화면으로 보기';
+    var buttons = doc.querySelectorAll('.theme-toggle');
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].setAttribute('aria-label', label);
+      buttons[k].setAttribute('data-tip', label);
+    }
+  }
+
+
+  /* ── 5. 버튼 누름: 지금과 반대쪽으로 ──────────────────────────────── */
+  doc.addEventListener('click', function (e) {
+    var button = e.target.closest && e.target.closest('.theme-toggle');
+    if (!button) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    saveChoice(next === osMode() ? '' : next);   // OS 설정과 같으면 저장값을 지운다
+    apply();
+  });
+
+
+  /* ── 6. OS 설정이 바뀌면 다시 적용 ────────────────────────────────── */
+  if (osDark.addEventListener) osDark.addEventListener('change', apply);
+  else osDark.addListener(apply);   // 옛 Safari
+
+
+  /* ── 7. 시작: 지금 한 번, 읽는 도중 새 CSS가 생길 때마다, 다 읽은 뒤 한 번 ── */
+  apply();
+
+  var watcher = window.MutationObserver && new MutationObserver(function (changes) {
+    for (var i = 0; i < changes.length; i++) {
+      for (var j = 0; j < changes[i].addedNodes.length; j++) {
+        var name = changes[i].addedNodes[j].nodeName;
+        if (name === 'STYLE' || name === 'LINK') { apply(); return; }
+      }
+    }
+  });
+  if (watcher) watcher.observe(root, { childList: true, subtree: true });
+
+  doc.addEventListener('DOMContentLoaded', function () {
+    if (watcher) watcher.disconnect();
+    apply();
+  });
+})();</script>
+<style>
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;line-height:1}
+.theme-toggle svg{display:block;width:1.05rem;height:1.05rem}
+.theme-toggle .i-sun,:root[data-theme=dark] .theme-toggle .i-moon{display:none}
+:root[data-theme=dark] .theme-toggle .i-sun{display:block}
+.cn-nav .theme-toggle{margin:0;width:2rem;height:2rem;padding:0;border:0;border-radius:.5rem;background:none;color:#fff}
+.cn-nav .theme-toggle:hover,.cn-nav .theme-toggle:focus-visible{background:rgba(255,255,255,.16);outline:none}
+/* [data-tip]까지 붙여야 nav.css의 .cn-nav [data-tip]{position:relative}보다 우선해서 sticky가 실제로 걸린다 */
+@media (max-width:760px){.cn-nav .theme-toggle[data-tip]{width:auto;height:auto;position:sticky;right:-.75rem;flex:none;margin-right:-.75rem;padding:.35rem .75rem;border-radius:0;
+  background:#142849;box-shadow:-10px 0 10px -4px #142849}.cn-nav .theme-toggle:hover{background:#142849}}
+@media print{.theme-toggle{display:none!important}}
+</style>
+</head>
+<body><style>
+.cn-nav{position:sticky;top:0;z-index:100;box-sizing:border-box;width:100%;max-width:none;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;
+  padding:.5rem 1rem;background:#142849;color:#fff;font:500 .875rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.cn-nav a{color:#fff;text-decoration:none;padding:.125rem .375rem;border-radius:.375rem}
+.cn-nav a:hover,.cn-nav a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.cn-nav .cn-here{opacity:.7}
+.cn-nav .cn-right{margin-left:auto;display:flex;gap:.25rem .75rem;flex-wrap:wrap}
+.cn-nav .cn-ico{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:2rem;height:2rem;padding:0;border-radius:.5rem}
+.cn-nav .cn-ico svg{display:block;width:1.15rem;height:1.15rem}
+.cn-nav .cn-slack img{display:block;width:1.15rem;height:1.15rem}
+.cn-nav .cn-colab{width:auto;padding:0 .3rem}.cn-nav .cn-colab img{display:block;width:1.7rem;height:1rem}
+.cn-nav .cn-right{align-items:center}
+.cn-nav [data-tip]{position:relative}
+.cn-nav [data-tip]:hover::after,.cn-nav [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + .5rem);right:0;z-index:200;
+  white-space:nowrap;padding:.35rem .6rem;border-radius:.4rem;background:#0B1730;color:#fff;font:500 .8125rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+html{scroll-padding-top:3rem}
+@media (max-width:760px){.cn-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:.25rem .5rem;padding:.4rem .75rem}.cn-nav .cn-right{flex-wrap:nowrap}html{scroll-padding-top:2.5rem}}
+@media print{.cn-nav{display:none}}
+</style><nav class="cn-nav" aria-label="사이트 메뉴"><a href="../../">← 학습 아카이브</a><span class="cn-here">Kaggle · Hugging Face · 공통 흐름</span><span class="cn-right"><a class="cn-ico cn-dl" href="download.html" download="Kaggle_Hugging_Face_공통_흐름.html" data-tip="HTML 파일 하나로 받기 (인터넷 없이 열림)" aria-label="HTML 파일 하나로 받기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a><a href="../../setup/datasets/kaggle/">Kaggle ›</a></span><button class="theme-toggle" type="button" aria-label="화면 밝기 바꾸기" data-tip="화면 밝기 바꾸기"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>/* =====================================================================
+ * Google Analytics 4 — 사이트 방문·행동 기록
+ *
+ * build_site.py가 이 파일을 모든 사이트 화면에 <script>로 끼워 넣는다.
+ * (내려받기용 download.html 원본과 강의 view.html에는 넣지 않는다)
+ *
+ * 확인 방법: 주소 끝에 ?ga_debug=1 → GA 관리 > DebugView 에서 바로 보인다.
+ *
+ * 보내는 이벤트
+ *   page_view         페이지 열림 (GA 기본)
+ *   section_view      요약의 단락 제목(h2)까지 내려옴 — 단락마다 1번
+ *   toc_open          강의 목차 상자를 펼침 (details_open: 그 밖의 접힌 상자)
+ *   site_click        링크 클릭 — link_type으로 종류 구분 (colab, html_download, …)
+ *   theme_toggle      다크/라이트 전환
+ *   slide_view        강의 자료에서 슬라이드를 넘김
+ *   lecture_progress  강의 자료를 떠날 때 본 슬라이드 수
+ * ===================================================================== */
+(function () {
+
+  /* ── 1. 설정 ──────────────────────────────────────────────────────── */
+  var GA_ID = 'G-9743VJ73E0';                 // GA 측정 ID
+  var LIVE_HOST = 'nvidiasesac.vercel.app';   // 이 주소에서만 기록을 보낸다
+  var PENDING_KEY = 'ga-pending-click';       // 페이지 이동 클릭을 잠시 맡겨 두는 이름
+
+  // 미리보기·내 컴퓨터에서 열면 아무것도 하지 않는다 (통계에 섞이지 않게)
+  if (location.hostname !== LIVE_HOST) return;
+
+  var doc = document;
+  var debug = /[?&]ga_debug=1/.test(location.search);
+
+
+  /* ── 2. GA 기본 설치 (GA 공식 코드와 같다) ─────────────────────────── */
+  var tag = doc.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  doc.head.appendChild(tag);
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+
+
+  /* ── 3. 공통 도구 ─────────────────────────────────────────────────── */
+
+  // 이벤트 보내기: 모든 이벤트는 여기를 지난다
+  function send(name, params) {
+    params = params || {};
+    if (debug) params.debug_mode = true;
+    gtag('event', name, params);
+  }
+
+  // 글자 정리: 공백을 하나로 줄이고 100자까지만 (GA 값 길이 제한)
+  function shorten(text) {
+    return (text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  }
+
+
+  /* ── 4. 페이지 정보: 과목·페이지 종류·Day ───────────────────────────
+   *   주소 예: /llm/20261118/lecture/  →  과목 llm · 종류 lecture
+   *   Day는 위쪽 메뉴 글자(Day24)에서 읽는다.                            */
+  function pageType(parts) {
+    var top = parts[0];
+    if (!parts.length) return 'home';
+    if (top === 'setup') return 'guide';
+    if (top === 'cheatsheet') return 'cheatsheet';
+    if (parts.length === 1) return 'subject';                // /llm/
+    if (/^\d{8}/.test(parts[1])) {                           // /llm/20261118/…
+      if (parts[2] === 'lecture') return 'lecture';
+      return parts[2] ? 'day_sub' : 'day';
+    }
+    return 'other';
+  }
+
+  function startPage() {
+    var parts = location.pathname.split('/').filter(Boolean);
+    var nav = doc.querySelector('.cn-nav');
+    var day = nav && nav.textContent.match(/Day\d+(?:-\d+)?/);
+
+    // 이 페이지에서 보내는 모든 이벤트에 붙는 값
+    gtag('set', {
+      content_group: parts[0] || 'home',
+      page_type: pageType(parts),
+      day_label: day ? day[0] : '(none)'
+    });
+    gtag('config', GA_ID, debug ? { debug_mode: true } : {});   // ← 여기서 page_view가 나간다
+
+    // 앞 페이지에서 맡겨 둔 클릭이 있으면 지금 보낸다 (8번 참고)
+    try {
+      var pending = sessionStorage.getItem(PENDING_KEY);
+      if (pending) {
+        sessionStorage.removeItem(PENDING_KEY);
+        send('site_click', JSON.parse(pending));
+      }
+    } catch (e) {}
+  }
+
+
+  /* ── 5. 단락 도달: section_view ────────────────────────────────────
+   *   h2 제목이 화면 위쪽 60%까지 올라오면 한 번 보낸다.
+   *   위쪽 경계를 크게 열어 두어, 빠르게 스크롤해 지나친 단락도 센다.     */
+  function watchSections() {
+    if (!('IntersectionObserver' in window)) return;
+    var headings = [].slice.call(doc.querySelectorAll('h2')).filter(function (h) {
+      return !h.closest('.cn-nav');
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);                     // 단락마다 한 번만
+        send('section_view', {
+          section_id: entry.target.id || '(none)',
+          section_title: shorten(entry.target.textContent),
+          section_index: headings.indexOf(entry.target) + 1
+        });
+      });
+    }, { rootMargin: '100000px 0px -40% 0px' });
+    headings.forEach(function (h) { observer.observe(h); });
+  }
+
+
+  /* ── 6. 접힌 상자 펼침: toc_open / details_open ────────────────── */
+  function watchDetails() {
+    doc.addEventListener('toggle', function (e) {
+      var box = e.target;
+      if (box.tagName !== 'DETAILS' || !box.open) return;
+      var summary = box.querySelector('summary');
+      send(box.classList.contains('lt-box') ? 'toc_open' : 'details_open', {
+        details_label: shorten(summary && (summary.innerText || summary.textContent))
+      });
+    }, true);
+  }
+
+
+  /* ── 7. 링크 종류 나누기 (site_click의 link_type) ──────────────── */
+  function linkType(a) {
+    var url = a.href, href = a.getAttribute('href');
+    var external = a.host && a.host !== location.host;
+    if (a.classList.contains('cn-colab') || /colab\.research|drive\.google/.test(url)) return 'colab';
+    if (a.classList.contains('cn-dl') || a.hasAttribute('download')) return 'html_download';
+    if (a.classList.contains('cn-slack') || /slack\.com/.test(url)) return 'slack';
+    if (/swexpertacademy/.test(url)) return 'swea';
+    if (/programmers\.co\.kr/.test(url)) return 'programmers';
+    if (/\.pdf(\?|#|$)/i.test(url)) return 'pdf';
+    if (/(^|\/)lecture\/?$/.test(href)) return 'lecture_view';
+    if (href.charAt(0) === '#') return 'anchor';
+    return external ? 'outbound' : 'internal';
+  }
+
+
+  /* ── 8. 클릭: site_click · theme_toggle ────────────────────────────
+   *   같은 탭에서 사이트 안 다른 페이지로 가면, 떠나는 순간 기록이 사라질
+   *   수 있다. 그런 클릭은 sessionStorage에 맡겨 두고 다음 페이지가 보낸다. */
+  function watchClicks() {
+    doc.addEventListener('click', function (e) {
+      // 다크 모드 버튼: 테마가 바뀐 뒤의 값을 보낸다
+      var themeBtn = e.target.closest && e.target.closest('.theme-toggle');
+      if (themeBtn) {
+        setTimeout(function () {
+          send('theme_toggle', { theme: doc.documentElement.getAttribute('data-theme') || '' });
+        }, 0);
+        return;
+      }
+
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var type = linkType(a);
+      var external = a.host && a.host !== location.host;
+      var params = {
+        link_type: type,
+        link_text: shorten(a.getAttribute('aria-label') || a.textContent),
+        link_url: a.href,
+        link_area: a.closest('.cn-nav') ? 'nav' : 'body',
+        link_from: location.pathname
+      };
+
+      var leavesThisTab = !external && type !== 'anchor' && type !== 'html_download' &&
+        a.target !== '_blank' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+      if (leavesThisTab) {
+        try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(params)); return; } catch (x) {}
+      }
+      send('site_click', params);
+    }, true);
+  }
+
+
+  /* ── 9. 강의 자료: slide_view · lecture_progress ───────────────────
+   *   강의는 iframe 안에서 열리고, 슬라이드를 넘기면 주소의 #id만 바뀐다.
+   *   (replaceState라 알림 이벤트가 없어서 1초마다 주소를 읽는다)          */
+  function watchLecture() {
+    var frame = doc.querySelector('iframe.lecture-frame');
+    if (!frame) return;
+    var last = '', seen = {}, count = 0, reported = false;
+
+    setInterval(function () {
+      var id = '';
+      try { id = frame.contentWindow.location.hash.slice(1); } catch (x) { return; }
+      if (!id || id === last) return;
+      last = id;
+      if (!seen[id]) { seen[id] = 1; count++; }
+      send('slide_view', { slide_id: id, slides_seen: count });
+    }, 1000);
+
+    // 탭을 닫거나 다른 곳으로 갈 때 한 번: 몇 장까지 봤나
+    doc.addEventListener('visibilitychange', function () {
+      if (doc.visibilityState === 'hidden' && count && !reported) {
+        reported = true;
+        send('lecture_progress', { slides_seen: count, last_slide: last });
+      }
+    });
+  }
+
+
+  /* ── 10. 시작 ──────────────────────────────────────────────────── */
+  function init() {
+    startPage();
+    watchSections();
+    watchDetails();
+    watchClicks();
+    watchLecture();
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
+  else init();
+})();</script>
+<main>
+
+<header class="head">
+  <p class="eyebrow">공통 가이드 · 개발 환경 · 데이터셋 찾기 · 다운로드 (2026-12-18 확인)</p>
+  <h1>Kaggle · Hugging Face</h1>
+  <p class="lead">Kaggle(캐글)과 Hugging Face(허깅페이스)에서 원하는 데이터셋을 웹 브라우저로 검색하고, 내용을 미리 확인한 뒤 내 PC로 내려받는 공통 흐름과 대표 사례입니다.</p>
+</header>
+
+<nav class="tabs" aria-label="Kaggle · Hugging Face 가이드 페이지"><a data-site href="./" aria-current="page"><span class="n">1</span>공통 흐름</a><a data-site href="kaggle/"><span class="n">2</span>Kaggle</a><a data-site href="huggingface/"><span class="n">3</span>Hugging Face</a><a data-site href="license/"><span class="n">4</span>License</a></nav>
+
+<section class="card method" id="flow" aria-labelledby="h-flow">
+  <div class="step-head"><span class="num">0</span><h2 id="h-flow">큰 그림 · 웹에서 내 PC까지 4단계</h2></div>
+  <p>웹 브라우저에서 데이터를 찾아 확인하고, 내 PC 작업 폴더로 파일이 내려오는 흐름입니다. 방식을 바꿔 보거나 아래 단계 버튼을 누르면 해당 단계가 재생됩니다.</p>
+  <div class="scene" id="sc-flow">
+    <div class="mode-sw" role="group" aria-label="플랫폼 방식 전환">
+      <button type="button" data-mode="kaggle" aria-pressed="true">Kaggle 방식 (ZIP 묶음)</button>
+      <button type="button" data-mode="hf" aria-pressed="false">Hugging Face 방식 (split 파일 선택)</button>
+    </div>
+    <div class="stage g4">
+      <div class="box-web"></div>
+      <div class="box-label"><svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="10" cy="10" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M2.8 10h14.4M10 2.5a11 11 0 0 1 0 15M10 2.5a11 11 0 0 0 0 15" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>웹 브라우저 <small data-lbl="web">kaggle.com/datasets</small></div>
+      <div class="zone z-find" data-zone="find" data-cap="3"><div class="zh"><b>1. 검색 · 필터</b><span data-lbl="find">키워드 · Filters</span></div><div class="zb"></div></div>
+      <div class="arw a-pick" data-arrow="pick"><i data-d="→" data-m="↓"></i><code>선택</code></div>
+      <div class="zone z-view" data-zone="view" data-cap="2"><div class="zh"><b>2. 미리보기</b><span data-lbl="view">Data Card · Data Explorer</span></div><div class="zb"></div></div>
+      <div class="arw a-prep" data-arrow="prep"><i data-d="→" data-m="↓"></i><code>파일</code></div>
+      <div class="zone z-files" data-zone="files" data-cap="3"><div class="zh"><b>3. 다운로드 선택</b><span data-lbl="files">Download 메뉴 (ZIP)</span></div><div class="zb"></div></div>
+      <div class="arw a-dl" data-arrow="dl"><i data-d="→" data-m="↓"></i><code>저장</code></div>
+      <div class="zone pc z-pc" data-zone="pc" data-cap="2"><div class="zh"><b><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="2" y="3" width="16" height="11" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 17h6M10 14v3" stroke="currentColor" stroke-width="1.6"/></svg>4. 내 PC</b><span>작업 폴더 · 바로 읽기</span></div><div class="zb"></div></div>
+    </div>
+    <div class="readout" aria-live="polite"><div class="term"></div><p class="say"></p><p class="out" hidden><b></b><code></code></p></div>
+    <div class="ctl" role="group" aria-label="단계"></div>
+  </div>
+  <div class="note"><b>핵심:</b> API 키나 터미널 설정 없이 웹에서 실제 행과 용량을 먼저 확인하고 필요한 파일만 내려받으면 됩니다.</div>
+</section>
+
+<section class="card" id="compare" aria-labelledby="h-compare">
+  <h2 id="h-compare">Kaggle vs Hugging Face, 한눈에 비교</h2>
+  <div class="table-wrap">
+    <table class="stack">
+      <thead>
+        <tr><th>비교 항목</th><th>Kaggle</th><th>Hugging Face</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td>잘 맞는 데이터</td>
+          <td data-label="Kaggle">정형 데이터(CSV), 이미지 분류 입문, 경진대회 데이터</td>
+          <td data-label="Hugging Face">NLP·LLM·멀티모달·음성, 한국어 벤치마크, 최신 공개 데이터</td>
+        </tr>
+        <tr>
+          <td>로그인 필요</td>
+          <td data-label="Kaggle">검색·미리보기는 비로그인 가능, <b>다운로드 시 로그인 필요</b>(무료)</td>
+          <td data-label="Hugging Face">공개 데이터셋은 <b>비로그인으로도 다운로드 가능</b> (일부 Gated 제외)</td>
+        </tr>
+        <tr>
+          <td>받기 전 미리보기</td>
+          <td data-label="Kaggle"><code>Data Explorer</code> (컬럼 분포·결측치·샘플 행)</td>
+          <td data-label="Hugging Face"><code>Dataset Viewer</code> (split(학습·평가 분할)별 실제 행·검색)</td>
+        </tr>
+        <tr>
+          <td>웹 다운로드 방식</td>
+          <td data-label="Kaggle">우측 상단 <code>Download</code> → <code>Download dataset as zip</code></td>
+          <td data-label="Hugging Face"><code>Files and versions</code> 탭 → 폴더 진입 → 파일 옆 <code>↓</code> 클릭</td>
+        </tr>
+        <tr>
+          <td>자주 보는 형식</td>
+          <td data-label="Kaggle"><code>.csv</code>, <code>.json</code>, 이미지 폴더(ZIP)</td>
+          <td data-label="Hugging Face"><code>.parquet</code>, <code>.jsonl</code>, <code>.csv</code></td>
+        </tr>
+        <tr>
+          <td>데이터셋 ID 위치</td>
+          <td data-label="Kaggle">URL 끝부분 <code>shivamb/netflix-shows</code></td>
+          <td data-label="Hugging Face">상단 제목 <code>stanfordnlp/imdb</code> (복사 버튼 제공)</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card soft" id="check" aria-labelledby="h-check">
+  <h2 id="h-check">내려받기 전에 확인할 4가지</h2>
+  <ol class="rules">
+    <li><b>압축 크기와 해제 후 크기를 함께 봅니다.</b><span>Kaggle은 ZIP 크기(예: 1 MB)와 압축 해제 후 파일 크기(3.4 MB)가 다릅니다. 수 GB 이상인 대용량 데이터는 필요한 split 파일만 받거나 <code>streaming</code>(순차 읽기) 옵션으로 읽습니다.</span></li>
+    <li><b>License(라이선스)를 먼저 확인합니다.</b><span>개인 학습과 수업 실습은 대부분 허용되지만, 팀 프로젝트 공개나 상업적 활용이라면 <code>CC0</code>, <code>CC-BY</code>, <code>MIT</code>, <code>Apache-2.0</code> 등 조건을 확인합니다. 약자와 기준은 <a data-site href="license/">4번 License 탭</a>에 정리했습니다.</span></li>
+    <li><b>미리보기에서 컬럼과 결측치를 점검합니다.</b><span>Kaggle의 <code>Usability</code> 점수(8~10점 권장)·<code>Data Explorer</code>, Hugging Face의 <code>Dataset Viewer</code>로 실습에 맞는 라벨과 컬럼 구성을 먼저 확인합니다.</span></li>
+    <li><b>파일 형식에 맞춰 Python 읽기 함수를 고릅니다.</b><span><code>.csv</code>는 <code>pd.read_csv()</code>, Hugging Face에서 자주 보는 <code>.parquet</code>은 <code>pd.read_parquet()</code>으로 DataFrame에 읽습니다.</span></li>
+  </ol>
+</section>
+
+<section class="card" id="cases" aria-labelledby="h-cases">
+  <h2 id="h-cases">대표 사례로 화면 보며 따라하기</h2>
+  <p>아래 두 탭에서 대표 데이터셋 하나씩을 실제 웹 화면 캡처와 함께 단계별로 따라 합니다.</p>
+  <div class="choose">
+    <a class="pick" data-site href="kaggle/">
+      <span class="pick-tag">사례 1 · Kaggle</span>
+      <b>Netflix Movies and TV Shows</b>
+      <span class="meta"><code>shivamb/netflix-shows</code> · CSV 1개 (ZIP 1 MB / 해제 3.4 MB) · Usability 10.0 · CC0</span>
+      <span>검색·필터 → Data Card 확인 → Data Explorer 미리보기 → ZIP 다운로드</span>
+      <span class="go">Kaggle 화면 따라하기 →</span>
+    </a>
+    <a class="pick" data-site href="huggingface/">
+      <span class="pick-tag">사례 2 · Hugging Face</span>
+      <b>IMDB 영화 리뷰 감성 분류</b>
+      <span class="meta"><code>stanfordnlp/imdb</code> · Parquet 3개 (총 83.5 MB) · 100,000행</span>
+      <span>왼쪽 필터·검색 → Dataset Viewer 미리보기 → Files 탭에서 split 파일 다운로드</span>
+      <span class="go">Hugging Face 화면 따라하기 →</span>
+    </a>
+  </div>
+</section>
+
+<section class="card" id="code-ref" aria-labelledby="h-code-ref">
+  <h2 id="h-code-ref">참고 · 웹에서 ID만 보고 코드 한 줄로 받기</h2>
+  <p>웹에서 데이터셋을 확인하고 ID를 복사해 두면, Colab이나 Python에서 코드 한 줄로 바로 불러옵니다. 자세한 예제는 각 탭 하단에 정리했습니다.</p>
+  <div class="two">
+    <div>
+      <div class="code">
+        <div class="code-head"><span>Kaggle · Python (kagglehub)</span><button data-cp-src="1" type="button" data-copy="c-kg-short">코드 복사</button></div>
+        <pre data-cp="1" id="c-kg-short"><span class="c"># pip install kagglehub</span>
+import kagglehub
+
+path = kagglehub.dataset_download("shivamb/netflix-shows")</pre>
+      </div>
+    </div>
+    <div>
+      <div class="code">
+        <div class="code-head"><span>Hugging Face · Python (datasets)</span><button data-cp-src="2" type="button" data-copy="c-hf-short">코드 복사</button></div>
+        <pre data-cp="2" id="c-hf-short"><span class="c"># pip install datasets</span>
+from datasets import load_dataset
+
+ds = load_dataset("stanfordnlp/imdb")</pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<nav class="pager" aria-label="다음 페이지">
+  <a data-site href="kaggle/" class="next" style="grid-column: 1 / -1;">
+    <span>다음 탭 · 사례 1</span>
+    <b>2. Kaggle에서 웹으로 찾아 다운로드하기 ›</b>
+    <small>Netflix Movies and TV Shows (CSV · ZIP) 화면 캡처 따라하기</small>
+  </a>
+</nav>
+
+<footer class="refs">
+  <span>공식 사이트: <a href="https://www.kaggle.com/datasets" target="_blank" rel="noopener">Kaggle Datasets ↗</a> · <a href="https://huggingface.co/datasets" target="_blank" rel="noopener">Hugging Face Datasets ↗</a></span>
+  <span>실제 화면은 2026-12-18 기준이며, 사이트 개편에 따라 버튼 위치가 일부 달라질 수 있습니다. 각 탭의 캡처를 클릭하면 크게 볼 수 있습니다.</span>
+</footer>
+
+</main>
+<dialog class="zoom" id="zoom" aria-label="화면 확대 보기"><img alt=""></dialog>
+<p class="sr-only" id="copy-live" role="status" aria-live="polite"></p>
+<script>
+(function () {
+  var dlg = document.getElementById('zoom'), big = dlg.querySelector('img');
+  function openZoom(img) {
+    big.src = img.src;
+    big.alt = img.alt;
+    dlg.showModal();
+  }
+  document.querySelectorAll('figure.shot img').forEach(function (img) {
+    img.addEventListener('click', function () { openZoom(img); });
+    img.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openZoom(img); }
+    });
+  });
+  dlg.addEventListener('click', function () { dlg.close(); });
+})();
+(function () {
+  var live = document.getElementById('copy-live');
+  document.querySelectorAll('[data-copy]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var pre = document.getElementById(btn.dataset.copy);
+      if (!pre) return;
+      var text = pre.textContent;
+      var ok = function () {
+        btn.textContent = '복사됨';
+        if (live) live.textContent = '코드를 복사했어요.';
+        setTimeout(function () { btn.textContent = '코드 복사'; }, 1500);
+      };
+      var fail = function () {
+        btn.textContent = '직접 선택 복사';
+        if (live) live.textContent = '코드를 복사하지 못했어요. 코드를 선택해 직접 복사해 주세요.';
+        setTimeout(function () { btn.textContent = '코드 복사'; }, 2500);
+      };
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(ok, fail);
+      } else {
+        fail();
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function () {
+  var root = document.getElementById('sc-flow');
+  if (!root) return;
+  var REDUCE = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var PH = 820, H = 34, GAP = 6, PAD = 8, MINW = 200;
+  var ICON = {
+    card: '<svg viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2.5" width="12" height="11" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M4.5 6h7M4.5 9h4.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>',
+    zip: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2h6l3 3v9h-9z M9.5 2v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/><path d="M7 5.5v5" stroke="currentColor" stroke-width="1.3" stroke-dasharray="1.3 1.3"/></svg>',
+    file: '<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 2h6l3 3v9h-9z M9.5 2v3h3" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>',
+    ok: '<svg viewBox="0 0 16 16" aria-hidden="true" style="color:var(--accent)"><circle cx="8" cy="8" r="6.2" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M5.2 8.2 7.2 10.2 11 6.2" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  };
+  function T(kind, name) { return ICON[kind] + '<span class="t">' + name + '</span>'; }
+
+  function tokenOps(stage) {
+    var zones = {}, toks = {};
+    stage.querySelectorAll('[data-zone]').forEach(function (z) {
+      zones[z.dataset.zone] = { body: z.querySelector('.zb'), cap: +z.dataset.cap || 2, list: [] };
+    });
+    function rel(el) {
+      var a = el.getBoundingClientRect(), s = stage.getBoundingClientRect();
+      return { x: a.left - s.left, y: a.top - s.top, w: a.width };
+    }
+    function layout() {
+      var geo = {};
+      Object.keys(zones).forEach(function (k) {
+        var z = zones[k], bw = z.body.getBoundingClientRect().width - 2 * PAD;
+        var cols = Math.max(1, Math.floor((bw + GAP) / (MINW + GAP))), rows = Math.ceil(z.cap / cols);
+        z.body.style.minHeight = (rows * H + (rows - 1) * GAP + 2 * PAD) + 'px';
+        geo[k] = { cols: cols, w: (bw - (cols - 1) * GAP) / cols };
+      });
+      Object.keys(zones).forEach(function (k) {
+        var z = zones[k], r = rel(z.body), g = geo[k];
+        z.list.forEach(function (id, i) {
+          var t = toks[id], c = i % g.cols, rr = Math.floor(i / g.cols);
+          t.style.width = g.w + 'px';
+          t.style.transform = 'translate(' + (r.x + PAD + c * (g.w + GAP)) + 'px,' + (r.y + PAD + rr * (H + GAP)) + 'px)';
+        });
+      });
+    }
+    function detach(id) {
+      Object.keys(zones).forEach(function (k) {
+        var l = zones[k].list, i = l.indexOf(id);
+        if (i > -1) l.splice(i, 1);
+      });
+    }
+    function fly(t) { t.classList.add('flying'); setTimeout(function () { t.classList.remove('flying'); }, 760); }
+    var o = {
+      reset: function () {
+        Object.keys(toks).forEach(function (id) { toks[id].remove(); });
+        toks = {};
+        Object.keys(zones).forEach(function (k) { zones[k].list = []; });
+        stage.querySelectorAll('[data-arrow]').forEach(function (a) { a.classList.remove('on'); });
+      },
+      relayout: layout,
+      clearNew: function () {
+        Object.keys(toks).forEach(function (id) { toks[id].classList.remove('new', 'flash'); });
+        stage.querySelectorAll('[data-arrow]').forEach(function (a) { a.classList.remove('on'); });
+      },
+      add: function (id, cls, html, zone) {
+        var t = document.createElement('div');
+        t.className = 'tok ' + cls;
+        t.innerHTML = html;
+        t.setAttribute('aria-hidden', 'true');
+        t.style.transition = 'none';
+        t.style.opacity = '0';
+        stage.appendChild(t);
+        toks[id] = t;
+        zones[zone].list.push(id);
+        layout();
+        void t.offsetWidth;
+        t.style.transition = '';
+        t.style.opacity = '1';
+      },
+      copy: function (src, id, zone, cls, html) {
+        var s = toks[src], t = document.createElement('div');
+        t.className = 'tok ' + (cls || s.className.replace(/\b(tok|flash|flying)\b/g, '').trim());
+        t.innerHTML = html || s.innerHTML;
+        t.setAttribute('aria-hidden', 'true');
+        t.style.transition = 'none';
+        t.style.transform = s.style.transform;
+        t.style.width = s.style.width;
+        stage.appendChild(t);
+        toks[id] = t;
+        void t.offsetWidth;
+        t.style.transition = '';
+        zones[zone].list.push(id);
+        fly(t);
+        layout();
+      },
+      set: function (id, cls, html) {
+        var t = toks[id];
+        if (!t) return;
+        t.className = 'tok ' + cls;
+        if (html) t.innerHTML = html;
+      },
+      badge: function (id, text, kind) {
+        var t = toks[id];
+        if (!t) return;
+        var b = t.querySelector('.bd');
+        if (!text) { if (b) b.remove(); return; }
+        if (!b) { b = document.createElement('span'); t.appendChild(b); }
+        b.className = 'bd ' + kind;
+        b.textContent = text;
+      },
+      remove: function (id) {
+        var t = toks[id];
+        if (!t) return;
+        detach(id);
+        delete toks[id];
+        t.style.opacity = '0';
+        setTimeout(function () { t.remove(); }, 350);
+        layout();
+      },
+      flash: function (id) {
+        var t = toks[id];
+        if (!t) return;
+        t.classList.remove('flash');
+        void t.offsetWidth;
+        t.classList.add('flash');
+      },
+      arrow: function (name) {
+        stage.querySelectorAll('[data-arrow="' + name + '"]').forEach(function (a) { a.classList.add('on'); });
+      }
+    };
+    if (window.ResizeObserver) {
+      new ResizeObserver(function () {
+        stage.classList.add('instant');
+        layout();
+        void stage.offsetWidth;
+        stage.classList.remove('instant');
+      }).observe(stage);
+    }
+    return o;
+  }
+
+  var MODES = {
+    kaggle: {
+      webSub: 'kaggle.com/datasets',
+      findSub: '키워드 · Filters',
+      viewSub: 'Data Card · Data Explorer',
+      filesSub: 'Download 메뉴 (ZIP)',
+      start: {
+        act: 'kaggle.com/datasets 접속',
+        say: 'Datasets에 공개 데이터셋이 모여 있습니다. 아래 단계를 누르거나 자동 재생으로 흐름을 확인합니다.',
+        out: ['예시 데이터셋', 'shivamb/netflix-shows (CSV · 1 MB)']
+      },
+      init: function (o) {
+        o.add('d1', 'card', T('card', 'netflix-shows'), 'find');
+        o.add('d2', 'card', T('card', 'california-housing'), 'find');
+        o.add('d3', 'card', T('card', 'titanic'), 'find');
+      },
+      steps: [
+        {
+          label: '검색 · 필터',
+          act: '검색: netflix movies and tv shows · Filters: CSV · Usability 10.0',
+          say: '영문 키워드와 Filters로 후보를 좁혀 Netflix Movies and TV Shows를 고릅니다.',
+          out: ['후보 선택', 'shivamb/netflix-shows · 1 File (CSV) · 1 MB'],
+          phases: [
+            function (o) { o.remove('d2'); o.remove('d3'); o.set('d1', 'card new'); o.badge('d1', '10.0', 's'); o.flash('d1'); }
+          ]
+        },
+        {
+          label: '미리보기',
+          act: 'Data Card · Data Explorer에서 컬럼과 License 확인',
+          say: '다운로드 전에 License(CC0), 컬럼 분포, 결측치 비율, 행 수(8,807행)를 웹에서 확인합니다.',
+          out: ['사전 점검', 'Usability 10.0 · CC0 · 12 columns · 해제 3.4 MB'],
+          phases: [
+            function (o) { o.arrow('pick'); o.copy('d1', 'v1', 'view', 'card new', T('card', 'netflix-shows')); },
+            function (o) { o.badge('v1', '확인', 'm'); o.flash('v1'); }
+          ]
+        },
+        {
+          label: 'ZIP 선택',
+          act: 'Download 버튼 → Download dataset as zip (1 MB)',
+          say: '우측 상단 Download 메뉴에서 전체 압축 파일(archive.zip)을 선택합니다.',
+          out: ['다운로드 항목', 'archive.zip (1 MB)'],
+          phases: [
+            function (o) { o.arrow('prep'); o.copy('v1', 'z1', 'files', 'zip new', T('zip', 'archive.zip')); o.badge('z1', '1 MB', 's'); }
+          ]
+        },
+        {
+          label: '내 PC 도착',
+          act: 'archive.zip 압축 해제 → pd.read_csv("netflix_titles.csv")',
+          say: '내 PC로 받은 archive.zip의 압축을 풀면 netflix_titles.csv가 작업 폴더에 준비됩니다.',
+          out: ['작업 폴더', 'netflix_titles.csv (3.4 MB · 8,807행)'],
+          phases: [
+            function (o) { o.arrow('dl'); o.copy('z1', 'p1', 'pc', 'zip new', T('zip', 'archive.zip')); },
+            function (o) { o.set('p1', 'file new', T('ok', 'netflix_titles.csv')); o.flash('p1'); }
+          ]
+        }
+      ]
+    },
+    hf: {
+      webSub: 'huggingface.co/datasets',
+      findSub: '왼쪽 필터 · 검색창',
+      viewSub: 'Dataset Viewer',
+      filesSub: 'Files and versions',
+      start: {
+        act: 'huggingface.co/datasets 접속',
+        say: 'Datasets에 텍스트·음성·이미지 데이터셋이 모여 있습니다. 아래 단계를 누르거나 자동 재생으로 흐름을 확인합니다.',
+        out: ['예시 데이터셋', 'stanfordnlp/imdb (Parquet · 83.5 MB)']
+      },
+      init: function (o) {
+        o.add('h1', 'card', T('card', 'imdb'), 'find');
+        o.add('h2', 'card', T('card', 'klue/klue'), 'find');
+        o.add('h3', 'card', T('card', 'squad'), 'find');
+      },
+      steps: [
+        {
+          label: '검색 · 필터',
+          act: '검색: imdb · 왼쪽 필터: Tasks(Text Classification) · parquet',
+          say: '왼쪽 필터와 키워드로 후보를 좁혀 stanfordnlp/imdb를 고릅니다.',
+          out: ['후보 선택', 'stanfordnlp/imdb · Viewer 지원 · 100k행'],
+          phases: [
+            function (o) { o.remove('h2'); o.remove('h3'); o.set('h1', 'card new'); o.badge('h1', '100k', 's'); o.flash('h1'); }
+          ]
+        },
+        {
+          label: '미리보기',
+          act: 'Dataset Viewer에서 split별 text·label과 용량 확인',
+          say: 'Dataset Viewer에서 실제 텍스트·라벨과 전체 파일 크기(83.5 MB)를 확인합니다.',
+          out: ['사전 점검', 'train 25k · test 25k · unsup 50k · 83.5 MB'],
+          phases: [
+            function (o) { o.arrow('pick'); o.copy('h1', 'hv1', 'view', 'card new', T('card', 'imdb')); },
+            function (o) { o.badge('hv1', '확인', 'm'); o.flash('hv1'); }
+          ]
+        },
+        {
+          label: '파일 선택',
+          act: 'Files and versions → plain_text/ 폴더 열기',
+          say: '폴더 안에서 필요한 split 파일(train · test)을 고릅니다. 라벨 없는 unsup(42 MB)은 건너뛸 수 있습니다.',
+          out: ['선택 대상', 'train.parquet (21 MB) · test.parquet (20.5 MB)'],
+          phases: [
+            function (o) {
+              o.arrow('prep');
+              o.copy('hv1', 'hf1', 'files', 'file new', T('file', 'train.parquet')); o.badge('hf1', '21M', 's');
+              o.copy('hv1', 'hf2', 'files', 'file new', T('file', 'test.parquet')); o.badge('hf2', '20M', 's');
+              o.add('hf3', 'file ghost', T('file', 'unsup.parquet'), 'files');
+            }
+          ]
+        },
+        {
+          label: '내 PC 도착',
+          act: '파일 오른쪽 ↓ 클릭 → pd.read_parquet("train-00000-of-00001.parquet")',
+          say: '선택한 parquet 파일만 내 PC 작업 폴더에 저장됩니다. 압축 해제 없이 pandas로 읽습니다.',
+          out: ['작업 폴더', 'train.parquet (21 MB) · test.parquet (20.5 MB)'],
+          phases: [
+            function (o) {
+              o.arrow('dl');
+              o.copy('hf1', 'hp1', 'pc', 'file new', T('file', 'train.parquet'));
+              o.copy('hf2', 'hp2', 'pc', 'file new', T('file', 'test.parquet'));
+            },
+            function (o) {
+              o.set('hp1', 'file new', T('ok', 'train.parquet')); o.flash('hp1');
+              o.set('hp2', 'file new', T('ok', 'test.parquet')); o.flash('hp2');
+            }
+          ]
+        }
+      ]
+    }
+  };
+
+  var stage = root.querySelector('.stage');
+  var ops = tokenOps(stage);
+  var term = root.querySelector('.term');
+  var say = root.querySelector('.say');
+  var out = root.querySelector('.out');
+  var ctl = root.querySelector('.ctl');
+  var modeBtns = root.querySelectorAll('[data-mode]');
+  var webSub = root.querySelector('[data-lbl="web"]');
+  var findSub = root.querySelector('[data-lbl="find"]');
+  var viewSub = root.querySelector('[data-lbl="view"]');
+  var filesSub = root.querySelector('[data-lbl="files"]');
+
+  var modeKey = 'kaggle', cur = -1, timers = [], playing = false, playT = null, touched = false, btns = [], pb = null;
+
+  function esc(s) { return s.replace(/&/g, '&amp;').replace(/</g, '&lt;'); }
+  function show(s) {
+    term.innerHTML = '<span class="act">' + esc(s.act || '') + '</span>';
+    say.textContent = s.say;
+    if (s.out) {
+      out.hidden = false;
+      out.querySelector('b').textContent = s.out[0];
+      out.querySelector('code').textContent = s.out[1];
+    } else {
+      out.hidden = true;
+    }
+  }
+  function stop() {
+    playing = false;
+    clearTimeout(playT);
+    if (pb) { pb.textContent = '▶ 자동 재생'; pb.setAttribute('aria-pressed', 'false'); }
+  }
+  function go(k) {
+    var def = MODES[modeKey];
+    timers.forEach(clearTimeout);
+    timers = [];
+    root.classList.add('instant');
+    ops.reset();
+    def.init(ops);
+    for (var i = 0; i < k; i++) {
+      ops.clearNew();
+      def.steps[i].phases.forEach(function (p) { p(ops); });
+    }
+    ops.clearNew();
+    ops.relayout();
+    void root.offsetWidth;
+    root.classList.remove('instant');
+    if (k >= 0) {
+      var s = def.steps[k];
+      s.phases.forEach(function (p, j) {
+        if (j === 0 || REDUCE) p(ops);
+        else timers.push(setTimeout(function () { p(ops); }, j * PH));
+      });
+      show(s);
+    } else {
+      show(def.start);
+    }
+    cur = k;
+    btns.forEach(function (b, i) {
+      b.setAttribute('aria-pressed', i === k ? 'true' : 'false');
+      b.classList.toggle('done', i < k);
+    });
+  }
+  function tick() {
+    var steps = MODES[modeKey].steps;
+    var next = cur + 1;
+    if (next >= steps.length) { go(-1); playT = setTimeout(tick, 1700); return; }
+    go(next);
+    playT = setTimeout(tick, (steps[next].phases.length - 1) * PH + 2300);
+  }
+  function play() {
+    var steps = MODES[modeKey].steps;
+    playing = true;
+    pb.textContent = '❚❚ 멈춤';
+    pb.setAttribute('aria-pressed', 'true');
+    if (cur >= steps.length - 1) go(-1);
+    playT = setTimeout(tick, cur < 0 ? 850 : 200);
+  }
+  function setMode(key, autoStart) {
+    modeKey = key;
+    var def = MODES[key];
+    webSub.textContent = def.webSub;
+    findSub.textContent = def.findSub;
+    viewSub.textContent = def.viewSub;
+    filesSub.textContent = def.filesSub;
+    modeBtns.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === key ? 'true' : 'false'); });
+    ctl.innerHTML = '';
+    btns = def.steps.map(function (s, i) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-pressed', 'false');
+      b.innerHTML = '<span class="n">' + (i + 1) + '</span>' + s.label;
+      b.addEventListener('click', function () { touched = true; stop(); go(i); });
+      ctl.appendChild(b);
+      return b;
+    });
+    pb = document.createElement('button');
+    pb.type = 'button';
+    pb.className = 'play';
+    pb.addEventListener('click', function () { touched = true; playing ? stop() : play(); });
+    ctl.appendChild(pb);
+    stop();
+    go(-1);
+    if (autoStart && !REDUCE) play();
+  }
+
+  modeBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      touched = true;
+      setMode(b.dataset.mode, true);
+    });
+  });
+
+  setMode('kaggle', false);
+  if (!REDUCE && window.IntersectionObserver) {
+    new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (e.isIntersecting && !touched && !playing) play();
+        else if (!e.isIntersecting && playing && !touched) stop();
+      });
+    }, { threshold: 0.4 }).observe(stage);
+  }
+})();
+</script>
+<style>
+/* 맨 위로 버튼 — 강의 요약·치트시트·설치 가이드 페이지 오른쪽 아래.
+   꺾쇠 아이콘 + 테두리 원이 읽은 만큼 찬다. 한 화면쯤 내려가면 나타난다 (web/totop.js).
+   색은 버튼 안에서만 쓰는 변수(--tt-*)로 둬서 페이지 변수와 섞이지 않게 한다.
+   어두운 화면 색은 totop-dark.css (다크 모드가 있는 페이지에만 붙인다). */
+.to-top{
+  --tt-bg:rgba(255,255,255,.86);--tt-fg:#172d49;--tt-track:#d8e1eb;--tt-accent:#124d8a;--tt-shadow:rgba(15,30,55,.16);
+  position:fixed;right:24px;bottom:24px;z-index:900;
+  width:44px;height:44px;margin:0;padding:0;border:0;border-radius:999px;
+  display:grid;place-items:center;cursor:pointer;
+  background:var(--tt-bg);color:var(--tt-fg);
+  box-shadow:0 4px 14px var(--tt-shadow);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s,color .15s,box-shadow .15s;
+}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top.show:hover{transform:translateY(-2px);color:var(--tt-accent);box-shadow:0 8px 22px var(--tt-shadow)}
+.to-top:focus-visible{outline:3px solid var(--tt-accent);outline-offset:3px}
+.to-top .tt-ring{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg);pointer-events:none}
+.to-top .tt-track{fill:none;stroke:var(--tt-track);stroke-width:2}
+.to-top .tt-bar{fill:none;stroke:var(--tt-accent);stroke-width:2;stroke-linecap:round}
+.to-top .tt-icon{width:20px;height:20px;display:block}
+@media (max-width:720px){.to-top{right:16px;bottom:16px}}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+@media print{.to-top{display:none}}
+/* 맨 위로 버튼의 어두운 화면 색. 다크 모드가 있는 페이지에만 붙인다
+   (다크 모드가 없는 페이지에 붙이면 OS가 어두울 때 밝은 페이지 위에 어두운 버튼이 뜬다).
+   화면 밝기 버튼(theme.js)이 이 media 조건도 함께 바꿔 끼운다. */
+@media (prefers-color-scheme: dark){
+  .to-top{--tt-bg:rgba(19,32,51,.86);--tt-fg:#e5eaf2;--tt-track:#2d425d;--tt-accent:#93c5fd;--tt-shadow:rgba(0,0,0,.45)}
+}
+</style>
+<button class="to-top" type="button" aria-label="맨 위로" title="맨 위로"><svg class="tt-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="tt-track" cx="22" cy="22" r="21"/><circle class="tt-bar" cx="22" cy="22" r="21"/></svg><svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+<script>/* =====================================================================
+ * 맨 위로 버튼(.to-top) — 강의 요약·치트시트·설치 가이드 페이지
+ *
+ * - 한 화면의 60%쯤 내려가면 나타나고, 위로 돌아오면 사라진다.
+ * - 테두리 원(.tt-bar)이 페이지를 읽은 만큼 찬다.
+ * - 누르면 맨 위로 부드럽게 올라간다 (동작 줄이기 설정이면 바로 이동).
+ * ===================================================================== */
+(function () {
+  var btn = document.querySelector('.to-top');
+  if (!btn) return;
+  var bar = btn.querySelector('.tt-bar');
+  var LENGTH = 2 * Math.PI * 21;          // 원 둘레 (반지름 21)
+  bar.style.strokeDasharray = LENGTH;
+  var waiting = false;
+
+  function update() {
+    waiting = false;
+    var root = document.documentElement;
+    var y = window.scrollY || root.scrollTop;
+    var max = root.scrollHeight - window.innerHeight;
+    var read = max > 0 ? Math.min(1, y / max) : 0;
+    bar.style.strokeDashoffset = LENGTH * (1 - read);
+    btn.classList.toggle('show', y > window.innerHeight * 0.6);
+  }
+
+  function schedule() {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', update);
+  update();
+
+  btn.addEventListener('click', function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();</script>
+<style>
+/* 코드 복사 아이콘 — 코드 칸(<pre data-copy> · <pre data-cp>) 오른쪽 위 (web/copy.js).
+   색은 칸의 글자색(currentColor)을 따라 어두운 칸·밝은 칸 모두에 맞는다. */
+.cp-wrap{position:relative}
+.cp-wrap>pre{padding-right:56px}
+.cp-btn{
+  position:absolute;top:8px;right:8px;z-index:1;
+  width:32px;height:32px;margin:0;padding:0;
+  display:grid;place-items:center;cursor:pointer;
+  border:1px solid color-mix(in srgb,currentColor 26%,transparent);border-radius:8px;
+  background:color-mix(in srgb,currentColor 7%,transparent);
+  opacity:.8;transition:opacity .15s,background .15s,border-color .15s;
+}
+.cp-btn:hover{opacity:1;background:color-mix(in srgb,currentColor 16%,transparent)}
+.cp-btn:focus-visible{outline:2px solid currentColor;outline-offset:2px;opacity:1}
+.cp-btn svg{width:16px;height:16px;display:block}
+.cp-btn .cp-done{display:none}
+.cp-btn.done{opacity:1;border-color:currentColor}
+.cp-btn.done .cp-icon{display:none}
+.cp-btn.done .cp-done{display:block}
+/* 원래 있던 글자 복사 버튼은 숨긴다 (아이콘이 대신 누른다) */
+[data-cp-src]{display:none!important}
+@media print{.cp-btn{display:none}.cp-wrap>pre{padding-right:revert}}
+</style>
+<script>/* =====================================================================
+ * 코드 복사 아이콘 — 모든 페이지의 코드 칸에 같은 모양으로
+ *
+ * 두 가지 칸에 단다 (빌드가 표시를 붙인다, sitebuild/nav.py):
+ *   <pre data-copy>  이 사이트가 단 칸. 누르면 칸의 글자를 그대로 복사한다.
+ *   <pre data-cp=N>  페이지에 원래 '코드 복사' 글자 버튼이 있던 칸. 원래 버튼(data-cp-src=N)은 숨기고,
+ *                    아이콘을 누르면 그 버튼을 대신 눌러 페이지의 원래 복사 방식을 그대로 쓴다
+ *                    (줄 번호 빼기, PowerShell·Bash 전환 등).
+ * - 누르면 1.5초 동안 체크 표시.
+ * - 아이콘 색은 그 칸의 글자색을 따른다 (어두운 칸·밝은 칸, 화면 밝기 전환 모두).
+ * ===================================================================== */
+(function () {
+  var COPY = '<svg class="cp-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/>' +
+    '<path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>';
+  var DONE = '<svg class="cp-done" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>';
+  var pairs = [];   // [칸, 아이콘 버튼]
+
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text);
+    return new Promise(function (resolve, reject) {      // 옛 브라우저·http 주소용
+      var area = document.createElement('textarea');
+      area.value = text;
+      area.setAttribute('readonly', '');
+      area.style.position = 'fixed';
+      area.style.opacity = '0';
+      document.body.appendChild(area);
+      area.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      document.body.removeChild(area);
+      if (ok) resolve(); else reject();
+    });
+  }
+
+  function paint(pre, btn) { btn.style.color = getComputedStyle(pre).color; }
+
+  function attach(pre) {
+    // 칸을 감싸 오른쪽 위에 아이콘을 둔다. 칸의 바깥 여백은 감싸개로 옮겨 아이콘이 칸 안에 오게 한다.
+    var cs = getComputedStyle(pre);
+    var wrap = document.createElement('div');
+    wrap.className = 'cp-wrap';
+    wrap.style.margin = cs.marginTop + ' ' + cs.marginRight + ' ' + cs.marginBottom + ' ' + cs.marginLeft;
+    pre.parentNode.insertBefore(wrap, pre);
+    wrap.appendChild(pre);
+    pre.style.margin = '0';
+
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'cp-btn';
+    btn.setAttribute('aria-label', '코드 복사');
+    btn.title = '복사';
+    btn.innerHTML = COPY + DONE;
+    wrap.appendChild(btn);
+    paint(pre, btn);
+    pairs.push([pre, btn]);
+
+    var id = pre.getAttribute('data-cp');
+    var original = id && document.querySelector('[data-cp-src="' + id + '"]');
+    var timer;
+    function done() {
+      btn.classList.add('done');
+      btn.setAttribute('aria-label', '복사됨');
+      clearTimeout(timer);
+      timer = setTimeout(function () {
+        btn.classList.remove('done');
+        btn.setAttribute('aria-label', '코드 복사');
+      }, 1500);
+    }
+    btn.addEventListener('click', function () {
+      if (original) { original.click(); done(); return; }      // 페이지 원래 복사 방식
+      copyText(pre.innerText.replace(/\n+$/, '')).then(done);   // 누를 때의 글자 (전환된 명령도 그대로)
+    });
+  }
+
+  var pres = document.querySelectorAll('pre[data-copy], pre[data-cp]');
+  for (var i = 0; i < pres.length; i++) attach(pres[i]);
+
+  // 화면 밝기를 바꾸면 칸 글자색이 바뀌므로 아이콘 색도 다시 맞춘다
+  function repaint() { for (var j = 0; j < pairs.length; j++) paint(pairs[j][0], pairs[j][1]); }
+  if (window.MutationObserver) new MutationObserver(repaint).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'style'] });
+  var os = window.matchMedia && matchMedia('(prefers-color-scheme: dark)');
+  if (os && os.addEventListener) os.addEventListener('change', function () { setTimeout(repaint, 0); });
+})();</script>
+</body>
+</html>
