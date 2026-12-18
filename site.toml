@@ -159,6 +159,13 @@ desc = "수업 안내 3개 · Python 기본 3개 · 추천 2개"
 group = "개발 환경"
 public = true
 
+[setup.datasets]
+name = "데이터셋 찾기 · 다운로드"
+logo = "dataset.svg"
+desc = "Kaggle · Hugging Face 웹 검색 · 미리보기 · 다운로드 · 코드 한 줄"
+group = "개발 환경"
+public = true
+
 [setup.docker]
 name = "Docker"
 logo = "docker.png"
@@ -194,6 +201,7 @@ public = true
 "docker" = [["", "기본"], ["build", "Dockerfile · build"], ["port-volume", "port · volume"], ["compose", "compose"]]
 "git" = [["", "기본"], ["upstream", "upstream"], ["branch", "branch · merge"], ["undo", "undo · .gitignore"], ["practice", "실전 세팅"]]
 "ai-coding" = [["", "공통"], ["opencode", "OpenCode"], ["claude-code", "Claude Code"], ["codex", "Codex"], ["agy", "agy"]]
+"datasets" = [["", "공통 흐름"], ["kaggle", "Kaggle"], ["huggingface", "Hugging Face"]]
 
 # Day 페이지 아래 하위 페이지: "과목/날짜" = [[하위 폴더, 이름]]
 [day_subpages]

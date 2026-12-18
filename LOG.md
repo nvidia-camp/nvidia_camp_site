@@ -274,3 +274,4 @@
 | 2026-12-17 | agent/20261218~22 · 홈 | Day45~47 강의 목차(강의 HTML DATA.scenes 원문 제목)·Day46~47 강의 HTML 추가 · 팀 프로젝트 과목은 Day 줄 대신 기간 한 줄(site.toml project = true) | main |
 | 2026-12-17 | agent/20261218~22 · 빌드 | Day45~47 요약(강사님 강의 HTML 핵심요약 본문 글자 그대로, 텍스트 노드 대조) · main 빌드는 날짜와 상관없이 준비된 과목·Day를 홈에 모두 보임(deploy는 그대로) | main |
 | 2026-12-17 | cheatsheet/career · agent 참고 | 12/18 오전 진로 특강 HTML을 Agent 과목 참고 문서로 등록(강의 HTML 화면 그대로, 직접 그린 career.svg) | main |
+| 2026-12-18 | setup/datasets · 홈 | 데이터셋 찾기 · 다운로드 3탭 가이드(공통 흐름 · Kaggle Netflix · Hugging Face IMDB)를 개발 환경 묶음에 추가. ego lite 실제 화면 캡처 9장(프로필 제거·번호 주석·클릭 확대), 하단 코드 한 줄 참고, 직접 그린 dataset.svg. make check 및 1280·768·375px 라이트·다크 확인 | main |
