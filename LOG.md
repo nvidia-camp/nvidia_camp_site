@@ -276,3 +276,4 @@
 | 2026-12-17 | cheatsheet/career · agent 참고 | 12/18 오전 진로 특강 HTML을 Agent 과목 참고 문서로 등록(강의 HTML 화면 그대로, 직접 그린 career.svg) | main |
 | 2026-12-18 | setup/datasets · 홈 | 데이터셋 찾기 · 다운로드 3탭 가이드(공통 흐름 · Kaggle Netflix · Hugging Face IMDB)를 개발 환경 묶음에 추가. ego lite 실제 화면 캡처 9장(프로필 제거·번호 주석·클릭 확대), 하단 코드 한 줄 참고, 직접 그린 dataset.svg. make check 및 1280·768·375px 라이트·다크 확인 | main |
 | 2026-12-18 | setup/datasets | 공통 흐름 탭에 Git 가이드 방식 4단계 모션 그래픽(Kaggle ZIP 묶음 / Hugging Face split 선택 전환, 단계 1~4·자동 재생) 추가 및 3개 탭 전체 de-ai-writing 기준 문체·용어 정리(em-dash 제거, 정면 서술, 원어 괄호 병기 통일). 1280·768·375px 라이트·다크 확인 | main |
+| 2026-12-18 | setup/datasets · 홈 | 홈·가이드 제목을 'Kaggle · Hugging Face'로 변경하고 4번 탭 'License'(미니 3카드: CC 약자 4개 · 자주 보이는 6가지 표 · 두 사례와 README 출처 예시) 추가. 1~3탭에 License 탭 링크 연결, make check 및 1280·768·375px 라이트·다크 확인 | main |

@@ -402,12 +402,58 @@ dialog.zoom img {
   border: 0;
 }
 
+/* License 미니 카드 */
+.cc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.cc-box {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.cc-code {
+  justify-self: start;
+  font-family: var(--font-code);
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 0.08rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--on-primary);
+}
+.cc-box b { color: var(--color-heading); font-size: 0.95rem; }
+.cc-box span { font-size: 0.86rem; color: var(--color-muted); line-height: 1.5; }
+.ex-box {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.ex-box b { color: var(--color-heading); }
+.ex-box p { font-size: 0.92rem; color: var(--color-text); }
+.ex-badge {
+  justify-self: start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
 @media (max-width: 760px) {
   main { padding: 1.5rem 0.9rem 3.5rem; }
   .card { padding: 1.15rem; }
   .choose, .two, .pager { grid-template-columns: minmax(0, 1fr); }
   .pager a.next { justify-items: start; text-align: left; }
   .case-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   td:first-child { white-space: normal; }
   table.stack thead { display: none; }
   table.stack tr {
@@ -437,12 +483,12 @@ dialog.zoom img {
 <main>
 
 <header class="head">
-  <p class="eyebrow">공통 가이드 · 데이터셋 찾기 · 다운로드 · 사례 2</p>
+  <p class="eyebrow">공통 가이드 · Kaggle · Hugging Face · 사례 2</p>
   <h1>Hugging Face에서 웹으로 데이터셋 찾기 · 다운로드</h1>
   <p class="lead">NLP 감성 분류의 대표 벤치마크인 <b>IMDB 영화 리뷰(<code>stanfordnlp/imdb</code>)</b>를 예로, 왼쪽 필터 검색부터 <code>Dataset Viewer</code> 미리보기, 웹 파일 다운로드까지 실제 화면으로 따라 합니다.</p>
 </header>
 
-<nav class="tabs" aria-label="데이터셋 가이드 페이지"><a data-site href="../"><span class="n">1</span>공통 흐름</a><a data-site href="../kaggle/"><span class="n">2</span>Kaggle</a><a data-site href="./" aria-current="page"><span class="n">3</span>Hugging Face</a></nav>
+<nav class="tabs" aria-label="Kaggle · Hugging Face 가이드 페이지"><a data-site href="../"><span class="n">1</span>공통 흐름</a><a data-site href="../kaggle/"><span class="n">2</span>Kaggle</a><a data-site href="./" aria-current="page"><span class="n">3</span>Hugging Face</a><a data-site href="../license/"><span class="n">4</span>License</a></nav>
 
 <dl class="case-strip" aria-label="대표 사례 요약">
   <div><dt>대표 데이터셋</dt><dd>IMDB 영화 리뷰</dd></div>
@@ -483,7 +529,7 @@ dialog.zoom img {
     <figcaption><code>Dataset Viewer</code>에서 <code>text</code>(영화 리뷰)와 <code>label</code>(<code>0 neg</code> / <code>1 pos</code>) 값을 바로 읽을 수 있습니다.</figcaption>
   </figure>
   <ul class="callouts">
-    <li><span class="cnum">1</span><span>상단 제목 <b><code>stanfordnlp/imdb</code></b> 옆 복사 아이콘으로 데이터셋 ID를 복사합니다. 아래 태그에서 <code>Tasks</code>(<code>Text Classification</code>)·형식(<code>parquet</code>)·언어(<code>English</code>)를 확인합니다.</span></li>
+    <li><span class="cnum">1</span><span>상단 제목 <b><code>stanfordnlp/imdb</code></b> 옆 복사 아이콘으로 데이터셋 ID를 복사합니다. 아래 태그에서 <code>Tasks</code>(<code>Text Classification</code>)·형식(<code>parquet</code>)·언어(<code>English</code>)·<code>License</code>(<code>other</code>)를 확인합니다. <code>other</code> 표시가 나오면 <a data-site href="../license/">License 탭</a> 기준대로 원출처 약관을 함께 확인합니다.</span></li>
     <li><span class="cnum">2</span><span><b>Dataset Viewer</b>에서 <code>Split (3)</code>(학습·평가 분할: <code>train 25k</code> · <code>test 25k</code> · <code>unsupervised 50k</code>)을 바꿔 보며 실제 컬럼과 샘플을 확인합니다. 검색창으로 특정 단어가 들어간 행만 걸러 볼 수도 있습니다.</span></li>
     <li><span class="cnum">3</span><span>오른쪽 요약에서 전체 행 수(<code>100,000</code>)와 총 파일 크기(<code>83.5 MB</code>)를 확인합니다.</span></li>
   </ul>
@@ -540,16 +586,16 @@ print(train_df.shape)</pre>
   <p class="hint">수십 GB가 넘는 대용량 데이터셋은 <code>load_dataset("repo_id", split="train", streaming=True)</code>처럼 <code>streaming</code>(순차 읽기) 옵션을 켜면 전체를 디스크에 저장하는 대신 필요한 만큼만 순차적으로 읽습니다.</p>
 </section>
 
-<nav class="pager" aria-label="이전·처음 탭">
+<nav class="pager" aria-label="이전·다음 탭">
   <a data-site href="../kaggle/">
     <span>이전 탭 · 사례 1</span>
     <b>‹ 2. Kaggle 따라하기</b>
     <small>Netflix Movies and TV Shows (CSV · ZIP)</small>
   </a>
-  <a data-site href="../" class="next">
-    <span>처음으로</span>
-    <b>1. 공통 흐름 다시 보기 ›</b>
-    <small>4단계 큰 흐름 · 두 플랫폼 비교</small>
+  <a data-site href="../license/" class="next">
+    <span>다음 탭 · 참고</span>
+    <b>4. License 한눈에 보기 ›</b>
+    <small>CC 약자 4개 · 자주 보이는 6가지 · README 출처 예시</small>
   </a>
 </nav>
 

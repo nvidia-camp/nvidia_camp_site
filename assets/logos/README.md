@@ -25,6 +25,6 @@
 | `git.svg` | [Git 공식 로고 페이지](https://git-scm.com/downloads/logos) `Git-Icon-1788C.svg` (2026-11-17 확인) | Jason Long, CC BY 3.0 |
 | `postgresql.svg` | [PostgreSQL 공식 위키](https://wiki.postgresql.org/images/a/a4/PostgreSQL_logo.3colors.svg) (2026-11-10 확인) | [Trademark Policy](https://www.postgresql.org/about/policies/trademarks/) |
 
-`terminal.svg` · `code.svg` · `path.svg` · `career.svg` · `dataset.svg`는 특정 제품이 아닌 'CLI 도구' · 'AI 코딩 도구' · 'Windows 경로와 PATH' · '진로 특강' · '데이터셋 찾기 · 다운로드' 자료용으로 이 저장소에서 직접 그린 아이콘입니다.
+`terminal.svg` · `code.svg` · `path.svg` · `career.svg` · `dataset.svg`는 특정 제품이 아닌 'CLI 도구' · 'AI 코딩 도구' · 'Windows 경로와 PATH' · '진로 특강' · 'Kaggle · Hugging Face' 자료용으로 이 저장소에서 직접 그린 아이콘입니다.
 
 확인일: 2026-11-09. 각 로고의 권리는 원 권리자에게 있습니다.

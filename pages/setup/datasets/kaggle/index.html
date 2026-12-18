@@ -402,12 +402,58 @@ dialog.zoom img {
   border: 0;
 }
 
+/* License 미니 카드 */
+.cc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.cc-box {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.cc-code {
+  justify-self: start;
+  font-family: var(--font-code);
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 0.08rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--on-primary);
+}
+.cc-box b { color: var(--color-heading); font-size: 0.95rem; }
+.cc-box span { font-size: 0.86rem; color: var(--color-muted); line-height: 1.5; }
+.ex-box {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.ex-box b { color: var(--color-heading); }
+.ex-box p { font-size: 0.92rem; color: var(--color-text); }
+.ex-badge {
+  justify-self: start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
 @media (max-width: 760px) {
   main { padding: 1.5rem 0.9rem 3.5rem; }
   .card { padding: 1.15rem; }
   .choose, .two, .pager { grid-template-columns: minmax(0, 1fr); }
   .pager a.next { justify-items: start; text-align: left; }
   .case-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   td:first-child { white-space: normal; }
   table.stack thead { display: none; }
   table.stack tr {
@@ -437,12 +483,12 @@ dialog.zoom img {
 <main>
 
 <header class="head">
-  <p class="eyebrow">공통 가이드 · 데이터셋 찾기 · 다운로드 · 사례 1</p>
+  <p class="eyebrow">공통 가이드 · Kaggle · Hugging Face · 사례 1</p>
   <h1>Kaggle에서 웹으로 데이터셋 찾기 · 다운로드</h1>
   <p class="lead">대표적인 정형 입문 데이터셋인 <b>Netflix Movies and TV Shows</b>를 예로, 검색부터 ZIP 다운로드까지 실제 웹 화면으로 따라 합니다.</p>
 </header>
 
-<nav class="tabs" aria-label="데이터셋 가이드 페이지"><a data-site href="../"><span class="n">1</span>공통 흐름</a><a data-site href="./" aria-current="page"><span class="n">2</span>Kaggle</a><a data-site href="../huggingface/"><span class="n">3</span>Hugging Face</a></nav>
+<nav class="tabs" aria-label="Kaggle · Hugging Face 가이드 페이지"><a data-site href="../"><span class="n">1</span>공통 흐름</a><a data-site href="./" aria-current="page"><span class="n">2</span>Kaggle</a><a data-site href="../huggingface/"><span class="n">3</span>Hugging Face</a><a data-site href="../license/"><span class="n">4</span>License</a></nav>
 
 <dl class="case-strip" aria-label="대표 사례 요약">
   <div><dt>대표 데이터셋</dt><dd>Netflix Movies and TV Shows</dd></div>
@@ -500,7 +546,7 @@ dialog.zoom img {
   <ul class="callouts">
     <li><span class="cnum">1</span><span>우측 상단의 검은 <b>Download</b> 버튼이 최종 다운로드 위치입니다.</span></li>
     <li><span class="cnum">2</span><span><b>Data Card</b>에서 데이터 소개를 읽고, 전처리·시각화 예시가 필요하면 옆의 <b>Code (2798)</b> 탭에서 공개 노트북을 참고합니다.</span></li>
-    <li><span class="cnum">3</span><span>오른쪽 <b>Usability (10.00)</b>와 <b>License (CC0: Public Domain)</b>를 확인합니다. CC0은 저작권 제한 없이 자유롭게 활용할 수 있습니다.</span></li>
+    <li><span class="cnum">3</span><span>오른쪽 <b>Usability (10.00)</b>와 <b>License (CC0: Public Domain)</b>를 확인합니다. CC0은 저작권 제한 없이 자유롭게 활용할 수 있습니다. 다른 라이선스 조건은 <a data-site href="../license/">License 탭</a>을 참고합니다.</span></li>
   </ul>
   <div class="note"><b>팁:</b> 브라우저 주소창의 <code>kaggle.com/datasets/<b>shivamb/netflix-shows</b></code> 끝부분(<code>작성자/데이터셋이름</code>)이 고유 ID입니다.</div>
 </section>

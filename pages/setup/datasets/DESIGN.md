@@ -1,13 +1,14 @@
-# 데이터셋 찾기 · 다운로드 가이드 · 로컬 DESIGN.md
+# Kaggle · Hugging Face 가이드 · 로컬 DESIGN.md
 
 공통 디자인 기준: [site/DESIGN.md](../../../DESIGN.md)
 
 ## 페이지 구성
 
-- 상단 3탭 구조 (`site.toml [setup_pages] "datasets"`):
+- 상단 4탭 구조 (`site.toml [setup_pages] "datasets"`):
   1. `index.html` · **공통 흐름**: 4단계 모션 그래픽(`Kaggle` ZIP 묶음 / `Hugging Face` split 파일 선택 전환, 단계 버튼 1~4, 자동 재생), 두 플랫폼 비교표, 다운로드 전 확인 4가지, 대표 사례 이동 카드, 코드 한 줄 요약
   2. `kaggle/index.html` · **Kaggle**: 대표 사례 `Netflix Movies and TV Shows` (`shivamb/netflix-shows`) 웹 화면 캡처 5단계 + 하단 `kagglehub` 한 줄 참고
   3. `huggingface/index.html` · **Hugging Face**: 대표 사례 `stanfordnlp/imdb` 웹 화면 캡처 4단계 + 하단 `datasets` 한 줄 참고
+  4. `license/index.html` · **License**: 미니 3카드(CC 약자 4개, 자주 보이는 6가지 비교표, 두 사례 비교와 README 출처 표기 예시)
 
 ## 색상·토큰
 

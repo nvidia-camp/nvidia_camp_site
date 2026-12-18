@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>데이터셋 찾기 · 다운로드 · 공통 흐름</title>
+<title>Kaggle · Hugging Face · 공통 흐름</title>
 <meta name="description" content="Kaggle과 Hugging Face에서 웹으로 데이터를 검색·미리보기·다운로드하는 4단계 큰 흐름과 대표 사례 가이드">
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>
@@ -402,12 +402,58 @@ dialog.zoom img {
   border: 0;
 }
 
+/* License 미니 카드 */
+.cc-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.75rem; }
+.cc-box {
+  display: grid;
+  gap: 0.3rem;
+  align-content: start;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.cc-code {
+  justify-self: start;
+  font-family: var(--font-code);
+  font-size: 0.92rem;
+  font-weight: 800;
+  padding: 0.08rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-primary);
+  color: var(--on-primary);
+}
+.cc-box b { color: var(--color-heading); font-size: 0.95rem; }
+.cc-box span { font-size: 0.86rem; color: var(--color-muted); line-height: 1.5; }
+.ex-box {
+  display: grid;
+  gap: 0.35rem;
+  align-content: start;
+  padding: 0.95rem 1.05rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-control);
+  background: var(--color-soft);
+}
+.ex-box b { color: var(--color-heading); }
+.ex-box p { font-size: 0.92rem; color: var(--color-text); }
+.ex-badge {
+  justify-self: start;
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: var(--color-surface);
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+}
+
 @media (max-width: 760px) {
   main { padding: 1.5rem 0.9rem 3.5rem; }
   .card { padding: 1.15rem; }
   .choose, .two, .pager { grid-template-columns: minmax(0, 1fr); }
   .pager a.next { justify-items: start; text-align: left; }
   .case-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .cc-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   td:first-child { white-space: normal; }
   table.stack thead { display: none; }
   table.stack tr {
@@ -642,12 +688,12 @@ dialog.zoom img {
 <main>
 
 <header class="head">
-  <p class="eyebrow">공통 가이드 · 개발 환경 (2026-12-18 화면 확인)</p>
-  <h1>데이터셋 찾기 · 다운로드</h1>
-  <p class="lead">Kaggle과 Hugging Face에서 원하는 데이터를 웹 브라우저로 검색하고, 내용을 미리 확인한 뒤 내 PC로 내려받는 공통 흐름과 대표 사례입니다.</p>
+  <p class="eyebrow">공통 가이드 · 개발 환경 · 데이터셋 찾기 · 다운로드 (2026-12-18 확인)</p>
+  <h1>Kaggle · Hugging Face</h1>
+  <p class="lead">Kaggle(캐글)과 Hugging Face(허깅페이스)에서 원하는 데이터셋을 웹 브라우저로 검색하고, 내용을 미리 확인한 뒤 내 PC로 내려받는 공통 흐름과 대표 사례입니다.</p>
 </header>
 
-<nav class="tabs" aria-label="데이터셋 가이드 페이지"><a data-site href="./" aria-current="page"><span class="n">1</span>공통 흐름</a><a data-site href="kaggle/"><span class="n">2</span>Kaggle</a><a data-site href="huggingface/"><span class="n">3</span>Hugging Face</a></nav>
+<nav class="tabs" aria-label="Kaggle · Hugging Face 가이드 페이지"><a data-site href="./" aria-current="page"><span class="n">1</span>공통 흐름</a><a data-site href="kaggle/"><span class="n">2</span>Kaggle</a><a data-site href="huggingface/"><span class="n">3</span>Hugging Face</a><a data-site href="license/"><span class="n">4</span>License</a></nav>
 
 <section class="card method" id="flow" aria-labelledby="h-flow">
   <div class="step-head"><span class="num">0</span><h2 id="h-flow">큰 그림 · 웹에서 내 PC까지 4단계</h2></div>
@@ -721,7 +767,7 @@ dialog.zoom img {
   <h2 id="h-check">내려받기 전에 확인할 4가지</h2>
   <ol class="rules">
     <li><b>압축 크기와 해제 후 크기를 함께 봅니다.</b><span>Kaggle은 ZIP 크기(예: 1 MB)와 압축 해제 후 파일 크기(3.4 MB)가 다릅니다. 수 GB 이상인 대용량 데이터는 필요한 split 파일만 받거나 <code>streaming</code>(순차 읽기) 옵션으로 읽습니다.</span></li>
-    <li><b>License(라이선스)를 먼저 확인합니다.</b><span>개인 학습과 수업 실습은 대부분 허용되지만, 팀 프로젝트 공개나 상업적 활용이라면 <code>CC0</code>, <code>CC-BY</code>, <code>MIT</code>, <code>Apache-2.0</code> 등 조건을 확인합니다.</span></li>
+    <li><b>License(라이선스)를 먼저 확인합니다.</b><span>개인 학습과 수업 실습은 대부분 허용되지만, 팀 프로젝트 공개나 상업적 활용이라면 <code>CC0</code>, <code>CC-BY</code>, <code>MIT</code>, <code>Apache-2.0</code> 등 조건을 확인합니다. 약자와 기준은 <a data-site href="license/">4번 License 탭</a>에 정리했습니다.</span></li>
     <li><b>미리보기에서 컬럼과 결측치를 점검합니다.</b><span>Kaggle의 <code>Usability</code> 점수(8~10점 권장)·<code>Data Explorer</code>, Hugging Face의 <code>Dataset Viewer</code>로 실습에 맞는 라벨과 컬럼 구성을 먼저 확인합니다.</span></li>
     <li><b>파일 형식에 맞춰 Python 읽기 함수를 고릅니다.</b><span><code>.csv</code>는 <code>pd.read_csv()</code>, Hugging Face에서 자주 보는 <code>.parquet</code>은 <code>pd.read_parquet()</code>으로 DataFrame에 읽습니다.</span></li>
   </ol>
