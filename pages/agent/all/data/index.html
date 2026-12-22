@@ -260,7 +260,42 @@ header { display: grid; gap: 0.6rem; }
   .dots { margin-left: 0; }
   .pages { grid-template-columns: repeat(15, minmax(0, 1fr)); }
 }
-/*MORE_CSS*/
+/* ── 탭 3 · 결과물 ── */
+.shelf { display: grid; grid-template-columns: 5.2rem repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
+.shelf .rh { font-size: 0.74rem; font-weight: 800; color: var(--color-muted); display: grid; align-content: center; }
+.shelf .dh { border-radius: 0.5rem; background: var(--c); color: var(--on-primary); font-weight: 800; font-size: 0.85rem; padding: 0.3rem 0.6rem; display: grid; }
+.shelf .dh small { font-weight: 600; font-size: 0.72rem; opacity: .9; }
+.shelf .cell { border: 1px solid var(--color-border); border-top: 3px solid var(--c); border-radius: 0.5rem; background: var(--color-surface); padding: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.25rem; align-content: start; min-height: 4.2rem; }
+.file { display: inline-flex; align-items: center; gap: 0.25rem; font: 600 0.68rem/1.3 var(--font-code); color: var(--color-heading); background: var(--color-soft); border-radius: 0.3rem; padding: 0.1rem 0.35rem; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file.show { opacity: 1; transform: none; }
+.file i { font-style: normal; font: 800 0.56rem var(--font-body); border-radius: 0.2rem; padding: 0 0.2rem; color: #fff; flex: none; }
+.file i.f-data { background: #4E6A8E; } .file i.f-json { background: #9A6B00; } .file i.f-csv { background: #0E8A6A; }
+.file i.f-doc { background: #2B579A; } .file i.f-xls { background: #217346; } .file i.f-db { background: #7A3FC4; } .file i.f-md { background: #52667E; }
+.hand { grid-column: var(--col) / span var(--span, 1); position: relative; border: 1px dashed var(--c); border-radius: 0.5rem; padding: 0.3rem 0.6rem 0.3rem 1.6rem; font-size: 0.74rem; color: var(--color-heading); background: var(--color-surface); opacity: 0; transform: translateX(-10px); transition: opacity .4s, transform .4s; }
+.hand.show { opacity: 1; transform: none; }
+.hand::before { content: "→"; position: absolute; left: 0.5rem; top: 0.25rem; font-weight: 800; color: var(--c); }
+.hand b { font-variant-numeric: tabular-nums; }
+.hand.gap { visibility: hidden; }
+.rails { display: grid; gap: 0.35rem; }
+.rail { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.45rem; align-items: center; }
+.rail .rn { font-size: 0.74rem; font-weight: 800; color: var(--color-heading); }
+.rail .track { position: relative; height: 1.9rem; border-radius: 999px; background: var(--color-soft); overflow: hidden; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; }
+.rail .track .fill { position: absolute; padding: 0; inset: 0; width: 0; background: var(--accent-soft); border-right: 2px solid var(--accent); transition: width 1.2s cubic-bezier(.3, .7, .2, 1); }
+.rail.show .track .fill { width: 100%; }
+.rail .track span { position: relative; font: 600 0.68rem var(--font-code); color: var(--color-heading); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 0.3rem; }
+.rails-h { font-size: 0.8rem; font-weight: 800; color: var(--color-muted); margin-top: 0.4rem; }
+@media (max-width: 44rem) {
+  .shelf { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .shelf > * { order: var(--o, 0); }
+  .shelf .rh { display: none; }
+  .shelf .dh { margin-top: 0.6rem; }
+  .shelf .cell { min-height: 0; }
+  .shelf .cell::before { content: attr(data-row); flex-basis: 100%; font-size: 0.68rem; font-weight: 800; color: var(--color-muted); }
+  .hand { grid-column: auto; }
+  .rail { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .rail .track { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 0.6rem; padding: 0.2rem 0; }
+  .rail .track span { white-space: normal; font-size: 0.62rem; padding: 0.15rem 0.3rem; }
+}
 </style>
 </head>
 <body>
@@ -431,7 +466,17 @@ header { display: grid; gap: 0.6rem; }
   </div>
 </section>
 
-<section role="tabpanel" id="output" aria-labelledby="t-output" hidden><p class="lead">준비 중</p></section>
+<section role="tabpanel" id="output" aria-labelledby="t-output" hidden>
+  <div class="panel-lead">
+    <h2>날마다 남긴 것 · 다음 날로 넘긴 것</h2>
+    <p>데이터 파일만 넘기지 않습니다. 실행 기록과 문서가 함께 가야 다음 사람이 믿고 씁니다.</p>
+  </div>
+  <article class="card" data-scene="output">
+    <div class="shelf" data-shelf></div>
+    <div class="rails" data-rails></div>
+    <button class="replay" type="button">다시 보기</button>
+  </article>
+</section>
 </main>
 <script>
 const F = {"bean":{"rows":13611,"cols":17,"columns":["Area","Perimeter","MajorAxisLength","MinorAxisLength","AspectRation","Eccentricity","ConvexArea","EquivDiameter","Extent","Solidity","roundness","Compactness","ShapeFactor1","ShapeFactor2","ShapeFactor3","ShapeFactor4","Class"],"classes":{"DERMASON":3546,"SIRA":2636,"SEKER":2027,"HOROZ":1928,"CALI":1630,"BARBUNYA":1322,"BOMBAY":522},"dup":68,"head":[[28395,610.291,208.178,173.889,1.197,0.55,28715,190.141,0.764,0.989,0.958,0.913,0.007,0.003,0.834,0.999,"SEKER"],[28734,638.018,200.525,182.734,1.097,0.412,29172,191.273,0.784,0.985,0.887,0.954,0.007,0.004,0.91,0.998,"SEKER"],[29380,624.11,212.826,175.931,1.21,0.563,29690,193.411,0.778,0.99,0.948,0.909,0.007,0.003,0.826,0.999,"SEKER"],[30008,645.884,210.558,182.517,1.154,0.499,30724,195.467,0.783,0.977,0.904,0.928,0.007,0.003,0.862,0.994,"SEKER"]],"nulls":0},"iris":{"lines":["150,4,setosa,versicolor,virginica","5.1,3.5,1.4,0.2,0","4.9,3.0,1.4,0.2,0","4.7,3.2,1.3,0.2,0"],"rows":150},"wine":{"shape":[178,14],"magnesium":[70.0,78.0,78.0,78.0,80.0,80.0,80.0,80.0,80.0,81.0,82.0,84.0,84.0,84.0,85.0,85.0,85.0,85.0,85.0,85.0,86.0,86.0,86.0,86.0,86.0,86.0,86.0,86.0,86.0,86.0,86.0,87.0,87.0,87.0,88.0,88.0,88.0,88.0,88.0,88.0,88.0,88.0,88.0,88.0,88.0,88.0,88.0,89.0,89.0,89.0,89.0,89.0,90.0,90.0,90.0,90.0,91.0,91.0,92.0,92.0,92.0,92.0,92.0,93.0,93.0,94.0,94.0,94.0,94.0,94.0,94.0,95.0,95.0,95.0,96.0,96.0,96.0,96.0,96.0,96.0,96.0,96.0,97.0,97.0,97.0,97.0,97.0,98.0,98.0,98.0,98.0,98.0,98.0,98.0,98.0,98.0,99.0,100.0,100.0,100.0,101.0,101.0,101.0,101.0,101.0,101.0,101.0,101.0,101.0,102.0,102.0,102.0,102.0,102.0,102.0,102.0,103.0,103.0,103.0,103.0,103.0,104.0,104.0,104.0,105.0,105.0,106.0,106.0,106.0,106.0,107.0,107.0,107.0,107.0,108.0,108.0,108.0,108.0,110.0,110.0,110.0,111.0,111.0,111.0,112.0,112.0,112.0,112.0,112.0,112.0,113.0,113.0,115.0,115.0,116.0,116.0,116.0,117.0,118.0,118.0,118.0,119.0,120.0,120.0,120.0,121.0,122.0,123.0,124.0,126.0,127.0,128.0,132.0,134.0,136.0,139.0,151.0,162.0]},"motion":{"shape":[192,5],"pts":[[0.0,78.0,262.0],[8.0,98.3,187.0],[16.0,118.5,142.0],[24.0,138.8,127.0],[32.0,159.1,142.0],[40.0,179.4,187.0],[48.0,199.6,262.0],[56.0,219.9,187.0],[64.0,240.2,142.0],[72.0,260.4,127.0],[80.0,280.7,142.0],[88.0,301.0,187.0],[96.0,321.3,262.0],[104.0,341.5,187.0],[112.0,361.8,142.0],[120.0,382.1,127.0],[128.0,402.4,142.0],[136.0,422.6,187.0],[144.0,442.9,262.0],[152.0,463.2,187.0],[160.0,483.4,142.0],[168.0,503.7,127.0],[176.0,524.0,142.0],[184.0,544.3,187.0]]},"geo":[["Seoul",127.0,37.6],["Los Angeles",-118.2,34.0],["Washington,  D.C.",-77.0,38.9],["New York",-74.0,40.7],["London",-0.1,51.5],["Istanbul",29.0,41.0],["Riyadh",46.7,24.6],["Cape Town",18.4,-33.9],["Moscow",37.6,55.8],["Mexico City",-99.1,19.4],["Lagos",3.4,6.4],["Rome",12.5,41.9],["Beijing",116.4,39.9],["Nairobi",36.8,-1.3],["Jakarta",106.8,-6.2],["Bogota",-74.1,4.6],["Cairo",31.2,30.1],["Shanghai",121.4,31.2],["Tokyo",139.7,35.7],["Mumbai",72.9,19.1],["Paris",2.4,48.9],["Santiago",-70.7,-33.4],["Kolkata",88.4,22.6],["Rio de Janeiro",-43.2,-22.9],["São Paulo",-46.6,-23.6],["Sydney",151.2,-33.9],["Singapore",103.9,1.3],["Hong Kong",114.2,22.3],["San Francisco",-122.4,37.8],["Denver",-105.0,39.7],["Houston",-95.3,29.7],["Miami",-80.2,25.8],["Atlanta",-84.4,33.7],["Chicago",-87.6,41.8],["Caracas",-66.9,10.5],["Kyiv",30.5,50.4],["Dubai",55.3,25.2],["Tashkent",69.3,41.3],["Madrid",-3.7,40.4],["Geneva",6.1,46.2],["Stockholm",18.1,59.3],["Bangkok",100.5,13.8],["Lima",-77.1,-12.0],["Dakar",-17.5,14.7],["Johannesburg",28.0,-26.2],["Amsterdam",4.9,52.4],["Casablanca",-7.6,33.6],["Manila",121.0,14.6],["Monterrey",-100.3,25.7],["Berlin",13.4,52.5],["Ürümqi",87.6,43.8],["Chengdu",104.1,30.7],["Ōsaka",135.5,34.7],["Kinshasa",15.3,-4.3],["New Delhi",77.2,28.6],["Bengaluru",77.6,13.0],["Athens",23.7,38.0],["Baghdad",44.4,33.3]],"usgs":{"record_kind":"published_observation_reexpression","source_url":"https://usgs.github.io/shakecast/v3_operator_appendb.html","observation":{"id":"ak10807381","mag":1.1,"place":"41km SSW of North Pole, Alaska","time":1379439188000,"longitude":-147.7486,"latitude":64.4188,"depth_km":9.7}},"cat":{"w":451,"h":300,"jpg":"data:image/jpeg;base64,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","patch_at":[150,110],"patch":[[[136,111,57],[134,108,59],[131,108,54],[133,110,58],[130,110,57],[129,109,59]],[[137,118,62],[135,115,62],[130,109,54],[127,106,53],[128,111,59],[126,108,58]],[[140,118,61],[137,115,58],[133,111,53],[129,107,50],[128,108,57],[127,106,59]],[[146,121,64],[144,119,62],[134,112,54],[132,111,56],[126,106,55],[122,104,56]],[[146,119,63],[144,117,61],[139,117,57],[135,114,57],[133,113,62],[126,108,60]],[[144,117,61],[142,115,59],[137,115,55],[133,111,54],[133,113,60],[128,108,58]]]},"pdf_pages":58,"day22":{"pdf_pages":58,"html_documents":1,"document_records":59,"chunks":427,"table_rows":41,"excel_rows":150,"images":1,"chunk_size":350,"overlap":50},"chunk_avg":328,"chunk_first":[{"start":0,"end":350,"page":1},{"start":300,"end":650,"page":1},{"start":600,"end":950,"page":1}],"day18":[{"source":"weather","status":"not_run","url":"api.open-meteo.com"},{"source":"usgs","status":"not_run","url":"earthquake.usgs.gov"},{"source":"web","status":"success","url":"nginx.org"},{"source":"iris","status":"success","url":"scikit-learn.org"}],"day18_status":"partial"};
@@ -688,7 +733,57 @@ const FLOW = [
   };
   go(0);
 })();
-/*MORE_JS*/
+/* ── 탭 3 · 결과물 ── */
+const OUT = {
+  days: [["12/18", "수집", "var(--d1)"], ["12/21", "정형 처리", "var(--d2)"], ["12/22", "비정형 처리", "var(--d3)"], ["12/23", "ETL · DB", "var(--d4)"]],
+  rows: [
+    ["데이터", [
+      [["data", "raw/iris.csv"], ["data", "raw/web_raw.html"]],
+      [["csv", "cleaned.csv"], ["csv", "merged.csv"], ["csv", "processed.csv"], ["csv", "duplicate_candidates.csv"], ["csv", "rejected_rows.csv"]],
+      [["json", "documents.jsonl"], ["json", "chunks.jsonl"], ["csv", "extracted_tables.csv"], ["json", "excel_records.jsonl"], ["csv", "labels.csv"]],
+      [["db", "structured_records"], ["db", "document_records"], ["db", "document_chunks"], ["db", "chunk_embeddings"]]]],
+    ["실행 기록", [
+      [["json", "collection_manifest.json"], ["json", "run_summary.json"], ["csv", "dataset_catalog.csv"]],
+      [["json", "preprocessing_manifest.json"], ["json", "quality_report.json"], ["csv", "validation_results.csv"]],
+      [["json", "preprocessing_manifest.json"], ["json", "image_manifest.json"], ["json", "quality_report.json"]],
+      [["db", "etl_runs"], ["db", "etl_run_items"], ["db", "etl_errors"]]]],
+    ["문서", [
+      [["md", "수집 계획서"], ["md", "출처 검토서"], ["md", "품질관리 계획서"], ["md", "수집 결과보고서"]],
+      [["xls", "데이터 사전"], ["doc", "전처리 설계서"], ["doc", "전처리 결과보고서"], ["doc", "품질검증 결과보고서"], ["doc", "데이터셋 명세서"]],
+      [["xls", "원천 목록"], ["xls", "Chunk 메타데이터 명세"], ["doc", "라벨링 가이드"], ["doc", "전처리 결과보고서"], ["doc", "데이터셋 명세서"]],
+      [["doc", "ETL 설계서"], ["xls", "테이블 정의서"], ["xls", "데이터 Mapping"], ["doc", "Embedding 명세서"], ["doc", "적재 결과보고서"], ["doc", "인수인계서"]]]]
+  ],
+  hands: [   // [색, 시작 열(2 = 12/18), 칸 수, 내용, 날짜 번호]
+    ["var(--d1)", 2, 1, "12/21로 · 원본 + inspection.json", 0],
+    ["var(--d2)", 3, 2, `12/23으로 · Dry Bean 인계본 <b>${fmt(F.bean.rows)} × 18</b> · 12/22는 건너뜀`, 1],
+    ["var(--d4)", 5, 1, `다음 수업으로 · <b>${fmt(F.bean.rows - F.bean.dup)} × 17</b> 사본 · 벡터 <b>${F.day22.chunks}</b>`, 3],
+    ["var(--d3)", 4, 1, `12/23으로 · 문서 <b>${F.day22.document_records}</b> · Chunk <b>${F.day22.chunks}</b> · Manifest`, 2]
+  ],
+  rails: [
+    ["원본 보존", ["raw/ 덮어쓰지 않음", "원천 SHA-256 기록", "raw_unchanged: true", "DB 13,611행 보존"]],
+    ["지문 대조", ["SHA-256", "source · processed SHA-256", "source_sha256", "Manifest · SHA-256 대조"]],
+    ["품질 판정", ["status: partial", "quality_report.json", "quality_report.json", "Quality Gate · SQL 재확인"]],
+    ["승인 대기", ["출처·권리 검토", "review_required", "training_approved: false", "학습 후보 · 별도 승인"]]
+  ]
+};
+SCENES.output = async card => {
+  const sh = card.querySelector("[data-shelf]"), rl = card.querySelector("[data-rails]");
+  const lab = { data: "DATA", csv: "CSV", json: "JSON", db: "DB", doc: "DOCX", xls: "XLSX", md: "MD" };
+  let h = `<span></span>` + OUT.days.map(([d, n, c]) => `<div class="dh" style="--c:${c};--o:${OUT.days.indexOf(OUT.days.find(x => x[0] === d)) * 10}">${d}<small>${n}</small></div>`).join("");
+  OUT.rows.forEach(([name, cells], r) => {
+    h += `<span class="rh">${name}</span>` + cells.map((fs, k) => `<div class="cell" style="--c:${OUT.days[k][2]};--o:${k * 10 + r + 1}" data-day="${k}" data-row="${name}">${fs.map(([t, f]) => `<span class="file" title="${esc(f)}"><i class="f-${t}">${lab[t]}</i>${esc(f)}</span>`).join("")}</div>`).join("");
+  });
+  h += `<span class="rh" style="grid-row:span 2">넘긴 것</span>` + OUT.hands.map(x => `<div class="hand" data-day="${x[4]}" style="--c:${x[0]};--col:${x[1]};--span:${x[2]};--o:${x[4] * 10 + 5}">${x[3]}</div>`).join("");
+  sh.innerHTML = h;
+  rl.innerHTML = `<p class="rails-h">4일 내내 반복된 것</p>` + OUT.rails.map(([n, xs]) => `<div class="rail"><span class="rn">${n}</span><div class="track"><span class="fill"></span>${xs.map(x => `<span title="${esc(x)}">${esc(x)}</span>`).join("")}</div></div>`).join("");
+  for (let k = 0; k < 4; k++) {
+    for (const f of sh.querySelectorAll(`.cell[data-day="${k}"] .file`)) { f.classList.add("show"); await wait(45); }
+    const hd = sh.querySelector(`.hand[data-day="${k}"]`);
+    if (hd) { await wait(120); hd.classList.add("show"); }
+    await wait(250);
+  }
+  for (const r of rl.querySelectorAll(".rail")) { r.classList.add("show"); await wait(300); }
+};
 
 document.querySelectorAll("[data-scene]").forEach(s => {
   io.observe(s);

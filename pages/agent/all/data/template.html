@@ -260,7 +260,42 @@ header { display: grid; gap: 0.6rem; }
   .dots { margin-left: 0; }
   .pages { grid-template-columns: repeat(15, minmax(0, 1fr)); }
 }
-/*MORE_CSS*/
+/* ── 탭 3 · 결과물 ── */
+.shelf { display: grid; grid-template-columns: 5.2rem repeat(4, minmax(0, 1fr)); gap: 0.45rem; }
+.shelf .rh { font-size: 0.74rem; font-weight: 800; color: var(--color-muted); display: grid; align-content: center; }
+.shelf .dh { border-radius: 0.5rem; background: var(--c); color: var(--on-primary); font-weight: 800; font-size: 0.85rem; padding: 0.3rem 0.6rem; display: grid; }
+.shelf .dh small { font-weight: 600; font-size: 0.72rem; opacity: .9; }
+.shelf .cell { border: 1px solid var(--color-border); border-top: 3px solid var(--c); border-radius: 0.5rem; background: var(--color-surface); padding: 0.4rem; display: flex; flex-wrap: wrap; gap: 0.25rem; align-content: start; min-height: 4.2rem; }
+.file { display: inline-flex; align-items: center; gap: 0.25rem; font: 600 0.68rem/1.3 var(--font-code); color: var(--color-heading); background: var(--color-soft); border-radius: 0.3rem; padding: 0.1rem 0.35rem; opacity: 0; transform: translateY(-6px); transition: opacity .3s, transform .3s; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.file.show { opacity: 1; transform: none; }
+.file i { font-style: normal; font: 800 0.56rem var(--font-body); border-radius: 0.2rem; padding: 0 0.2rem; color: #fff; flex: none; }
+.file i.f-data { background: #4E6A8E; } .file i.f-json { background: #9A6B00; } .file i.f-csv { background: #0E8A6A; }
+.file i.f-doc { background: #2B579A; } .file i.f-xls { background: #217346; } .file i.f-db { background: #7A3FC4; } .file i.f-md { background: #52667E; }
+.hand { grid-column: var(--col) / span var(--span, 1); position: relative; border: 1px dashed var(--c); border-radius: 0.5rem; padding: 0.3rem 0.6rem 0.3rem 1.6rem; font-size: 0.74rem; color: var(--color-heading); background: var(--color-surface); opacity: 0; transform: translateX(-10px); transition: opacity .4s, transform .4s; }
+.hand.show { opacity: 1; transform: none; }
+.hand::before { content: "→"; position: absolute; left: 0.5rem; top: 0.25rem; font-weight: 800; color: var(--c); }
+.hand b { font-variant-numeric: tabular-nums; }
+.hand.gap { visibility: hidden; }
+.rails { display: grid; gap: 0.35rem; }
+.rail { display: grid; grid-template-columns: 5.2rem 1fr; gap: 0.45rem; align-items: center; }
+.rail .rn { font-size: 0.74rem; font-weight: 800; color: var(--color-heading); }
+.rail .track { position: relative; height: 1.9rem; border-radius: 999px; background: var(--color-soft); overflow: hidden; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); align-items: center; }
+.rail .track .fill { position: absolute; padding: 0; inset: 0; width: 0; background: var(--accent-soft); border-right: 2px solid var(--accent); transition: width 1.2s cubic-bezier(.3, .7, .2, 1); }
+.rail.show .track .fill { width: 100%; }
+.rail .track span { position: relative; font: 600 0.68rem var(--font-code); color: var(--color-heading); text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; padding: 0 0.3rem; }
+.rails-h { font-size: 0.8rem; font-weight: 800; color: var(--color-muted); margin-top: 0.4rem; }
+@media (max-width: 44rem) {
+  .shelf { grid-template-columns: minmax(0, 1fr); gap: 0.3rem; }
+  .shelf > * { order: var(--o, 0); }
+  .shelf .rh { display: none; }
+  .shelf .dh { margin-top: 0.6rem; }
+  .shelf .cell { min-height: 0; }
+  .shelf .cell::before { content: attr(data-row); flex-basis: 100%; font-size: 0.68rem; font-weight: 800; color: var(--color-muted); }
+  .hand { grid-column: auto; }
+  .rail { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .rail .track { height: auto; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 0.6rem; padding: 0.2rem 0; }
+  .rail .track span { white-space: normal; font-size: 0.62rem; padding: 0.15rem 0.3rem; }
+}
 </style>
 </head>
 <body>
@@ -431,7 +466,17 @@ header { display: grid; gap: 0.6rem; }
   </div>
 </section>
 
-<section role="tabpanel" id="output" aria-labelledby="t-output" hidden><p class="lead">준비 중</p></section>
+<section role="tabpanel" id="output" aria-labelledby="t-output" hidden>
+  <div class="panel-lead">
+    <h2>날마다 남긴 것 · 다음 날로 넘긴 것</h2>
+    <p>데이터 파일만 넘기지 않습니다. 실행 기록과 문서가 함께 가야 다음 사람이 믿고 씁니다.</p>
+  </div>
+  <article class="card" data-scene="output">
+    <div class="shelf" data-shelf></div>
+    <div class="rails" data-rails></div>
+    <button class="replay" type="button">다시 보기</button>
+  </article>
+</section>
 </main>
 <script>
 const F = /*FACTS*/;
@@ -688,7 +733,57 @@ const FLOW = [
   };
   go(0);
 })();
-/*MORE_JS*/
+/* ── 탭 3 · 결과물 ── */
+const OUT = {
+  days: [["12/18", "수집", "var(--d1)"], ["12/21", "정형 처리", "var(--d2)"], ["12/22", "비정형 처리", "var(--d3)"], ["12/23", "ETL · DB", "var(--d4)"]],
+  rows: [
+    ["데이터", [
+      [["data", "raw/iris.csv"], ["data", "raw/web_raw.html"]],
+      [["csv", "cleaned.csv"], ["csv", "merged.csv"], ["csv", "processed.csv"], ["csv", "duplicate_candidates.csv"], ["csv", "rejected_rows.csv"]],
+      [["json", "documents.jsonl"], ["json", "chunks.jsonl"], ["csv", "extracted_tables.csv"], ["json", "excel_records.jsonl"], ["csv", "labels.csv"]],
+      [["db", "structured_records"], ["db", "document_records"], ["db", "document_chunks"], ["db", "chunk_embeddings"]]]],
+    ["실행 기록", [
+      [["json", "collection_manifest.json"], ["json", "run_summary.json"], ["csv", "dataset_catalog.csv"]],
+      [["json", "preprocessing_manifest.json"], ["json", "quality_report.json"], ["csv", "validation_results.csv"]],
+      [["json", "preprocessing_manifest.json"], ["json", "image_manifest.json"], ["json", "quality_report.json"]],
+      [["db", "etl_runs"], ["db", "etl_run_items"], ["db", "etl_errors"]]]],
+    ["문서", [
+      [["md", "수집 계획서"], ["md", "출처 검토서"], ["md", "품질관리 계획서"], ["md", "수집 결과보고서"]],
+      [["xls", "데이터 사전"], ["doc", "전처리 설계서"], ["doc", "전처리 결과보고서"], ["doc", "품질검증 결과보고서"], ["doc", "데이터셋 명세서"]],
+      [["xls", "원천 목록"], ["xls", "Chunk 메타데이터 명세"], ["doc", "라벨링 가이드"], ["doc", "전처리 결과보고서"], ["doc", "데이터셋 명세서"]],
+      [["doc", "ETL 설계서"], ["xls", "테이블 정의서"], ["xls", "데이터 Mapping"], ["doc", "Embedding 명세서"], ["doc", "적재 결과보고서"], ["doc", "인수인계서"]]]]
+  ],
+  hands: [   // [색, 시작 열(2 = 12/18), 칸 수, 내용, 날짜 번호]
+    ["var(--d1)", 2, 1, "12/21로 · 원본 + inspection.json", 0],
+    ["var(--d2)", 3, 2, `12/23으로 · Dry Bean 인계본 <b>${fmt(F.bean.rows)} × 18</b> · 12/22는 건너뜀`, 1],
+    ["var(--d4)", 5, 1, `다음 수업으로 · <b>${fmt(F.bean.rows - F.bean.dup)} × 17</b> 사본 · 벡터 <b>${F.day22.chunks}</b>`, 3],
+    ["var(--d3)", 4, 1, `12/23으로 · 문서 <b>${F.day22.document_records}</b> · Chunk <b>${F.day22.chunks}</b> · Manifest`, 2]
+  ],
+  rails: [
+    ["원본 보존", ["raw/ 덮어쓰지 않음", "원천 SHA-256 기록", "raw_unchanged: true", "DB 13,611행 보존"]],
+    ["지문 대조", ["SHA-256", "source · processed SHA-256", "source_sha256", "Manifest · SHA-256 대조"]],
+    ["품질 판정", ["status: partial", "quality_report.json", "quality_report.json", "Quality Gate · SQL 재확인"]],
+    ["승인 대기", ["출처·권리 검토", "review_required", "training_approved: false", "학습 후보 · 별도 승인"]]
+  ]
+};
+SCENES.output = async card => {
+  const sh = card.querySelector("[data-shelf]"), rl = card.querySelector("[data-rails]");
+  const lab = { data: "DATA", csv: "CSV", json: "JSON", db: "DB", doc: "DOCX", xls: "XLSX", md: "MD" };
+  let h = `<span></span>` + OUT.days.map(([d, n, c]) => `<div class="dh" style="--c:${c};--o:${OUT.days.indexOf(OUT.days.find(x => x[0] === d)) * 10}">${d}<small>${n}</small></div>`).join("");
+  OUT.rows.forEach(([name, cells], r) => {
+    h += `<span class="rh">${name}</span>` + cells.map((fs, k) => `<div class="cell" style="--c:${OUT.days[k][2]};--o:${k * 10 + r + 1}" data-day="${k}" data-row="${name}">${fs.map(([t, f]) => `<span class="file" title="${esc(f)}"><i class="f-${t}">${lab[t]}</i>${esc(f)}</span>`).join("")}</div>`).join("");
+  });
+  h += `<span class="rh" style="grid-row:span 2">넘긴 것</span>` + OUT.hands.map(x => `<div class="hand" data-day="${x[4]}" style="--c:${x[0]};--col:${x[1]};--span:${x[2]};--o:${x[4] * 10 + 5}">${x[3]}</div>`).join("");
+  sh.innerHTML = h;
+  rl.innerHTML = `<p class="rails-h">4일 내내 반복된 것</p>` + OUT.rails.map(([n, xs]) => `<div class="rail"><span class="rn">${n}</span><div class="track"><span class="fill"></span>${xs.map(x => `<span title="${esc(x)}">${esc(x)}</span>`).join("")}</div></div>`).join("");
+  for (let k = 0; k < 4; k++) {
+    for (const f of sh.querySelectorAll(`.cell[data-day="${k}"] .file`)) { f.classList.add("show"); await wait(45); }
+    const hd = sh.querySelector(`.hand[data-day="${k}"]`);
+    if (hd) { await wait(120); hd.classList.add("show"); }
+    await wait(250);
+  }
+  for (const r of rl.querySelectorAll(".rail")) { r.classList.add("show"); await wait(300); }
+};
 
 document.querySelectorAll("[data-scene]").forEach(s => {
   io.observe(s);
