@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent 20일 종합</title>
+<style>
+:root {
+  --color-primary: #142849; --color-heading: #1C2B40; --color-text: #222F44; --color-muted: #52667E;
+  --color-canvas: #F9FBFE; --color-surface: #FFFFFF; --color-soft: #F0F6FD; --color-border: #D8E4F2;
+  --on-primary: #FFFFFF; --accent: #2F66DE; --accent-soft: rgba(47, 102, 222, 0.12);
+  --d1: #2F66DE; --d2: #0E8A6A; --d3: #B5531B; --d4: #7A3FC4;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --radius-card: 1rem; --radius-control: 0.75rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+    --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C;
+    --on-primary: #0E1626; --accent: #7FA6FF; --accent-soft: rgba(127, 166, 255, 0.16);
+    --d1: #7FA6FF; --d2: #4FD1A8; --d3: #F29A63; --d4: #BE9BF5; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+  --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C;
+  --on-primary: #0E1626; --accent: #7FA6FF; --accent-soft: rgba(127, 166, 255, 0.16);
+  --d1: #7FA6FF; --d2: #4FD1A8; --d3: #F29A63; --d4: #BE9BF5; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-text); font: 400 1rem/1.7 var(--font-body); word-break: keep-all; overflow-wrap: break-word; }
+main { max-width: 56rem; margin-inline: auto; padding: 2.5rem 1rem 4.5rem; display: grid; gap: 1.75rem; }
+h1, h2, h3 { color: var(--color-heading); margin: 0; line-height: 1.35; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.2rem); letter-spacing: -0.02em; }
+h2 { font-size: 1.2rem; }
+p { margin: 0; }
+a { color: var(--color-primary); text-underline-offset: 0.2em; font-weight: 600; }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+header { display: grid; gap: 0.6rem; }
+.eyebrow { font-size: 0.875rem; font-weight: 700; color: var(--color-muted); }
+.lead { color: var(--color-muted); }
+
+/* 20일 띠 */
+.strip { display: grid; gap: 0.5rem; }
+.days { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; }
+.day { height: 2.4rem; border-radius: 0.4rem; background: var(--color-soft); border: 1px solid var(--color-border); display: grid; place-items: center; font-size: 0.68rem; font-weight: 700; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.day.de { background: var(--d1); border-color: transparent; color: var(--on-primary); }
+.day.de:nth-child(2) { background: var(--d2); }
+.day.de:nth-child(3) { background: var(--d3); }
+.day.de:nth-child(4) { background: var(--d4); }
+.day.inf { background: var(--accent-soft); color: var(--color-heading); }
+.groups { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; font-size: 0.75rem; font-weight: 700; color: var(--color-muted); }
+.groups span { border-top: 2px solid var(--color-border); padding-top: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.groups .g-de { grid-column: span 4; border-color: var(--color-primary); color: var(--color-heading); }
+.groups .g-inf { grid-column: span 1; }
+.groups .g-rest { grid-column: span 15; }
+
+/* 묶음 카드 */
+.block { background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: var(--radius-card); padding: 1.5rem; display: grid; gap: 1.1rem; }
+.block-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.8rem; }
+.block-head .no { font-size: 0.8rem; font-weight: 800; background: var(--color-primary); color: var(--on-primary); border-radius: 999px; padding: 0.05rem 0.7rem; }
+.block-head small { color: var(--color-muted); font-weight: 600; }
+.flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.flow > div { position: relative; border-radius: var(--radius-control); background: var(--color-soft); padding: 0.7rem 0.8rem; display: grid; gap: 0.2rem; border-top: 4px solid var(--c); }
+.flow b { color: var(--color-heading); font-size: 0.95rem; }
+.flow span { font-size: 0.8rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.flow > div:not(:last-child)::after { content: "→"; position: absolute; right: -0.55rem; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--color-muted); z-index: 1; }
+.flow svg { width: 1.6rem; height: 1.6rem; color: var(--c); }
+.go { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.btn { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: var(--radius-control); background: var(--color-primary); color: var(--on-primary); text-decoration: none; font-weight: 700; }
+.btn.sub { background: var(--color-surface); color: var(--color-primary); border: 1px solid var(--color-border); }
+.btn:hover { text-decoration: underline; }
+.soon { border: 1px dashed var(--color-border); border-radius: var(--radius-card); padding: 1rem 1.25rem; color: var(--color-muted); font-size: 0.92rem; }
+
+/* Day 목록 */
+.list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--color-border); }
+.list li { display: grid; grid-template-columns: 4.2rem 3.6rem 1fr; gap: 0.5rem; align-items: baseline; padding: 0.55rem 0.2rem; border-bottom: 1px solid var(--color-border); }
+.list .n { font-weight: 800; color: var(--color-heading); font-variant-numeric: tabular-nums; }
+.list .d { color: var(--color-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+@media (max-width: 40rem) {
+  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow > div:nth-child(2)::after { content: ""; }
+  .day { height: 1.8rem; font-size: 0; }
+  .groups .g-de { grid-column: span 6; } .groups .g-inf { display: none; } .groups .g-rest { grid-column: span 14; }
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">AI Agent 엔지니어링 및 서비스 개발 · Day45–64 · 2026.12.18 ~ 2027.01.18</p>
+  <h1>Agent 20일 종합</h1>
+  <p class="lead">20일을 주제 묶음으로 나눠 봅니다. 묶음이 끝날 때마다 종합 페이지가 하나씩 늘어납니다.</p>
+</header>
+
+<section class="strip" aria-label="20일 진행">
+  <div class="days">
+    <span class="day de" title="Day45 · 12/18">45</span><span class="day de" title="Day46 · 12/21">46</span><span class="day de" title="Day47 · 12/22">47</span><span class="day de" title="Day48 · 12/23">48</span><span class="day inf" title="Day49 · 12/24">49</span><span class="day">50</span><span class="day">51</span><span class="day">52</span><span class="day">53</span><span class="day">54</span><span class="day">55</span><span class="day">56</span><span class="day">57</span><span class="day">58</span><span class="day">59</span><span class="day">60</span><span class="day">61</span><span class="day">62</span><span class="day">63</span><span class="day">64</span>
+  </div>
+  <div class="groups"><span class="g-de">Data Engineering</span><span class="g-inf" title="AI Infrastructure">Infra</span><span class="g-rest">이후 묶음은 수업이 진행되면 추가</span></div>
+</section>
+
+<section class="block" aria-labelledby="b1">
+  <div class="block-head"><span class="no">01</span><h2 id="b1">Data Engineering</h2><small>Day45–48 · 12/18 ~ 12/23 · 4일</small></div>
+  <div class="flow">
+    <div style="--c: var(--d1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><b>수집</b><span>12/18 · API·Web·File</span></div>
+    <div style="--c: var(--d2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><b>정형 처리</b><span>12/21 · 13,611행 정제</span></div>
+    <div style="--c: var(--d3)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h9l4 4v14H6z"/><path d="M9 11h7M9 15h7"/></svg><b>비정형 처리</b><span>12/22 · 문서 59 → Chunk 427</span></div>
+    <div style="--c: var(--d4)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v14c0 1.7 3.6 3 8 3s8-1.3 8-3V5"/><path d="M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3"/></svg><b>ETL · DB</b><span>12/23 · PostgreSQL·pgvector</span></div>
+  </div>
+  <div class="go">
+    <a class="btn" href="data/" data-site>4일 종합 보기</a>
+    <a class="btn sub" href="data/#data" data-site>데이터 이해</a>
+    <a class="btn sub" href="data/#flow" data-site>가공 흐름</a>
+    <a class="btn sub" href="data/#output" data-site>결과물</a>
+  </div>
+</section>
+
+<p class="soon">02 이후 묶음 · Day49 AI Infrastructure부터 · 수업이 끝나면 이 자리에 추가됩니다.</p>
+
+<section aria-labelledby="dl" style="display:grid;gap:.6rem">
+  <h2 id="dl">날짜별 페이지</h2>
+  <ol class="list">
+    <li><span class="n">Day45</span><span class="d">12/18</span><a href="20261218/" data-site>Data Acquisition &amp; Collection</a></li>
+    <li><span class="n">Day46</span><span class="d">12/21</span><a href="20261221/" data-site>Structured Data Processing</a></li>
+    <li><span class="n">Day47</span><span class="d">12/22</span><a href="20261222/" data-site>Unstructured Data Processing</a></li>
+    <li><span class="n">Day48</span><span class="d">12/23</span><a href="20261223/lecture/" data-site>ETL &amp; Data Pipeline · 강의 자료</a></li>
+  </ol>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,12 @@
+# template.html에 facts.json(원천에서 뽑은 실제 값)을 넣어 index.html을 만든다.
+# 실행: python3 build.py   (facts.json을 다시 만들려면 make_facts.py 먼저)
+import json
+from pathlib import Path
+
+HERE = Path(__file__).parent
+facts = json.loads((HERE / "facts.json").read_text(encoding="utf-8"))
+page = (HERE / "template.html").read_text(encoding="utf-8")
+assert page.count("/*FACTS*/") == 1
+page = page.replace("/*FACTS*/", json.dumps(facts, ensure_ascii=False, separators=(",", ":")))
+(HERE / "index.html").write_text(page, encoding="utf-8")
+print(f"index.html {len(page.encode()):,} bytes")
