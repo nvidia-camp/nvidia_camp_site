@@ -108,7 +108,8 @@
     0.994,
     "SEKER"
    ]
-  ]
+  ],
+  "nulls": 0
  },
  "iris": {
   "lines": [
@@ -970,5 +971,28 @@
    "end": 950,
    "page": 1
   }
- ]
+ ],
+ "day18": [
+  {
+   "source": "weather",
+   "status": "not_run",
+   "url": "api.open-meteo.com"
+  },
+  {
+   "source": "usgs",
+   "status": "not_run",
+   "url": "earthquake.usgs.gov"
+  },
+  {
+   "source": "web",
+   "status": "success",
+   "url": "nginx.org"
+  },
+  {
+   "source": "iris",
+   "status": "success",
+   "url": "scikit-learn.org"
+  }
+ ],
+ "day18_status": "partial"
 }

@@ -167,6 +167,99 @@ header { display: grid; gap: 0.6rem; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
 }
+/* ── 탭 2 · 가공 흐름 ── */
+.lanes { display: grid; grid-template-columns: 4.2rem repeat(4, minmax(0, 1fr)); grid-template-rows: auto auto; gap: 0.45rem; align-items: stretch; }
+.lanes .ln { font-size: 0.72rem; font-weight: 800; color: var(--color-muted); display: grid; place-items: center; writing-mode: horizontal-tb; text-align: center; }
+.lanes .bx { border: 1px solid var(--color-border); border-top: 4px solid var(--c, var(--color-border)); border-radius: 0.6rem; background: var(--color-surface); padding: 0.45rem 0.6rem; display: grid; gap: 0.1rem; font-size: 0.78rem; transition: background .3s, border-color .3s, transform .3s, opacity .3s; opacity: .55; }
+.lanes .bx b { color: var(--color-heading); font-size: 0.85rem; }
+.lanes .bx span { color: var(--color-muted); font-variant-numeric: tabular-nums; }
+.lanes .bx.on { opacity: 1; background: var(--color-soft); border-color: var(--c); transform: translateY(-2px); }
+.lanes .bx.done { opacity: 1; }
+.lanes .db { grid-row: span 2; align-content: center; text-align: center; }
+.viz { min-height: 17rem; border-radius: var(--radius-control); background: var(--color-soft); padding: 1rem; display: grid; align-content: center; gap: 0.8rem; overflow: hidden; min-width: 0; }
+.readout { display: grid; grid-template-columns: auto 1fr; gap: 0.2rem 0.75rem; align-items: baseline; }
+.readout .when { grid-row: span 2; font-size: 0.8rem; font-weight: 800; color: var(--on-primary); background: var(--c); border-radius: 0.45rem; padding: 0.15rem 0.55rem; font-variant-numeric: tabular-nums; }
+.readout h3 { font-size: 1.05rem; }
+.readout p { color: var(--color-muted); font-size: 0.92rem; }
+.ctrl { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+.ctrl button { font: inherit; font-weight: 700; font-size: 0.85rem; color: var(--color-primary); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-control); min-height: 2.5rem; padding: 0 0.9rem; cursor: pointer; }
+.ctrl button.main { background: var(--color-primary); color: var(--on-primary); border-color: var(--color-primary); }
+.ctrl button:disabled { opacity: .4; cursor: default; }
+.dots { display: flex; gap: 0.3rem; flex-wrap: wrap; margin-left: auto; }
+.dots button { min-height: 2rem; min-width: 2rem; padding: 0; border-radius: 999px; font-size: 0.75rem; font-variant-numeric: tabular-nums; border-color: var(--color-border); color: var(--color-muted); }
+.dots button[aria-current="step"] { background: var(--c); color: var(--on-primary); border-color: var(--c); }
+.fade { opacity: 0; transform: translateY(6px); transition: opacity .35s, transform .35s; }
+.go .fade, .fade.go { opacity: 1; transform: none; }
+.row-flex { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 0.6rem; }
+.pill { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 0.6rem; padding: 0.4rem 0.7rem; display: grid; gap: 0.05rem; font-size: 0.8rem; min-width: 7.5rem; }
+.pill b { color: var(--color-heading); font-size: 0.86rem; }
+.pill small { color: var(--color-muted); font-family: var(--font-code); font-size: 0.7rem; }
+.st { justify-self: start; font: 700 0.66rem var(--font-code); border-radius: 999px; padding: 0 0.45rem; }
+.st.ok { background: rgba(14, 138, 106, .14); color: var(--d2); }
+.st.no { background: var(--color-border); color: var(--color-muted); }
+.st.rv { background: var(--warn-soft); color: var(--warn); }
+.folder { border: 2px solid var(--d1); border-radius: 0.6rem; background: var(--color-surface); padding: 0.5rem 0.75rem; font: 0.78rem/1.6 var(--font-code); color: var(--color-heading); }
+.folder b { font-family: var(--font-body); display: block; color: var(--d1); }
+.big { font-size: 1.5rem; font-weight: 800; color: var(--color-heading); font-variant-numeric: tabular-nums; text-align: center; }
+.big small { font-size: 0.8rem; color: var(--color-muted); font-weight: 600; display: block; }
+.mini { display: grid; grid-template-columns: repeat(var(--n, 8), minmax(0, 1fr)); gap: 2px; width: min(100%, 26rem); margin-inline: auto; }
+.mini i { height: 0.7rem; border-radius: 2px; background: var(--color-surface); border: 1px solid var(--color-border); transition: background .3s, border-color .3s; }
+.mini i.dup { background: var(--warn-soft); border-color: var(--warn); }
+.mini i.newc { background: var(--d2); border-color: var(--d2); }
+.mini.cols18 { --n: 9; }
+.steps3 { display: flex; justify-content: center; gap: 0.4rem; flex-wrap: wrap; }
+.steps3 .pill { text-align: center; min-width: 6.5rem; }
+.nl svg { width: 100%; height: auto; display: block; }
+.nl .dot { fill: var(--d2); opacity: .55; }
+.nl .dot.out { fill: var(--warn); opacity: 1; }
+.nl .box { fill: rgba(14, 138, 106, .14); stroke: var(--d2); }
+.nl .fence { stroke: var(--warn); stroke-dasharray: 3 3; }
+.nl text { font: 600 10px var(--font-code); fill: var(--color-muted); }
+.nl .lbl { fill: var(--warn); }
+.pages { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; width: min(100%, 30rem); margin-inline: auto; }
+.pages i { aspect-ratio: 0.72; border-radius: 2px; background: var(--color-surface); border: 1px solid var(--color-border); transition: background .2s, border-color .2s; }
+.pages i.lit { background: var(--d3); border-color: var(--d3); }
+.pages i.html { border-color: var(--d1); }
+.pages i.html.lit { background: var(--d1); }
+.chunkbar { position: relative; height: 7.2rem; width: min(100%, 34rem); margin-inline: auto; }
+.chunkbar .txt { position: absolute; left: 0; right: 0; top: 0; height: 1.3rem; border-radius: 0.3rem; background: repeating-linear-gradient(90deg, var(--color-border) 0 3px, transparent 3px 6px); }
+.chunkbar .seg { position: absolute; height: 1.5rem; border-radius: 0.3rem; border: 2px solid var(--d3); background: rgba(181, 83, 27, .12); font: 700 0.68rem/1.3rem var(--font-code); color: var(--color-heading); text-align: center; opacity: 0; transition: opacity .35s; }
+.chunkbar .seg.show { opacity: 1; }
+.chunkbar .ov { position: absolute; height: 4.6rem; top: 1.9rem; background: repeating-linear-gradient(45deg, var(--warn-soft) 0 4px, transparent 4px 8px); border-left: 1px dashed var(--warn); border-right: 1px dashed var(--warn); opacity: 0; transition: opacity .35s; }
+.chunkbar .ov.show { opacity: 1; }
+.chunkbar .ax { position: absolute; top: 6.6rem; font: 600 0.66rem var(--font-code); color: var(--color-muted); transform: translateX(-50%); }
+.vec { display: grid; grid-template-columns: repeat(48, minmax(0, 1fr)); gap: 1px; width: min(100%, 30rem); margin-inline: auto; }
+.vec i { height: 0.55rem; background: var(--color-surface); border-radius: 1px; transition: background .2s; }
+.vec i.on { background: var(--d4); opacity: var(--o); }
+.pipe { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0.4rem; font-size: 0.8rem; }
+.pipe span { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 0.45rem; padding: 0.2rem 0.55rem; font-weight: 700; color: var(--color-heading); }
+.pipe span.m { border-color: var(--d4); }
+.pipe i { font-style: normal; color: var(--color-muted); font-weight: 800; }
+.dbt { display: grid; gap: 0.35rem; width: min(100%, 30rem); margin-inline: auto; }
+.dbt div { display: grid; grid-template-columns: 1fr auto; gap: 0.5rem; align-items: center; background: var(--color-surface); border: 1px solid var(--color-border); border-left: 4px solid var(--c); border-radius: 0.45rem; padding: 0.3rem 0.65rem; font: 0.78rem var(--font-code); }
+.dbt div b { font: 800 0.95rem var(--font-body); color: var(--color-heading); font-variant-numeric: tabular-nums; }
+.dbt .fk { font: 600 0.68rem var(--font-body); color: var(--color-muted); padding-left: 1rem; border: 0; background: none; }
+.sql { font: 0.76rem/1.6 var(--font-code); background: var(--color-code-bg); color: #E7EEF9; border-radius: 0.5rem; padding: 0.5rem 0.8rem; overflow-x: auto; white-space: pre; width: min(100%, 34rem); margin-inline: auto; }
+.sql .k { color: #8FB4FF; }
+.hits { display: grid; gap: 0.35rem; width: min(100%, 30rem); margin-inline: auto; }
+.hits div { display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; align-items: center; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 0.45rem; padding: 0.3rem 0.6rem; font-size: 0.78rem; }
+.hits div em { font-style: normal; font-weight: 800; color: var(--d4); }
+.hits div code { font-size: 0.7rem; }
+.hits div.top { border-color: var(--d4); box-shadow: 0 0 0 2px var(--accent-soft); }
+.out3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.out3 > div { background: var(--color-surface); border: 1px solid var(--color-border); border-top: 4px solid var(--c); border-radius: 0.6rem; padding: 0.6rem 0.75rem; display: grid; gap: 0.2rem; font-size: 0.8rem; }
+.out3 b { color: var(--color-heading); font-size: 0.9rem; }
+.out3 .n { font-size: 1.15rem; font-weight: 800; color: var(--color-heading); font-variant-numeric: tabular-nums; }
+.out3 span { color: var(--color-muted); }
+@media (max-width: 44rem) {
+  .lanes { grid-template-columns: 2.6rem repeat(4, minmax(0, 1fr)); gap: 0.3rem; }
+  .lanes .bx { padding: 0.35rem 0.4rem; font-size: 0.68rem; }
+  .lanes .bx span { display: none; }
+  .lanes .bx b { font-size: 0.72rem; }
+  .out3 { grid-template-columns: minmax(0, 1fr); }
+  .dots { margin-left: 0; }
+  .pages { grid-template-columns: repeat(15, minmax(0, 1fr)); }
+}
 /*MORE_CSS*/
 </style>
 </head>
@@ -310,7 +403,33 @@ header { display: grid; gap: 0.6rem; }
   </article>
 </section>
 
-<section role="tabpanel" id="flow" aria-labelledby="t-flow" hidden><p class="lead">준비 중</p></section>
+<section role="tabpanel" id="flow" aria-labelledby="t-flow" hidden>
+  <div class="panel-lead">
+    <h2>두 갈래 데이터가 하나의 DB로</h2>
+    <p>정형(Dry Bean)과 비정형(문서)이 따로 가공된 뒤 12/23에 같은 PostgreSQL로 들어갑니다. ▶로 한 단계씩 봅니다.</p>
+  </div>
+  <div class="card" data-flow>
+    <div class="lanes" aria-label="전체 지도">
+      <span class="ln">정형</span>
+      <div class="bx c1" data-k="src1"><b>원천 수집</b><span>12/18 · API·Web·File</span></div>
+      <div class="bx c2" data-k="p1"><b>정형 처리</b><span>12/21 · Dry Bean</span></div>
+      <div class="bx c4 db" data-k="db"><b>PostgreSQL<br>+ pgvector</b><span>12/23 적재·검색</span></div>
+      <div class="bx c1" data-k="o1"><b>12/28 DNN</b><span>학습 후보</span></div>
+      <span class="ln">비정형</span>
+      <div class="bx c1" data-k="src2"><b>제공 원천</b><span>PDF·HTML·Excel·이미지</span></div>
+      <div class="bx c3" data-k="p2"><b>비정형 처리</b><span>12/22 · 문서·Chunk</span></div>
+      <div class="bx c4" data-k="o2"><b>Agent 검색</b><span>출처와 함께</span></div>
+    </div>
+    <div class="viz" data-viz aria-live="polite"></div>
+    <div class="readout" data-readout><span class="when"></span><h3></h3><p></p></div>
+    <div class="ctrl">
+      <button type="button" data-prev>◀ 이전</button>
+      <button type="button" class="main" data-next>다음 ▶</button>
+      <button type="button" data-auto>자동 재생</button>
+      <div class="dots" data-dots></div>
+    </div>
+  </div>
+</section>
 
 <section role="tabpanel" id="output" aria-labelledby="t-output" hidden><p class="lead">준비 중</p></section>
 </main>
@@ -451,6 +570,124 @@ SCENES.doc = async card => {
   for (const r of d.querySelectorAll(".recs div")) { r.classList.add("show"); await wait(160); }
 };
 
+/* ── 탭 2 · 가공 흐름 ── */
+const DAYC = { "12/18": "var(--d1)", "12/21": "var(--d2)", "12/22": "var(--d3)", "12/23": "var(--d4)", "다음": "var(--color-primary)" };
+const SN = { weather: "Open-Meteo API", usgs: "USGS API", web: "nginx 웹 페이지", iris: "Iris 파일" };
+const magn = F.wine.magnesium, q1 = 88, q3 = 107, lo = q1 - 1.5 * (q3 - q1), hi = q3 + 1.5 * (q3 - q1);
+const FLOW = [
+  { when: "12/18", on: ["src1", "src2"], title: "원천에서 가져와 raw/에 그대로 둔다",
+    text: `요청마다 수집 기록을 남깁니다. 오프라인 실행이라 API 2곳은 not_run, 전체 상태는 ${F.day18_status}입니다.`,
+    viz: () => `<div class="row-flex">${F.day18.map(s => `<div class="pill fade"><b>${SN[s.source] || s.source}</b><small>${s.url}</small><span class="st ${s.status === "success" ? "ok" : "no"}">${s.status}</span></div>`).join("")}</div>
+      <div class="row-flex"><span class="arrow">↓</span></div>
+      <div class="row-flex"><div class="folder fade"><b>raw/ · 덮어쓰지 않음</b>iris.csv · web_raw.html<br>collection_manifest.json · dataset_catalog.csv</div></div>` },
+  { when: "12/21", on: ["p1"], title: "먼저 탐색한다 · shape부터",
+    text: `Dry Bean ${fmt(F.bean.rows)}행 × ${F.bean.cols}열, 품종 ${Object.keys(F.bean.classes).length}개. 결측 ${F.bean.nulls}개, 완전히 같은 행 ${F.bean.dup}개.`,
+    viz: () => `<div class="big fade">(${fmt(F.bean.rows)}, ${F.bean.cols})<small>df.shape</small></div>
+      <div class="row-flex"><div class="pill fade"><b>isna().sum()</b><small>결측 ${F.bean.nulls}</small></div><div class="pill fade"><b>duplicated()</b><small>중복 ${F.bean.dup}행</small></div><div class="pill fade"><b>value_counts()</b><small>품종 ${Object.keys(F.bean.classes).length}개</small></div></div>` },
+  { when: "12/21", on: ["p1"], title: "중복은 지우지 않고 표시한다",
+    text: `같은 측정값·품종인 후보 136행(68쌍) 중 초과 68행을 표시만 하고 삭제는 0행. 추적용 sample_id를 붙여 ${fmt(F.bean.rows)}행 × 18열로 넘깁니다.`,
+    viz: () => `<div class="mini" data-mini>${Array.from({ length: 64 }, (_, i) => `<i data-i="${i}"></i>`).join("")}</div>
+      <div class="steps3"><div class="pill fade"><b>후보 136행</b><small>68쌍</small></div><div class="pill fade"><b>초과 68행</b><small>표시</small></div><div class="pill fade"><b>삭제 0행</b><small>review_required</small></div></div>`,
+    after: async v => {
+      const cells = v.querySelectorAll("[data-mini] i");
+      for (const i of [3, 4, 19, 20, 41, 42, 52, 53]) { cells[i].classList.add("dup"); await wait(90); }
+      await wait(250);
+      for (let r = 0; r < 8; r++) { cells[r * 8].classList.add("newc"); await wait(50); }
+    } },
+  { when: "12/21", on: ["p1"], title: "이상치는 경계 밖 '후보'로 찾는다",
+    text: `Wine magnesium ${magn.length}개 · Q1 ${q1}, Q3 ${q3}, k=1.5 → 경계 ${lo}~${hi}. 밖에 있는 ${magn.filter(m => m > hi || m < lo).join(", ")}은 지우기 전에 근거를 남깁니다.`,
+    viz: () => {
+      const X = m => 20 + (m - 60) / (170 - 60) * 480;
+      const seen = {};
+      const dots = magn.map(m => { seen[m] = (seen[m] || 0) + 1; return `<circle class="dot${m > hi || m < lo ? " out" : ""}" cx="${X(m).toFixed(1)}" cy="${(70 - seen[m] * 5).toFixed(1)}" r="2.6"/>`; }).join("");
+      return `<div class="nl fade"><svg viewBox="0 0 520 120" role="img" aria-label="magnesium 분포와 IQR 경계"><rect class="box" x="${X(q1)}" y="78" width="${X(q3) - X(q1)}" height="14" rx="2"/><line class="fence" x1="${X(lo)}" y1="10" x2="${X(lo)}" y2="100"/><line class="fence" x1="${X(hi)}" y1="10" x2="${X(hi)}" y2="100"/>${dots}<text x="${X(q1)}" y="108" text-anchor="middle">Q1 ${q1}</text><text x="${X(q3)}" y="108" text-anchor="middle">Q3 ${q3}</text><text class="lbl" x="${X(lo)}" y="118" text-anchor="middle">${lo}</text><text class="lbl" x="${X(hi)}" y="118" text-anchor="middle">${hi}</text></svg></div>`;
+    } },
+  { when: "12/22", on: ["src2", "p2"], title: "문서를 페이지 단위 레코드로",
+    text: `biber.pdf ${F.day22.pdf_pages}쪽과 HTML ${F.day22.html_documents}건 → 문서 레코드 ${F.day22.document_records}개. PDF 표 ${F.day22.table_rows}행, Excel ${F.day22.excel_rows}행도 따로 뽑습니다.`,
+    viz: () => `<div class="pages" data-pages>${Array.from({ length: F.day22.pdf_pages }, () => "<i></i>").join("")}<i class="html" title="HTML"></i></div><div class="big fade">${F.day22.document_records}<small>문서 레코드 = PDF ${F.day22.pdf_pages} + HTML ${F.day22.html_documents}</small></div>`,
+    after: async v => { for (const i of v.querySelectorAll("[data-pages] i")) { i.classList.add("lit"); await wait(22); } } },
+  { when: "12/22", on: ["p2"], title: `${F.day22.chunk_size}자씩 자르고 ${F.day22.overlap}자 겹친다`,
+    text: `겹치는 ${F.day22.overlap}자 덕분에 문장이 경계에서 끊겨도 앞뒤 조각에 남습니다. Chunk ${F.day22.chunks}개, 평균 ${F.chunk_avg}자.`,
+    viz: () => {
+      const L = 950, P = x => (x / L * 100).toFixed(2) + "%";
+      const seg = F.chunk_first.map((c, i) => `<div class="seg" style="left:${P(c.start)};width:${P(c.end - c.start)};top:${1.9 + i * 1.6}rem">chunk ${i + 1} · ${c.start}~${c.end}</div>`).join("");
+      const ov = F.chunk_first.slice(1).map(c => `<div class="ov" style="left:${P(c.start)};width:${P(F.day22.overlap)}"></div>`).join("");
+      return `<div class="chunkbar"><div class="txt"></div>${ov}${seg}${[0, 300, 350, 600, 650, 950].map(x => `<span class="ax" style="left:${P(x)}">${x}</span>`).join("")}</div><div class="big fade">${F.day22.chunks}<small>Chunk · 1쪽 글자 위치 기준</small></div>`;
+    },
+    after: async v => { for (const s of v.querySelectorAll(".seg")) { s.classList.add("show"); await wait(450); } for (const o of v.querySelectorAll(".ov")) o.classList.add("show"); } },
+  { when: "12/23", on: ["p2", "db"], title: "Chunk를 384개 숫자로 · E5 Embedding",
+    text: "문서에는 passage:, 질문에는 query:를 붙여 같은 모델로 바꿉니다. L2 정규화로 벡터 길이를 1로 맞춥니다.",
+    viz: () => `<div class="pipe fade"><span>passage: + Chunk</span><i>→</i><span class="m">Tokenizer</span><i>→</i><span class="m">Encoder</span><i>→</i><span class="m">Pooling</span><i>→</i><span>L2 정규화</span></div>
+      <div class="vec" data-vec aria-label="384칸 벡터">${Array.from({ length: 384 }, (_, i) => `<i style="--o:${(0.25 + 0.75 * ((i * 37) % 11) / 10).toFixed(2)}"></i>`).join("")}</div>
+      <div class="big fade">VECTOR(384)<small>칸 색은 모양만 나타냅니다 · 실제 값 아님</small></div>`,
+    after: async v => { const c = [...v.querySelectorAll("[data-vec] i")]; for (let i = 0; i < c.length; i += 12) { c.slice(i, i + 12).forEach(x => x.classList.add("on")); await wait(30); } } },
+  { when: "12/23", on: ["p1", "p2", "db"], title: "두 갈래를 같은 DB에 적재한다",
+    text: "Python(psycopg)이 값 파라미터로 INSERT합니다. 적재 뒤에는 SQL로 실제 행 수를 다시 셉니다.",
+    viz: () => `<div class="dbt">
+      <div class="c2 fade">day04_lab.structured_records<b>${fmt(F.bean.rows)}</b></div>
+      <div class="c3 fade">day04_lab.document_records<b>${F.day22.document_records}</b></div>
+      <span class="fk fade">↳ FK document_id</span>
+      <div class="c3 fade">day04_lab.document_chunks<b>${F.day22.chunks}</b></div>
+      <span class="fk fade">↳ FK chunk_id · 모델별 복합 PK</span>
+      <div class="c4 fade">day04_lab.chunk_embeddings · VECTOR(384)<b>${F.day22.chunks}</b></div></div>
+      <div class="sql fade"><span class="k">INSERT INTO</span> … <span class="k">VALUES</span> (%s, %s, …)  <span class="k">--</span> 한 행씩 · 100행씩 · COPY
+<span class="k">SELECT</span> count(*) <span class="k">FROM</span> day04_lab.document_chunks;   <span class="k">--</span> 다시 확인</div>` },
+  { when: "12/23", on: ["db", "o2"], title: "질문과 가까운 Chunk를 찾고 출처까지",
+    text: "질문 벡터와 문서 벡터의 cosine 거리로 정렬해 Top-K를 가져오고, JOIN으로 어느 문서 몇 쪽인지 붙입니다.",
+    viz: () => `<div class="pipe fade"><span>query: 질문</span><i>→</i><span class="m">E5</span><i>→</i><span>질문 벡터</span><i>→</i><span class="m">&lt;=&gt; cosine</span><i>→</i><span>Top-K</span></div>
+      <div class="sql fade"><span class="k">SELECT</span> c.text, d.source_file, d.page_number
+<span class="k">FROM</span> chunk_embeddings e <span class="k">JOIN</span> document_chunks c … <span class="k">JOIN</span> document_records d …
+<span class="k">ORDER BY</span> e.embedding &lt;=&gt; %s <span class="k">LIMIT</span> 3;</div>
+      <div class="hits">${[1, 2, 3].map(k => `<div class="fade${k === 1 ? " top" : ""}"><em>${k}</em><span>가까운 Chunk ${k}</span><code>source_file · page_number</code></div>`).join("")}</div>` },
+  { when: "다음", on: ["db", "o1", "o2"], title: "DB는 보존하고, 다음 수업에 사본을 넘긴다",
+    text: `DB의 ${fmt(F.bean.rows)}행은 그대로 둡니다. 학습 후보 사본에서만 같은 측정값·품종 68쌍에서 한 건씩 빼서 ${fmt(F.bean.rows - F.bean.dup)}행 × 17열(측정값 16 + 품종).`,
+    viz: () => `<div class="out3">
+      <div class="c1 fade"><b>12/28 DNN</b><span class="n">${fmt(F.bean.rows - F.bean.dup)} × 17</span><span>${fmt(F.bean.rows)} − ${F.bean.dup} · 학습 후보 사본</span></div>
+      <div class="c4 fade"><b>Agent 검색</b><span class="n">${F.day22.chunks} 벡터</span><span>모델 계약 · 출처와 함께</span></div>
+      <div class="c3 fade"><b>12/29 CNN</b><span class="n">검수한 사진</span><span>12/22 라벨 검수표와 대조</span></div></div>` }
+];
+(function flowInit() {
+  const root = document.querySelector("[data-flow]");
+  if (!root) return;
+  const viz = root.querySelector("[data-viz]"), ro = root.querySelector("[data-readout]"), dots = root.querySelector("[data-dots]");
+  const prev = root.querySelector("[data-prev]"), next = root.querySelector("[data-next]"), auto = root.querySelector("[data-auto]");
+  let cur = 0, token = 0, timer = null;
+  dots.innerHTML = FLOW.map((s, i) => `<button type="button" style="--c:${DAYC[s.when]}" aria-label="${i + 1}단계 · ${s.when}">${i + 1}</button>`).join("");
+  const dotBtns = [...dots.children];
+  async function go(i) {
+    cur = Math.max(0, Math.min(FLOW.length - 1, i));
+    const s = FLOW[cur], my = ++token;
+    root.style.setProperty("--c", DAYC[s.when]);
+    root.querySelectorAll(".bx").forEach(b => {
+      b.classList.toggle("on", s.on.includes(b.dataset.k));
+      const order = ["src1", "src2", "p1", "p2", "db", "o1", "o2"];
+      const reached = Math.max(...s.on.map(k => order.indexOf(k)));
+      b.classList.toggle("done", !s.on.includes(b.dataset.k) && order.indexOf(b.dataset.k) < reached);
+    });
+    ro.querySelector(".when").textContent = s.when;
+    ro.querySelector(".when").style.setProperty("--c", DAYC[s.when]);
+    ro.querySelector("h3").textContent = s.title;
+    ro.querySelector("p").textContent = s.text;
+    dotBtns.forEach((d, k) => (k === cur ? d.setAttribute("aria-current", "step") : d.removeAttribute("aria-current")));
+    prev.disabled = cur === 0; next.disabled = cur === FLOW.length - 1;
+    viz.innerHTML = s.viz();
+    await wait(40);
+    if (my !== token) return;
+    for (const f of viz.querySelectorAll(".fade")) { if (my !== token) return; f.classList.add("go"); await wait(130); }
+    if (s.after && my === token) await s.after(viz);
+  }
+  const stop = () => { clearInterval(timer); timer = null; auto.textContent = "자동 재생"; };
+  prev.onclick = () => { stop(); go(cur - 1); };
+  next.onclick = () => { stop(); go(cur + 1); };
+  dotBtns.forEach((d, k) => (d.onclick = () => { stop(); go(k); }));
+  auto.onclick = () => {
+    if (timer) return stop();
+    auto.textContent = "멈춤";
+    if (cur === FLOW.length - 1) go(0);
+    timer = setInterval(() => (cur < FLOW.length - 1 ? go(cur + 1) : stop()), 5200);
+  };
+  go(0);
+})();
 /*MORE_JS*/
 
 document.querySelectorAll("[data-scene]").forEach(s => {

@@ -44,6 +44,10 @@ facts["day22"] = {k: q[k] for k in ["pdf_pages", "html_documents", "document_rec
 chunks = [json.loads(line) for line in (PREV / "day03/chunks.jsonl").read_text(encoding="utf-8").splitlines()]
 facts["chunk_avg"] = round(sum(len(c["text"]) for c in chunks) / len(chunks))
 facts["chunk_first"] = [{"start": c["start_char"], "end": c["end_char"], "page": c["page_number"]} for c in chunks[:3]]
+facts["bean"]["nulls"] = int(bean.isna().sum().sum())
+man = json.loads((PREV / "day01/collection_manifest.json").read_text(encoding="utf-8"))
+facts["day18"] = [{"source": m["source"], "status": m["status"], "url": m["source_url"].split("/")[2]} for m in man]
+facts["day18_status"] = json.loads((PREV / "day01/run_summary.json").read_text(encoding="utf-8"))["status"]
 (HERE / "facts.json").write_text(json.dumps(facts, ensure_ascii=False, indent=1), encoding="utf-8")
 print({k: (v if k not in ("cat", "geo", "bean", "wine", "motion", "usgs") else "...") for k, v in facts.items()})
 print(len(facts["cat"]["jpg"]), facts["cat"]["patch"][0], facts["geo"][:3], facts["bean"]["classes"])
