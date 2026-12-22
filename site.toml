@@ -213,6 +213,12 @@ public = true
 
 "llm/20261127" = [["", "요구사항 명세서 v1.1"], ["basic", "Basic 완주 안내 v2"]]
 
+# 과목 종합(pages/<과목>/all) 안의 하위 페이지와 공개 여부: pages = [[하위 폴더, 이름]].
+# 등록하지 않은 과목의 종합은 공개 · 한 쪽짜리. public = false면 --release에서 빠지고 과목 페이지는 날짜 카드 목록이 된다
+[subject_all.agent]
+public = false
+pages = [["data", "Data Engineering 4일"]]
+
 # 페이지와 함께 내려받게 둘 파일: 사이트 경로 = [파일 이름]. 페이지에서는 data-site를 붙여 링크한다
 [files]
 "setup/local-ai" = ["SETUP_FOR_AI.md"]

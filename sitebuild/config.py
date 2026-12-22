@@ -61,6 +61,8 @@ DAY_SUBPAGES = {k: [tuple(x) for x in v] for k, v in CONFIG["day_subpages"].item
 DAY_PAGES = {k: [tuple(x) for x in v] for k, v in CONFIG.get("day_pages", {}).items()}
 # Colab 실습 폴더: "과목/날짜" → Google Drive 폴더 주소 (공유: 링크가 있는 모든 사용자 · 뷰어). Day 줄·그날 페이지에 Colab 로고로 나온다.
 COLAB = CONFIG["colab"]
+# 과목 종합(pages/<과목>/all): 과목 → (공개 여부, [(하위 폴더, 이름)]). 등록하지 않은 과목의 종합은 공개 · 한 쪽짜리.
+SUBJECT_ALL = {k: (v.get("public", True), [tuple(x) for x in v.get("pages", [])]) for k, v in CONFIG.get("subject_all", {}).items()}
 RELEASE = "--release" in sys.argv   # deploy용: 공개 전 페이지를 뺀다
 OPEN_AHEAD = datetime.time(18, 20)   # 이 시각부터 다음 수업일 자료를 공개한다 (auto_release.sh가 이 시각에 배포)
 
@@ -90,3 +92,10 @@ def refs_of(subject):
              for k, (name, logo, desc, subj) in CHEATSHEETS.items() if subj == subject]
     items += [(f"setup/{k}/", name, logo, desc) for k, name, logo, desc, subj in setup_items() if subj == subject]
     return items
+
+
+def has_all(key):
+    """과목 종합(pages/<과목>/all)이 이번 빌드에 들어가는지. --release에서는 공개 전(public = false) 종합을 뺀다."""
+    if not (PAGES / key / "all" / "index.html").exists():
+        return False
+    return SUBJECT_ALL.get(key, (True, []))[0] or not RELEASE

@@ -1,7 +1,7 @@
 """목록 페이지: 홈, 과목 페이지, 요약 전 강의 목차 페이지."""
 import html
 
-from .config import COMMON_GROUPS, DAY_SUBPAGES, HERE, ICON_ARROW, ICON_VIEW, PAGES, PRACTICE, PROJECTS, RELEASE, SITE_NAME, SUBJECTS, TODAY, refs_of, setup_items, web
+from .config import COMMON_GROUPS, DAY_SUBPAGES, HERE, ICON_ARROW, ICON_VIEW, PAGES, PRACTICE, PROJECTS, RELEASE, SITE_NAME, SUBJECTS, TODAY, has_all, refs_of, setup_items, web
 from .tree import day_top, read_tree
 from .data import PLANNED_TITLES, day_title, has_page, image_data, md, page_h1
 from .nav import ANALYTICS, DOWNLOAD_MARK, THEME_BTN, THEME_HEAD, THEME_MARK, nav_html
@@ -105,8 +105,8 @@ def shelf_block(subjects, up):
 def chapter_block(key, ds, up, link_head=True):
     """과목 한 블록: 왼쪽 챕터 번호·이름·범위, 오른쪽 종합 + Day 목록(요약이 없으면 제목 + '요약 준비 중')"""
     made = [d for d in ds if d["src"]]
-    has_all = (PAGES / key / "all" / "index.html").exists()
-    has_page = made or has_all or any(d["tree"] for d in ds)   # 과목 페이지가 만들어지는 조건 (main과 같게)
+    all_in = has_all(key)
+    has_page = made or all_in or any(d["tree"] for d in ds)   # 과목 페이지가 만들어지는 조건 (main과 같게)
     today = TODAY
     name = html.escape(ds[0]["short"])
     if link_head and has_page:
@@ -126,7 +126,7 @@ def chapter_block(key, ds, up, link_head=True):
     pend = '<span class="pend">요약 준비 중</span>'
     rows = []
     # 과목 종합: 있으면 링크, 없으면 제목 + 요약 준비 중
-    if has_all:
+    if all_in:
         all_title = html.escape(page_h1(PAGES / key / "all"))
         rows.append(f'<li class="all"><a class="row" href="{up}{key}/"><span class="no">종합</span>'
                     f'<span class="t" title="{all_title}">{all_title}</span><span class="d">{len(ds)}일</span></a><span class="lk"></span></li>')
