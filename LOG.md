@@ -293,3 +293,4 @@
 | 2026-12-23 | site.toml | setup/docker · agent/all(Agent 20일 종합 허브 · Data Engineering 4일 종합) public = true로 공개 전환 | main |
 | 2026-12-23 | 배포 | release ee63122 (main 3433494, --release --as-of 2026-12-23, rsync --checksum, Day49 제외): Docker 가이드 · Agent 20일 종합 허브 · Data Engineering 4일 종합 공개. 실제 사이트 확인: 홈·/agent/·/agent/data/·/setup/docker/·Day48 200, /agent/20261224/ 404, 4일 종합 그림·팝업 동작 | 배포 |
 | 2026-12-23 | agent/20261224 | Day49 요약 제목·h1에서 "· 핵심요약" 제거 (사용자 요청) | 완료 |
+| 2026-12-23 | 배포 | release 48d65de · 4ee9bcc (auto_release.sh FORCE_TIME=1, 사용자 요청으로 18:20 전 수동 실행): Day49 요약·강의 HTML 공개, 이어서 제목 "· 핵심요약" 제거 반영. 실제 사이트 확인: /agent/20261224/·lecture/ 200, 제목 "Day49 · AI Infrastructure" | 배포 |
