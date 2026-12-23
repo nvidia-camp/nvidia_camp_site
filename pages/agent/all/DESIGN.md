@@ -11,11 +11,13 @@
 ## 4일 종합 = 아키텍처 한 장 (2026-12-23 세 번째 판)
 
 - 지난 판(가로축 = 날짜 띠인 파이프라인)도 폐기: "강의 일자별 차이는 중요하지 않다. 배운 내용이 하나의 아키텍처 안에 통합되어 있어야 한다." → 그림에서 날짜를 모두 뺐다.
-- 지금 판: 데이터 플랫폼 아키텍처 SVG 한 장. 원천(REST API · Web 페이지 · 파일) → **ETL Pipeline 틀**(Extract: 수집기 → raw/ · Transform: 정형 Schema 검증 → 정제 → Join·Feature / 문서 Parsing·OCR → Chunking → Embedding / 이미지 OpenCV 전처리 → Labeling · Load: PostgreSQL의 RDB 테이블 + pgvector) → 사용처(DNN 학습 · Agent 검색 · CNN 학습).
+- 지금 판: 데이터 플랫폼 아키텍처 SVG 한 장. 원천 → **ETL Pipeline 틀**(Extract · Transform · Load) → 사용처(DNN 학습 · Agent 검색 · CNN 학습).
+- 원천은 **형태**로 나눈다(정형 CSV·Excel / 반정형 JSON · HTML / 비정형 PDF · 이미지). 수집 방식(API 호출 · 스크래핑 · 파일 다운로드)은 수집기 상자 안에 둔다. "파일" 하나로 묶으면 같은 원천에서 경로가 왜 갈라지는지 안 보이고, HTML(DOM 구조가 있음)과 PDF(글자 위치뿐, 스캔본은 OCR)는 처리가 다르기 때문(2026-12-23 사용자 피드백).
+- Transform: 표 Schema 검증 → 정제 → Join·Feature(JSON 평탄화가 여기서 합류) / HTML DOM 본문 추출 · PDF Parsing(OCR) → Chunking(텍스트 + Metadata, 두 갈래 합류) → Embedding / 이미지 OpenCV 전처리 → Labeling. Load: PostgreSQL의 RDB 테이블 + pgvector. 합류하는 상자(Join · Chunking)는 두 줄에 걸쳐 크게 그린다.
 - 구성 요소 이름은 4일 교시 제목(`07_agent/2026121*/Day4*_교시별_한줄요약.md`)의 실제 기술 이름.
-- 움직임: 조각(표 · JSON · 문서 · 이미지)이 관을 따라 흐른다. 조각은 상자 아래에 그려져 상자를 지날 때 가려지고 상자가 빛난다(= 처리 중), 나오면 모양이 바뀌어 있다. 표는 검증 뒤 중복 행 빨강 → 정제 뒤 이상치가 튀어 나감 → Join에서 JSON이 합쳐져 열이 붙는다. 문서 → 글줄 → Chunk → 벡터, 이미지 → 여백 맞춤 → 검수 체크. DB에서 표 사본은 DNN으로, Agent의 질문(?)이 pgvector에 들어가 Top-K 벡터가 돌아온다.
+- 움직임: 조각(표 · JSON · HTML · PDF · 이미지)이 관을 따라 흐른다. 조각은 상자 아래에 그려져 상자를 지날 때 가려지고 상자가 빛난다(= 처리 중), 나오면 모양이 바뀌어 있다. 표는 검증 뒤 중복 행 빨강 → 정제 뒤 이상치가 튀어 나감 → Join에서 JSON이 합쳐져 열이 붙는다. HTML·PDF → 글줄 → (Chunking에서 합류) Chunk → 벡터, 이미지 → 여백 맞춤 → 검수 체크. DB에서 표 사본은 DNN으로, Agent의 질문(?)이 pgvector에 들어가 Top-K 벡터가 돌아온다.
 - 그림 아래 "모든 단계에 붙는 것" 줄(원본 보존 · Manifest 실행 기록 · Quality Gate · 재실행 Idempotency): 해당 단계 상자가 빛날 때 같이 켜진다.
-- 숫자 없음. 14.5초 한 바퀴 반복, 재생/정지 한 버튼. 동작 줄이기 설정이면 멈춘 장면으로 시작.
+- 숫자 없음. 14초 한 바퀴 반복, 재생/정지 한 버튼. 동작 줄이기 설정이면 멈춘 장면으로 시작.
 - 휴대폰(44rem 이하)은 같은 좌표를 세로로 돌려 위→아래로 흐른다(P() · 상자 크기 · 틀 좌표만 다름).
 
 ## 값의 출처
