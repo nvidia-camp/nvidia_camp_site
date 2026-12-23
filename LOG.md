@@ -288,3 +288,4 @@
 | 2026-12-23 | agent/all/data | 4일 종합을 날짜 없는 아키텍처 한 장으로 다시 만듦: 원천 → ETL Pipeline(Extract 수집기·raw/ · Transform 정형·문서·이미지 · Load PostgreSQL+pgvector) → DNN·Agent·CNN, 조각이 상자를 지나며 변환, 공통 줄(원본 보존·Manifest·Quality Gate·Idempotency). 1280·390px, 라이트·다크 확인 | main (공개 전) |
 | 2026-12-23 | agent/all/data | 4일 종합 원천을 형태별(CSV·Excel · JSON · HTML · PDF · 이미지)로 나누고 수집 방식은 수집기 안으로. HTML(DOM 본문 추출)과 PDF(Parsing·OCR)를 따로 처리해 Chunking에서 합류, JSON은 평탄화 뒤 Join에서 합류. 1280·390px, 라이트·다크 확인 | main (공개 전) |
 | 2026-12-23 | agent/all/data | 원천 상자 5개에 팝업 추가: 수업에서 쓴 실제 파일 일부(Dry Bean 행 · USGS JSON과 평탄화 열 · nginx HTML과 DOM 본문 · biber PDF 1쪽과 추출 텍스트 · Chelsea 원본과 Resize·Padding) + 특징 한 줄 + 출처. 1280·390px, 라이트·다크 확인 | main (공개 전) |
+| 2026-12-23 | agent/all/data | 실습 대조 검토 반영: OCR을 비교용 점선 갈래로 분리(본문 미포함), 이미지 줄이 DB(image_assets)를 거쳐 CNN으로, Join 상자를 Join · 집계로, 표 팝업을 Iris로. 1280·390px 확인 | main (공개 전) |

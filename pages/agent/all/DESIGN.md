@@ -28,6 +28,15 @@
 - 가공 상자 전후 비교 팝업은 반응을 보고 정한다.
 - 주의: 사이트 빌드(sitebuild/fonts.py)가 페이지 안의 `font-family:`를 모두 바꾸므로, 원본 HTML 견본을 넣을 때 build.py가 `font\u002dfamily`로 적는다(안 하면 JSON이 깨져 그림 전체가 안 나옴).
 
+## 실습 대조 검토 반영 (2026-12-23)
+
+- 4일치 교시 요약·실습 README·코드·12/23 `sql/schema.sql`과 대조해 고침.
+- OCR: 실습은 PDF 제목 부분을 그림으로 만들어 회색·Otsu 인식 결과를 비교만 했고 "OCR 결과는 검색용 본문에 합치지 않음". → PDF Parsing에서 OCR 문구를 빼고, OCR을 점선 갈래(끝이 막힌 상자 "OCR (비교) · 본문에 넣지 않음")로 분리.
+- 이미지: 12/23에 `image_assets` 테이블로 적재됨 → 이미지 줄도 DB를 거쳐 CNN 학습으로. RDB 설명 "정형·문서·이미지". CNN은 1학기에 배운 내용이라 사용처로 유지(사용자 결정).
+- Join: 실습의 Join은 라벨 Lookup(다대일 검사) + Group By 집계 → 상자 이름 "Join · 집계". JSON → 평탄화 → Join 흐름은 표준 패턴이라 유지(사용자 결정, GeoJSON 사례로 바꾸지 않음).
+- 표 팝업: 12/21~12/23 실습 주 데이터 Iris(품종마다 2행)로 바꾸고, Dry Bean은 DNN으로 이어지는 한 줄만.
+- 넣지 않기로 한 것: 문서 작성(계획서·명세서), DB 테이블 세분화, 이용 조건 확인, Scaling.
+
 ## 값의 출처
 
 - `make_facts.py`가 nvidia_camp 원천(07_agent/20261218/semester_02_datasets, 20261223/previous_results)에서 실제 값을 뽑아 `facts.json`에 저장 → `build.py`가 template.html에 넣어 index.html을 만든다. 숫자를 손으로 옮겨 적지 않는다.
@@ -38,6 +47,6 @@
 
 ```bash
 uv run -q --no-project --with 'pandas<3' --with openpyxl --with pillow --with pypdf python pages/agent/all/data/make_facts.py   # 원천이 바뀌었을 때만
-uv run -q --no-project --with pillow --with pypdf python pages/agent/all/data/make_samples.py   # 팝업 견본(PDF 쪽 그림·이미지 전처리), 원천이 바뀌었을 때만
+uv run -q --no-project --with 'pandas<3' --with openpyxl --with pillow --with pypdf python pages/agent/all/data/make_samples.py   # 팝업 견본(PDF 쪽 그림·이미지 전처리), 원천이 바뀌었을 때만
 python3 pages/agent/all/data/build.py
 ```

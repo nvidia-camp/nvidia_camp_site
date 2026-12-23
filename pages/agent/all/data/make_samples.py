@@ -1,5 +1,5 @@
 # 원천 팝업에 넣을 견본(PDF 한 페이지 그림·텍스트, 이미지 전처리 결과)을 원천에서 만들어 samples.json으로 저장한다.
-# 실행 (site 폴더에서): uv run -q --no-project --with pillow --with pypdf python pages/agent/all/data/make_samples.py
+# 실행 (site 폴더에서): uv run -q --no-project --with 'pandas<3' --with openpyxl --with pillow --with pypdf python pages/agent/all/data/make_samples.py
 import base64
 import io
 import json
@@ -7,6 +7,7 @@ import subprocess
 import tempfile
 from pathlib import Path
 
+import pandas as pd
 from PIL import Image, ImageOps
 from pypdf import PdfReader
 
@@ -21,6 +22,9 @@ def jpg_uri(img, q=72):
 
 
 s = {}
+# 정형: 12/21~12/23 실습의 주 데이터 Iris. 품종 3개가 다 보이도록 품종마다 2행
+iris = pd.read_excel(DS / "01_structured/excel/iris_measurements.xlsx", sheet_name=0)
+s["iris"] = {"rows": len(iris), "columns": list(iris.columns), "sample": iris.iloc[[0, 1, 50, 51, 100, 101]].values.tolist()}
 pdf = DS / "06_documents/pdf/biber.pdf"
 reader = PdfReader(pdf)
 PAGE = 1
