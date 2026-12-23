@@ -291,3 +291,4 @@
 | 2026-12-23 | agent/all/data | 실습 대조 검토 반영: OCR을 비교용 점선 갈래로 분리(본문 미포함), 이미지 줄이 DB(image_assets)를 거쳐 CNN으로, Join 상자를 Join · 집계로, 표 팝업을 Iris로. 1280·390px 확인 | main (공개 전) |
 | 2026-12-23 | agent/all/data | OCR 갈래 상자를 그림에서 빼고 PDF 팝업 특징 문구로 설명(스캔 PDF는 OCR, 수업은 인식 비교 연습). 1280px 확인 | main (공개 전) |
 | 2026-12-23 | site.toml | setup/docker · agent/all(Agent 20일 종합 허브 · Data Engineering 4일 종합) public = true로 공개 전환 | main |
+| 2026-12-23 | 배포 | release ee63122 (main 3433494, --release --as-of 2026-12-23, rsync --checksum, Day49 제외): Docker 가이드 · Agent 20일 종합 허브 · Data Engineering 4일 종합 공개. 실제 사이트 확인: 홈·/agent/·/agent/data/·/setup/docker/·Day48 200, /agent/20261224/ 404, 4일 종합 그림·팝업 동작 | 배포 |
