@@ -44,7 +44,7 @@
   (전날 18:20 공개, auto_release.sh). 특정 날짜 기준으로 만들려면 `--as-of YYYY-MM-DD`.
 """
 import shutil
-from sitebuild.config import CHEATSHEETS, DAY_PAGES, DAY_SUBPAGES, HERE, LECTURES, PAGES, PUBLIC, RELEASE, SETUP, SETUP_PAGES, SUBJECT_ALL, SUBJECTS, TODAY, has_all, setup_items
+from sitebuild.config import CHEATSHEET_DAY, CHEATSHEETS, DAY_GUIDES, DAY_PAGES, DAY_SUBPAGES, HERE, LECTURES, PAGES, PUBLIC, RELEASE, SETUP, SETUP_PAGES, SUBJECT_ALL, SUBJECTS, TODAY, has_all, setup_items
 from sitebuild.tree import day_top
 from sitebuild.data import read_days
 from sitebuild.fonts import FONT_WARNINGS, write_lecture_font_css
@@ -85,7 +85,8 @@ def main():
         tabs = DAY_PAGES.get(f'{d["key"]}/{d["ymd"]}')
         if not tabs:
             nav = nav_html(2, [(d["short"], f'{d["key"]}/')], here=f'Day{d["n"]}',
-                           prev=prev, next_=nxt, lecture=d["link"], colab=d["colab"], view="lecture/" if d["lecture"] else None)
+                           prev=prev, next_=nxt, lecture=d["link"], colab=d["colab"], view="lecture/" if d["lecture"] else None,
+                           guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ()))
             copy_page(d["src"], f'{d["key"]}/{d["ymd"]}', nav, top=day_top(d) if d["tree"] else "", totop=True)
         else:
             paths = [f'{d["key"]}/{d["ymd"]}/' + (f"{sub}/" if sub else "") for sub, _ in tabs]
@@ -95,7 +96,8 @@ def main():
                 view = ("../lecture/" if sub else "lecture/") if d["lecture"] else None
                 # 탭을 오가도 위쪽 메뉴 모양이 같도록 모든 탭이 '과목 › DayNN › 탭 이름'을 쓴다
                 nav = nav_html(3 if sub else 2, [(d["short"], f'{d["key"]}/'), (f'Day{d["n"]}', paths[0])],
-                               here=label, prev=t_prev, next_=t_next, lecture=d["link"], colab=d["colab"], view=view)
+                               here=label, prev=t_prev, next_=t_next, lecture=d["link"], colab=d["colab"], view=view,
+                               guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ()))
                 copy_page(d["src"] / sub if sub else d["src"], paths[j].rstrip("/"), nav,
                           top=day_top(d) if not sub and d["tree"] else "", totop=True)
         for sub, label in DAY_SUBPAGES.get(f'{d["key"]}/{d["ymd"]}', []):
@@ -119,7 +121,8 @@ def main():
         if d["src"] or d["tree"]:
             crumbs.append((f'Day{d["n"]}', f'{d["key"]}/{d["ymd"]}/'))
         here = "강의 자료" if d["src"] or d["tree"] else f'Day{d["n"]} 강의 자료'
-        copy_lecture(d["lecture"], f'{d["key"]}/{d["ymd"]}/lecture', nav_html(3, crumbs, here=here, lecture=d["link"], on_lecture=True, colab=d["colab"]))
+        copy_lecture(d["lecture"], f'{d["key"]}/{d["ymd"]}/lecture', nav_html(3, crumbs, here=here, lecture=d["link"], on_lecture=True, colab=d["colab"],
+                                                                         guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ())))
 
     print("과목")
     for key, ds in subjects:
@@ -138,7 +141,16 @@ def main():
     for k, (name, *_) in CHEATSHEETS.items():
         src = PAGES / "cheatsheet" / k
         if not (src / "index.html").exists() and (src / "lecture" / "index.html").exists():   # 강의 HTML 참고 자료 (진로 특강)
-            copy_lecture(src / "lecture", f"cheatsheet/{k}", nav_html(2, [], here=name, on_lecture=True))
+            day = next((d for d in days if f'{d["key"]}/{d["ymd"]}' == CHEATSHEET_DAY.get(k)), None)
+            if day:   # 수업에 딸린 문서: 과목 › DayNN › 문서 이름, 오른쪽에 그날 강의 자료 버튼
+                crumbs = [(day["short"], f'{day["key"]}/')]
+                if day["src"] or day["tree"]:
+                    crumbs.append((f'Day{day["n"]}', f'{day["key"]}/{day["ymd"]}/'))
+                view = f'../../{day["key"]}/{day["ymd"]}/lecture/' if day["lecture"] else None
+                nav = nav_html(2, crumbs, here=name, on_lecture=True, view=view, view_tip=f'Day{day["n"]} 강의 자료 보기')
+            else:
+                nav = nav_html(2, [], here=name, on_lecture=True)
+            copy_lecture(src / "lecture", f"cheatsheet/{k}", nav, tools=bool(day))
             continue
         copy_page(src, f"cheatsheet/{k}", nav_html(2, [], here=name), totop=True)
 

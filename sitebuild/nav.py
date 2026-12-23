@@ -2,7 +2,7 @@
 import html
 import re
 
-from .config import HERE, ICON_VIEW, SITE_NAME, web, web_script
+from .config import HERE, ICON_GUIDE, ICON_VIEW, SITE_NAME, web, web_script
 from .data import image_data
 
 
@@ -66,14 +66,15 @@ def _target_pre(text, target_id, after):
 def link_old_copy_buttons(text):
     """페이지에 원래 있던 글자 복사 버튼('코드 복사' 등)을 숨기고, 그 버튼이 복사하던 코드 칸에 같은 복사 아이콘을 단다.
     아이콘을 누르면 원래 버튼을 대신 눌러, 페이지마다의 복사 방식(줄 번호 빼기, PowerShell·Bash 전환 등)을 그대로 쓴다.
-    원래 버튼: data-copy="id" · data-target="id" · id="copy" · id="copy-btn" 이면서 글자에 '복사'가 있는 것."""
+    원래 버튼: data-copy="id" · data-target="id" · id="copy" · id="copy-btn" 이거나 <figcaption> 안에 있으면서(그 뒤 첫 칸) 글자에 '복사'가 있는 것."""
     edits, n = [], 0
     for m in OLD_COPY_BTN.finditer(text):
         attrs, inner = m.group(1), m.group(2)
         if "복사" not in re.sub(r"<[^>]+>", "", inner) or "data-cp-src" in attrs:
             continue
         tid = re.search(r'\bdata-(?:copy|target)="([^"]+)"', attrs)
-        if not tid and not re.search(r'\bid="(?:copy|copy-btn)"', attrs):
+        in_caption = text.rfind("<figcaption", 0, m.start()) > text.rfind("</figcaption>", 0, m.start())
+        if not tid and not in_caption and not re.search(r'\bid="(?:copy|copy-btn)"', attrs):
             continue
         pre = _target_pre(text, tid.group(1) if tid else None, m.end())
         if pre is None or text.startswith("<pre data-cp=", pre):
@@ -104,9 +105,11 @@ def add_theme(text, nav, dark):
     return text, (nav if n else THEME_HEAD + nav)
 
 
-def nav_html(depth, crumbs, here=None, prev=None, next_=None, lecture=None, view=None, on_lecture=False, colab=None):
+def nav_html(depth, crumbs, here=None, prev=None, next_=None, lecture=None, view=None, on_lecture=False, colab=None,
+             view_tip="강의 자료 보기", guides=()):
     """crumbs: [(이름, 루트 기준 경로)], here: 현재 위치 글자, prev/next_: (이름, 경로)
-    on_lecture: 지금 사이트의 강의 HTML 화면이다 (Slack은 로고만)"""
+    on_lecture: 지금 사이트의 강의 HTML 화면이다 (Slack은 로고만)
+    guides: 그날 수업에 딸린 참고 문서 [(루트 기준 경로, 이름)] → 문서 아이콘"""
     up = "../" * depth
     left = [f'<a href="{up or "./"}">← {SITE_NAME}</a>']
     left += [f'<a href="{up}{path}">{html.escape(name)}</a>' for name, path in crumbs]
@@ -114,7 +117,10 @@ def nav_html(depth, crumbs, here=None, prev=None, next_=None, lecture=None, view
         left.append(f'<span class="cn-here">{html.escape(here)}</span>')
     right = [DOWNLOAD_MARK]
     if view:
-        right.append(f'<a class="cn-ico" href="{html.escape(view)}" data-tip="강의 자료 보기" aria-label="강의 자료 보기">{ICON_VIEW}</a>')
+        right.append(f'<a class="cn-ico" href="{html.escape(view)}" data-tip="{html.escape(view_tip)}" aria-label="{html.escape(view_tip)}">{ICON_VIEW}</a>')
+    for path, name in guides:
+        tip = html.escape(f"{name} 보기")
+        right.append(f'<a class="cn-ico" href="{up}{html.escape(path)}" data-tip="{tip}" aria-label="{tip}">{ICON_GUIDE}</a>')
     if lecture:   # 사이트에 강의 HTML이 있으면 Slack은 로고만, 없으면 Slack이 곧 강의 자료
         tip = "Slack 강의 자료 게시물 (새 탭)" if view or on_lecture else "강의 자료 · Slack 게시물 (새 탭)"
         right.append(f'<a class="cn-ico cn-slack" href="{html.escape(lecture)}" target="_blank" rel="noopener" data-tip="{tip}" aria-label="{tip}">'

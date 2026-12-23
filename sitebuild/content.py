@@ -61,9 +61,11 @@ def download_name(text):
     return f"{name}.html"
 
 
-def copy_lecture(src, dest, nav):
+def copy_lecture(src, dest, nav, tools=False):
     """강사님 강의 HTML: 원본은 손대지 않고 download.html로 두고(받기용), 글꼴만 Pretendard로 바꾼 view.html을 사이트 메뉴 아래 화면 전체에 띄운다.
-    (강의 HTML은 자체 고정 머리·아래 막대가 있어 메뉴를 끼워 넣으면 겹친다)"""
+    (강의 HTML은 자체 고정 머리·아래 막대가 있어 메뉴를 끼워 넣으면 겹친다)
+    tools: 스크롤 문서(실습 안내서 등)면 view.html에도 사이트의 맨 위로 버튼·복사 아이콘을 단다.
+           src 폴더에 site.css가 있으면 화면용 색 맞춤으로 <head> 끝에 붙인다(인쇄는 원본 색)."""
     original = (src / "index.html").read_text(encoding="utf-8")
     m = re.search(r"<title>(.*?)</title>", original, re.S)
     title = m.group(1).strip() if m else "강의 자료"
@@ -86,7 +88,15 @@ def copy_lecture(src, dest, nav):
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     (out / "download.html").write_text(original, encoding="utf-8")   # 받기용: 강의 원본 그대로
-    (out / "view.html").write_text(unify_fonts(original, dest, lecture=True), encoding="utf-8")   # 사이트 화면용: 본문만 Pretendard(96%)
+    view = unify_fonts(original, dest, lecture=True)   # 사이트 화면용: 본문만 Pretendard(96%)
+    if tools:
+        css = src / "site.css"
+        if css.exists():
+            block = "<style>\n@media screen{\n" + css.read_text(encoding="utf-8") + "}\n</style>\n"
+            view, n = re.subn(r"</head>", lambda m: block + "</head>", view, count=1, flags=re.I)
+            assert n == 1, f"<head> 없음: {src}"
+        view = add_totop(add_copy(link_old_copy_buttons(view)), False)
+    (out / "view.html").write_text(view, encoding="utf-8")
     print(f"  /{dest}/ ← {src.relative_to(HERE)} (download.html 원본 + view.html 글꼴만 Pretendard)")
 
 

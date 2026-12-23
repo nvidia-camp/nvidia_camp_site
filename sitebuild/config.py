@@ -36,6 +36,7 @@ def icon(name):
 
 ICON_DL = icon("download")      # HTML 받기
 ICON_VIEW = icon("view")        # 강의 자료 보기
+ICON_GUIDE = icon("guide")      # 수업에 딸린 실습 안내서 보기
 ICON_ARROW = icon("arrow")      # 카드·링크의 화살표
 
 # 시트의 교과목 → (사이트 경로, 짧은 이름). 경로가 None이면 일정 띠에만 보인다.
@@ -68,6 +69,11 @@ RELEASE = "--release" in sys.argv   # deploy용: 공개 전 페이지를 뺀다
 HIDDEN_CHEATSHEETS = {k for k, v in CONFIG["cheatsheets"].items() if not v.get("public", True)}
 if RELEASE:
     CHEATSHEETS = {k: v for k, v in CHEATSHEETS.items() if k not in HIDDEN_CHEATSHEETS}
+# 수업에 딸린 참고 문서(site.toml day = "과목/YYYYMMDD"): 그 문서 메뉴에 과목·Day·강의 자료 버튼, 그날 메뉴에 문서 버튼
+CHEATSHEET_DAY = {k: v["day"] for k, v in CONFIG["cheatsheets"].items() if v.get("day") and k in CHEATSHEETS}
+DAY_GUIDES = {}
+for _k, _day in CHEATSHEET_DAY.items():
+    DAY_GUIDES.setdefault(_day, []).append((f"cheatsheet/{_k}/", CHEATSHEETS[_k][0]))
 OPEN_AHEAD = datetime.time(18, 20)   # 이 시각부터 다음 수업일 자료를 공개한다 (auto_release.sh가 이 시각에 배포)
 
 
