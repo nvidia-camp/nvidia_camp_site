@@ -159,7 +159,40 @@ pre { margin: 0; font: .86rem/1.6 var(--font-code); color: var(--color-heading);
 .sm-res b { display: block; color: var(--out-fg); }
 .sm-note { font-size: .92rem; }
 .sm-note b { color: var(--color-heading); }
-@media (max-width: 760px) { .sm-lanes { grid-template-columns: 1fr; } .more ul { columns: 1; } }
+div.sm-note { padding: .75rem 1rem; border-radius: .75rem; background: var(--hum-bg); color: var(--hum-fg); border: 1px solid var(--color-border); }
+div.sm-note b { color: inherit; }
+/* Day48 교시별 핵심 개념 · 최종 검증 */
+.recap-nav { display: flex; flex-wrap: wrap; gap: .45rem .55rem; }
+.recap-nav a { font-size: .85rem; font-weight: 600; text-decoration: none; padding: .28rem .72rem; border-radius: 999px; background: var(--color-soft); border: 1px solid var(--color-border); color: var(--color-primary); }
+.recap-nav a:hover { border-color: var(--color-primary); }
+.recap-heading { font-size: 1.15rem; color: var(--color-heading); margin-top: .75rem; scroll-margin-top: 4.5rem; }
+.recap-lead { font-size: .92rem; color: var(--color-muted); }
+.recap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.recap-card { min-width: 0; border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-surface); padding: .95rem 1.05rem; display: grid; gap: .55rem; align-content: start; }
+.recap-card h3 { font-size: 1rem; color: var(--color-heading); padding-bottom: .5rem; border-bottom: 1px solid var(--color-border); }
+.recap-card dl { margin: 0; font-size: .9rem; line-height: 1.65; }
+.recap-card dt { font-weight: 700; color: var(--in-fg); margin-top: .5rem; }
+.recap-card dt:first-child { margin-top: 0; }
+.recap-card dd { margin: .15rem 0 .45rem; overflow-wrap: anywhere; }
+.recap-field { border-top: 1px dashed var(--color-border); padding-top: .55rem; font-size: .86rem; color: var(--color-muted); }
+.recap-field b { color: var(--out-fg); margin-right: .25rem; }
+.recap-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.recap-steps > div { border: 1px solid var(--color-border); background: var(--color-surface); padding: .75rem .9rem; border-radius: .75rem; font-size: .9rem; }
+.recap-steps b { display: block; color: var(--color-heading); margin-bottom: .25rem; }
+.recap-focus { border-left: 3px solid var(--color-primary); padding: .75rem 1rem; background: var(--color-soft); border-radius: 0 .65rem .65rem 0; font-size: .92rem; }
+.recap-focus b { color: var(--color-heading); }
+.recap-caption { font-size: .82rem; color: var(--color-muted); }
+/* Day49 Infrastructure 흐름 · 명령 */
+.review-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.review-flow > div { border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-soft); padding: .85rem .75rem; text-align: center; }
+.review-flow b { display: block; color: var(--color-heading); font-size: .92rem; }
+.review-flow small { display: block; color: var(--color-muted); font-size: .8rem; margin-top: .2rem; }
+.review-iv { vertical-align: middle; display: inline-block; width: 32px; height: 32px; flex: none; }
+.review-flow .review-iv { display: block; margin: 0 auto .45rem; width: 42px; height: 42px; }
+.blk-h .review-iv { margin-left: auto; width: 36px; height: 36px; }
+.review-codes { background: var(--color-soft); color: var(--color-text); border: 1px solid var(--color-border); padding: .95rem 1.05rem; border-radius: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-code); font-size: .86rem; line-height: 1.65; margin: 0; }
+.summary-sub { font-size: 1.05rem; color: var(--color-heading); margin-top: .6rem; }
+@media (max-width: 760px) { .sm-lanes, .recap-grid, .recap-steps { grid-template-columns: 1fr; } .review-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .more ul { columns: 1; } }
 </style>
 <script>/* =====================================================================
  * 라이트/다크 전환 — 화면 밝기 버튼(.theme-toggle)
