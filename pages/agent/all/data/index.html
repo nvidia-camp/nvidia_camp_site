@@ -66,10 +66,7 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
 .paused .flow { animation-play-state: paused; }
 @keyframes flow { to { stroke-dashoffset: -18; } }
 .box rect, .box path, .box ellipse { fill: var(--color-surface); stroke: var(--c); stroke-width: 2; transition: fill .25s; }
-.box.end rect, .box.side rect { fill: var(--color-soft); stroke-dasharray: 5 4; }
-.pipe.side { stroke-width: 6; stroke-dasharray: 2 6; stroke-linecap: butt; }
-.tok .oc { fill: #6B7280; stroke: var(--d3); stroke-width: 1.2; }
-.tok .ot { font: 800 11px var(--font-body); fill: #fff; }
+.box.end rect { fill: var(--color-soft); stroke-dasharray: 5 4; }
 .box.hot rect, .box.hot path, .box.hot ellipse { fill: color-mix(in srgb, var(--c) 18%, var(--color-surface)); }
 .box rect.panel { fill: var(--color-soft); stroke: var(--c); stroke-width: 1; stroke-dasharray: none; }
 .box .t { font: 800 14px var(--font-body); fill: var(--color-heading); }
@@ -152,7 +149,7 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
   <button class="play" type="button" data-play></button>
 </header>
 <div class="board" data-board>
-  <div data-svg role="img" aria-label="데이터 파이프라인 아키텍처. 원천은 형태로 나뉩니다: 정형 CSV·Excel, 반정형 JSON(API 응답)과 HTML(웹 페이지), 비정형 PDF와 이미지. ETL Pipeline의 Extract에서 수집기(API 호출, 스크래핑, 파일 다운로드)가 raw/에 원본 그대로 저장합니다. Transform: 표는 Schema 검증과 정제(결측·중복·이상치)를 거치고, JSON은 평탄화되어 표가 되고, Join·집계(라벨 Lookup, Group By)를 거칩니다. OCR은 PDF 제목 부분 그림으로 인식 결과를 비교만 하고 본문에는 넣지 않습니다. HTML은 DOM 본문 추출, PDF는 텍스트·좌표 추출을 거쳐 Chunking에서 텍스트 + Metadata로 합쳐지고 E5 Embedding이 됩니다. 이미지는 OpenCV 전처리와 Labeling 검수를 거칩니다. Load: PostgreSQL의 RDB 테이블(정형·문서·이미지)과 pgvector에 Upsert로 적재합니다. 사용처: DNN 학습, Agent 검색(Cosine Top-K), CNN 학습. 모든 단계에 원본 보존, Manifest 실행 기록, Quality Gate, 재실행(Idempotency)이 붙습니다."></div>
+  <div data-svg role="img" aria-label="데이터 파이프라인 아키텍처. 원천은 형태로 나뉩니다: 정형 CSV·Excel, 반정형 JSON(API 응답)과 HTML(웹 페이지), 비정형 PDF와 이미지. ETL Pipeline의 Extract에서 수집기(API 호출, 스크래핑, 파일 다운로드)가 raw/에 원본 그대로 저장합니다. Transform: 표는 Schema 검증과 정제(결측·중복·이상치)를 거치고, JSON은 평탄화되어 표가 되고, Join·집계(라벨 Lookup, Group By)를 거칩니다. HTML은 DOM 본문 추출, PDF는 텍스트·좌표 추출을 거쳐 Chunking에서 텍스트 + Metadata로 합쳐지고 E5 Embedding이 됩니다. 이미지는 OpenCV 전처리와 Labeling 검수를 거칩니다. Load: PostgreSQL의 RDB 테이블(정형·문서·이미지)과 pgvector에 Upsert로 적재합니다. 사용처: DNN 학습, Agent 검색(Cosine Top-K), CNN 학습. 모든 단계에 원본 보존, Manifest 실행 기록, Quality Gate, 재실행(Idempotency)이 붙습니다."></div>
   <div class="rail" aria-label="모든 단계에 붙는 것">
     <b>모든 단계에 붙는 것</b>
     <span class="chip" data-chip="raw"><svg viewBox="0 0 20 20" aria-hidden="true"><rect x="5" y="9" width="10" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M7 9V7a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>원본 보존 · SHA-256</span>
@@ -186,7 +183,7 @@ const narrow = matchMedia("(max-width: 44rem)");
 const NS = "http://www.w3.org/2000/svg";
 
 /* 좌표: u = 데이터가 흐르는 방향, v = 줄. 가로/세로 배치는 P()와 상자 크기만 다르다. */
-const CSV = 110, JSN = 190, HTM = 280, DOC = 320, PDF = 360, OCR = 400, IMG = 450;
+const CSV = 110, JSN = 190, HTM = 280, DOC = 320, PDF = 360, IMG = 450;
 let L;
 function layout() {
   return narrow.matches
@@ -219,7 +216,6 @@ const BOX = {
   p1:    { ...STEP, u: 515, v: PDF, c: "--d3", t: ["PDF Parsing", "텍스트 · 좌표", "표 복원"], tv: ["Parsing", "좌표 · 표"] },
   d2:    { u: 650, v: DOC, h: [112, 142], vt: [150, 60], c: "--d3", t: ["Chunking", "텍스트 + Metadata", "Size · Overlap"], tv: ["Chunking", "텍스트 + Metadata"] },
   d3:    { ...STEP, u: 785, v: DOC, c: "--d3", t: ["Embedding", "E5 · L2 정규화"], tv: ["Embedding", "E5"] },
-  ocr:   { u: 785, v: OCR, h: [112, 50], vt: [74, 56], c: "--d3", side: 1, t: ["OCR (비교)", "본문에 넣지 않음"], tv: ["OCR", "비교만"] },
   i1:    { ...STEP, u: 515, v: IMG, c: "--d5", t: ["OpenCV 전처리", "Resize · Padding"], tv: ["OpenCV", "Resize"] },
   i2:    { ...STEP, u: 650, v: IMG, c: "--d5", t: ["Labeling", "기준서 · 검수표"], tv: ["Labeling", "검수표"] },
   db:    { u: 940, v: 268, h: [124, 436], vt: [392, 100], c: "--d4" },
@@ -227,7 +223,7 @@ const BOX = {
   agent: { ...SRC, u: 1110, v: DOC, h: [132, 62], c: "--d4", t: ["Agent 검색", "Cosine Top-K + 출처"], tv: ["Agent", "Top-K 검색"] },
   cnn:   { ...SRC, u: 1110, v: IMG, h: [132, 62], c: "--d5", t: ["CNN 학습", "검수한 이미지"], tv: ["CNN", "검수 이미지"] }
 };
-const STAGE = ["col", "raw", "s1", "j1", "s2", "s3", "h1", "p1", "ocr", "d2", "d3", "i1", "i2", "db"];
+const STAGE = ["col", "raw", "s1", "j1", "s2", "s3", "h1", "p1", "d2", "d3", "i1", "i2", "db"];
 const GATE = ["s1", "s2", "d2", "db"];
 
 /* 조각이 지나는 길 (u, v 점) · 시작·끝 시각(초). 두 갈래가 만나는 Join·Chunking은 상자 안에서 합쳐진다. */
@@ -236,7 +232,6 @@ const ROUTES = {
   json:  [[[70, JSN], [785, JSN]], 0.9, 6.07],
   html:  [[[70, HTM], [650, HTM], [650, DOC], [940, DOC]], 0.8, 8.1],
   pdf:   [[[70, PDF], [650, PDF], [650, DOC]], 1.1, 5.77],
-  ocrt:  [[[515, PDF], [560, PDF], [560, OCR], [785, OCR]], 4.5, 6.4],   // PDF 제목 부분을 그림으로 → OCR 비교, 본문으로는 안 감
   photo: [[[70, IMG], [940, IMG]], 1.5, 9.0],
   photo2:[[[940, IMG], [1110, IMG]], 9.3, 10.9],
   copy:  [[[940, CSV], [1110, CSV]], 8.0, 9.6],
@@ -245,7 +240,6 @@ const ROUTES = {
 };
 const LOOP = 14;
 const PIPES = [ROUTES.table[0], ROUTES.json[0], ROUTES.html[0], ROUTES.pdf[0], ROUTES.photo[0], ROUTES.photo2[0], ROUTES.copy[0], ROUTES.hits[0]];
-const SIDE = [ROUTES.ocrt[0]];
 function along(pts, p) {
   const seg = pts.slice(1).map((b, i) => Math.hypot(b[0] - pts[i][0], b[1] - pts[i][1]));
   let d = p * seg.reduce((a, b) => a + b, 0);
@@ -345,7 +339,6 @@ function draw() {
   /* 관 */
   PIPES.forEach(p => el("path", { class: "pipe", d: pathD(p) }, svg));
   PIPES.forEach(p => el("path", { class: "flow", d: pathD(p) }, svg));
-  SIDE.forEach(p => el("path", { class: "pipe side", d: pathD(p) }, svg));
   /* 구역 이름 (관 위에, 바탕색 테두리로 읽히게) */
   text(svg, L.etl[0], L.etl[1], "ETL Pipeline", "hd etl", "start");
   L.heads.forEach(([x, y, s, a]) => text(svg, x, y, s, "hd", a));
@@ -359,14 +352,13 @@ function draw() {
   T.pdf = mk(tokPdf);
   T.photo = mk(tokPhoto);
   T.photo2 = mk(g => { const pp = tokPhoto(g); pp.pad.setAttribute("opacity", 1); pp.pic.setAttribute("transform", "scale(.78)"); pp.ok.setAttribute("opacity", 1); return {}; });
-  T.ocrt = mk(g => { el("rect", { class: "oc", x: -16, y: -8, width: 32, height: 16, rx: 2 }, g); text(g, 0, 4, "Aa", "ot"); return {}; });
   T.copy = mk(g => { tokTable(g).add.setAttribute("opacity", 1); return {}; });
   T.ask = mk(g => { el("circle", { class: "q", r: 12 }, g); text(g, 0, 4.5, "?", "qt"); return {}; });
   T.hits = mk(g => { el("rect", { class: "glow", x: -20, y: -16, width: 40, height: 32, rx: 5 }, g); vecBars(g); return {}; });
   /* 상자 */
   for (const k in BOX) {
     const b = BOX[k], r = rectOf(b);
-    const g = el("g", { class: "box" + (b.end ? " end" : "") + (b.side ? " side" : ""), style: `--c:var(${b.c})` }, svg);
+    const g = el("g", { class: "box" + (b.end ? " end" : ""), style: `--c:var(${b.c})` }, svg);
     B[k] = { g, r };
     if (k === "db") { drawDB(g, r); continue; }
     el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 10 }, g);
@@ -506,7 +498,7 @@ const POP = {
     body: `<div class="two"><div><p class="lbl">1쪽 원본</p><img src="${F.pdf_img}" alt="biber 매뉴얼 PDF 1쪽: 제목, 저자, 버전, 목차"></div>
       <div><p class="lbl">텍스트 추출 결과 (앞부분)</p><div class="out">${esc(F.pdf_text)} …</div>
       <p class="cite" style="margin-top:.4rem">목차의 점선(. . .)과 쪽 번호까지 한 줄로 섞여 나옵니다.</p></div></div>`,
-    feat: "<b>특징</b> · HTML 같은 태그가 없고 <b>페이지 위 글자 좌표</b>만 있습니다. 좌표로 읽기 순서와 표를 되살립니다. OCR은 글자가 그림일 때 쓰는 방법이라, 수업에서는 제목 부분을 그림으로 만들어 <b>인식 결과를 비교만</b> 하고 검색 본문에는 넣지 않았습니다.",
+    feat: "<b>특징</b> · HTML 같은 태그가 없고 <b>페이지 위 글자 좌표</b>만 있습니다. 좌표로 읽기 순서와 표를 되살립니다. 글자가 그림으로 된 스캔 PDF라면 Parsing으로는 글자가 안 나와 <b>OCR</b>로 읽어야 합니다. 수업에서는 이 PDF의 제목 부분을 그림으로 만들어 OCR 인식 비교를 연습했습니다.",
     cite: "biber 공식 매뉴얼 · Philip Kime, François Charette · GPL-1+ / Artistic-2.0" }),
   img: () => ({ kind: "비정형 · chelsea.png", title: "이미지 — 픽셀 숫자의 격자", c: "--d5",
     body: `<div class="two"><div><p class="lbl">원본 ${F.cat_wh[0]} × ${F.cat_wh[1]} 픽셀 · RGB 3채널</p><img src="${F.cat_src}" alt="고양이 사진 원본"></div>
