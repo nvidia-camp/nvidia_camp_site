@@ -20,6 +20,14 @@
 - 숫자 없음. 14초 한 바퀴 반복, 재생/정지 한 버튼. 동작 줄이기 설정이면 멈춘 장면으로 시작.
 - 휴대폰(44rem 이하)은 같은 좌표를 세로로 돌려 위→아래로 흐른다(P() · 상자 크기 · 틀 좌표만 다름).
 
+## 원천 팝업 (2026-12-23)
+
+- 원천 상자 5개를 누르면(키보드 Enter·Space도) `<dialog>`가 열리고 수업에서 쓴 실제 파일의 일부를 보여 준다. 흘러가는 조각은 움직여서 누르기 어려워 원천 상자만 연다. 휴대폰은 아래에서 올라오는 시트.
+- 내용: CSV·Excel = Dry Bean 첫 4행(열 6개) / JSON = USGS 관측 원본(중첩 키 강조) + 평탄화한 열 / HTML = nginx 시작 페이지 태그(본문 부분 강조) + DOM에서 뽑은 본문 / PDF = biber 매뉴얼 1쪽 그림 + 텍스트 추출 앞부분 / 이미지 = Chelsea 원본 + Resize·Padding 224×224.
+- 각 팝업 = 원본 모습 → "특징" 한 줄(회고 이야기 거리) → 출처 한 줄. 이용 조건은 `07_agent/*/semester_02_datasets/licenses` 기준(Dry Bean·Iris CC BY 4.0, Chelsea CC0, USGS 연방 저작물, nginx BSD-2, biber GPL/Artistic).
+- 가공 상자 전후 비교 팝업은 반응을 보고 정한다.
+- 주의: 사이트 빌드(sitebuild/fonts.py)가 페이지 안의 `font-family:`를 모두 바꾸므로, 원본 HTML 견본을 넣을 때 build.py가 `font\u002dfamily`로 적는다(안 하면 JSON이 깨져 그림 전체가 안 나옴).
+
 ## 값의 출처
 
 - `make_facts.py`가 nvidia_camp 원천(07_agent/20261218/semester_02_datasets, 20261223/previous_results)에서 실제 값을 뽑아 `facts.json`에 저장 → `build.py`가 template.html에 넣어 index.html을 만든다. 숫자를 손으로 옮겨 적지 않는다.
@@ -30,5 +38,6 @@
 
 ```bash
 uv run -q --no-project --with 'pandas<3' --with openpyxl --with pillow --with pypdf python pages/agent/all/data/make_facts.py   # 원천이 바뀌었을 때만
+uv run -q --no-project --with pillow --with pypdf python pages/agent/all/data/make_samples.py   # 팝업 견본(PDF 쪽 그림·이미지 전처리), 원천이 바뀌었을 때만
 python3 pages/agent/all/data/build.py
 ```
