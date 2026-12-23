@@ -64,6 +64,10 @@ COLAB = CONFIG["colab"]
 # 과목 종합(pages/<과목>/all): 과목 → (공개 여부, [(하위 폴더, 이름)]). 등록하지 않은 과목의 종합은 공개 · 한 쪽짜리.
 SUBJECT_ALL = {k: (v.get("public", True), [tuple(x) for x in v.get("pages", [])]) for k, v in CONFIG.get("subject_all", {}).items()}
 RELEASE = "--release" in sys.argv   # deploy용: 공개 전 페이지를 뺀다
+# 공개 전 참고 문서(site.toml [cheatsheets.*] public = false): --release에서 페이지와 링크를 뺀다
+HIDDEN_CHEATSHEETS = {k for k, v in CONFIG["cheatsheets"].items() if not v.get("public", True)}
+if RELEASE:
+    CHEATSHEETS = {k: v for k, v in CHEATSHEETS.items() if k not in HIDDEN_CHEATSHEETS}
 OPEN_AHEAD = datetime.time(18, 20)   # 이 시각부터 다음 수업일 자료를 공개한다 (auto_release.sh가 이 시각에 배포)
 
 

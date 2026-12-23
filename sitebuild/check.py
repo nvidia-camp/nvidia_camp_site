@@ -8,7 +8,7 @@ make check가 main 빌드와 --release 빌드 뒤에 각각 돌린다. 하나라
 import re
 import sys
 
-from .config import PUBLIC, SETUP, web
+from .config import HIDDEN_CHEATSHEETS, PUBLIC, SETUP, web
 
 RELEASE_CHECK = "--release" in sys.argv
 GA_ID = re.search(r"GA_ID = '([^']+)'", web("analytics.js")).group(1)
@@ -36,6 +36,12 @@ def main():
             for p in pages:
                 if re.search(rf'href="[^"]*setup/{re.escape(key)}/', p.read_text(encoding="utf-8")):
                     problems.append(f"{p.relative_to(PUBLIC)}: 공개 전 가이드 setup/{key}/로 가는 링크")
+        for key in HIDDEN_CHEATSHEETS:
+            if (PUBLIC / "cheatsheet" / key).exists():
+                problems.append(f"cheatsheet/{key}/: 공개 전 참고 문서가 --release 빌드에 있음")
+            for p in pages:
+                if re.search(rf'href="[^"]*cheatsheet/{re.escape(key)}/', p.read_text(encoding="utf-8")):
+                    problems.append(f"{p.relative_to(PUBLIC)}: 공개 전 참고 문서 cheatsheet/{key}/로 가는 링크")
     kind = "release" if RELEASE_CHECK else "main"
     if problems:
         print(f"✗ {kind} 빌드 검사 실패 {len(problems)}건")

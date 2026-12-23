@@ -81,7 +81,7 @@ name = "Programmers"
 logo = "programmers.png"
 url = "https://school.programmers.co.kr/learn/challenges?order=recent&page=1&languages=python3"
 
-# 치트시트: pages/cheatsheet/<키>/ · 과목 블록 아래 '참고' 줄에 나온다
+# 치트시트: pages/cheatsheet/<키>/ · 과목 블록 아래 '참고' 줄에 나온다 · public = false면 --release에서 빠진다(없으면 공개)
 
 [cheatsheets.sklearn]
 name = "scikit-learn 치트시트"
@@ -113,6 +113,13 @@ name = "2학기 안내와 IT 직무별 진로 설계"
 logo = "career.svg"
 desc = "2학기 일정 · 직무와 연봉 · 자격증 · 대학원 · 취업과 커리어 (12/18 오전 특강)"
 subject = "agent"
+
+[cheatsheets.day49-deploy]
+name = "Docker · AWS 배포 실습 안내서"
+logo = "docker.png"
+desc = "Docker 개발환경 · GPU/CPU 배포 · EC2 · DB 복원 · 자원 정리 (12/24)"
+subject = "agent"
+public = false
 
 
 # 설치 가이드: pages/setup/<키>/ · group은 과목 키 또는 공통 묶음 이름 · public = false면 --release에서 빠진다

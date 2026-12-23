@@ -4,7 +4,7 @@ import posixpath
 import re
 import shutil
 
-from .config import FILES, HERE, ICON_DL, PUBLIC, RELEASE, SETUP
+from .config import FILES, HERE, HIDDEN_CHEATSHEETS, ICON_DL, PUBLIC, RELEASE, SETUP
 from .fonts import unify_fonts
 from .nav import ANALYTICS, DOWNLOAD_MARK, THEME_MARK, add_copy, add_theme, add_totop, link_old_copy_buttons
 
@@ -30,10 +30,11 @@ HIDDEN_LINK = re.compile(r'<a\b[^>]*\bhref="([^"#]*)(#[^"]*)?"[^>]*>(.*?)</a>', 
 
 
 def strip_hidden_links(text, dest):
-    """--release에서만: 공개 전 설치 가이드로 가는 링크를 글자로 바꾼다 (라이브에서 404가 나지 않게)."""
+    """--release에서만: 공개 전 설치 가이드·참고 문서로 가는 링크를 글자로 바꾼다 (라이브에서 404가 나지 않게)."""
     if not RELEASE:
         return text, 0
     hidden = {f"setup/{k}" for k, v in SETUP.items() if not v[4]}
+    hidden |= {f"cheatsheet/{k}" for k in HIDDEN_CHEATSHEETS}
 
     def repl(m):
         href = m.group(1)
