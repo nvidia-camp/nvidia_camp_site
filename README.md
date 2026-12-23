@@ -58,6 +58,7 @@ DESIGN.md · LOG.md     ← 디자인 원칙 · 작업 기록
 | 새 요약 페이지 | `pages/<과목>/<날짜>/index.html`을 만든다. 과목 key: `python` `ml` `dl` `vision` `llm` |
 | Colab 실습 폴더 링크 | `site.toml`의 `[colab]`에 `"llm/20261120" = "https://drive.google.com/..."` 한 줄 |
 | 치트시트·설치 가이드 등록 | `site.toml`의 `[cheatsheets.<키>]`·`[setup.<키>]`. 가이드가 여러 쪽이면 `[setup_pages]`에 순서 |
+| 수업에 딸린 참고 문서 | `[cheatsheets.<키>]`에 `day = "과목/YYYYMMDD"`: 문서 메뉴에 과목 › DayNN·강의 자료 버튼, 그날 메뉴에 문서 버튼. 강사님 HTML(`lecture/index.html`)이면 화면에 맨 위로·복사 아이콘, `lecture/site.css`가 있으면 화면 색 맞춤. `public = false`면 --release에서 페이지·링크가 빠짐 |
 | 공개 전으로 두기 | `[setup.<키>]`의 `public = false` (main 빌드에는 있고 `--release`에서 빠짐) |
 | 페이지와 함께 받을 파일 | `site.toml`의 `[files]`에 등록하고, 페이지에서는 `<a data-site href="…">`로 링크 |
 | 시트 일정이 바뀜 | `uv run sync_lectures.py` |
