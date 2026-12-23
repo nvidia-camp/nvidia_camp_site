@@ -4,7 +4,10 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-facts = json.loads((HERE / "facts.json").read_text(encoding="utf-8"))
+all_facts = json.loads((HERE / "facts.json").read_text(encoding="utf-8"))
+# 페이지에 쓰는 값만 넣는다
+facts = {"rows": all_facts["bean"]["rows"], "dup": all_facts["bean"]["dup"], "chunks": all_facts["day22"]["chunks"],
+         "docs": all_facts["day22"]["document_records"], "cat": all_facts["cat"]["tiny"]}
 page = (HERE / "template.html").read_text(encoding="utf-8")
 assert page.count("/*FACTS*/") == 1
 page = page.replace("/*FACTS*/", json.dumps(facts, ensure_ascii=False, separators=(",", ":")))

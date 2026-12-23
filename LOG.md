@@ -282,3 +282,4 @@
 | 2026-12-21 | agent/20261223 · agent/20261224 | Day48(12/23 ETL & Data Pipeline v4)·Day49(12/24 AI Infrastructure v5) 강사님 강의 HTML을 sync_lecture_html.py로 lecture/index.html에 추가(강사님 Slack DM 원본). make check 통과. 배포는 전날 18:20 자동 배포에 맡김 | main |
 | 2026-12-22 | agent/20261222 · 배포 | Day47 Colab 실습 폴더(Drive 03. 실습/07. Agent/20261222, 비정형 데이터 전처리 문제 노트북) 링크 등록. release 55d4f72 (main 3e1d675, --release, rsync --checksum, docker · Day48 제외). 실제 사이트 확인: 홈·agent·Day47 200, Colab 링크 노출 · /agent/20261223/·/setup/docker/ 404 | 배포 |
 | 2026-12-22 | agent/all · agent/all/data | Agent 20일 종합 허브와 Data Engineering 4일 종합(탭 3개: 데이터 이해 · 가공 흐름 · 결과물, 움직이는 그림) 추가. site.toml [subject_all]로 과목 종합 하위 페이지·공개 여부 지원(public = false라 --release에서 빠짐). 1280·390px, 라이트·다크 확인 | main (공개 전) |
+| 2026-12-23 | agent/all/data · agent/all | 4일 종합을 파이프라인 한 장(SVG, 조각이 흐르며 스테이션에서 변환, 16초 반복, 재생/정지 한 버튼)으로 다시 만듦. 탭 3개·결과물 표·날짜 링크 제거, 허브는 4일 종합 버튼 하나. 1280·390px, 라이트·다크 확인 | main (공개 전) |

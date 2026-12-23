@@ -35,6 +35,10 @@ small = img.resize((img.width // 3, img.height // 3))
 buf = io.BytesIO()
 small.save(buf, "JPEG", quality=72)
 facts["cat"]["jpg"] = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
+tiny = img.crop((60, 0, 360, 300)).resize((48, 48))
+buf = io.BytesIO()
+tiny.save(buf, "JPEG", quality=70)
+facts["cat"]["tiny"] = "data:image/jpeg;base64," + base64.b64encode(buf.getvalue()).decode()
 # 고양이 눈 주변 6×6 픽셀의 실제 RGB
 facts["cat"]["patch_at"] = [150, 110]
 facts["cat"]["patch"] = [[list(img.getpixel((150 + x, 110 + y))) for x in range(6)] for y in range(6)]
