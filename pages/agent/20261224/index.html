@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Day49 · AI Infrastructure · 핵심요약</title>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<style>:root {
+  --color-primary: #142849; --color-heading: #1C2B40; --color-text: #222F44; --color-muted: #52667E;
+  --color-canvas: #F9FBFE; --color-surface: #FFFFFF; --color-soft: #F0F6FD; --color-border: #D8E4F2;
+  --on-primary: #FFFFFF;
+  --in-bg: #E9F3FC; --in-fg: #245C9C;      /* 입력·검색·구성 */
+  --gen-bg: #F1ECFA; --gen-fg: #5B3F8C;    /* 생성 */
+  --out-bg: #E9F5EE; --out-fg: #2E6B45;    /* 확인·승인 */
+  --hum-bg: #FFF3D8; --hum-fg: #7A4F0E;    /* 사람·검증·주의 */
+  --bad-bg: #FBEDE6; --bad-fg: #8A4B2A;    /* 오류·중단 */
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-code: Consolas, "SFMono-Regular", Menlo, "Malgun Gothic", monospace;
+  --radius-card: 1rem; --radius-control: .75rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+    --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C; --on-primary: #0E1626;
+    --in-bg: #1C3352; --in-fg: #A9CDF5; --gen-bg: #2B2342; --gen-fg: #CDB8F2;
+    --out-bg: #183526; --out-fg: #9BD8B2; --hum-bg: #3A2E14; --hum-fg: #F2D28B;
+    --bad-bg: #3A2219; --bad-fg: #F0B79A;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+  --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C; --on-primary: #0E1626;
+  --in-bg: #1C3352; --in-fg: #A9CDF5; --gen-bg: #2B2342; --gen-fg: #CDB8F2;
+  --out-bg: #183526; --out-fg: #9BD8B2; --hum-bg: #3A2E14; --hum-fg: #F2D28B;
+  --bad-bg: #3A2219; --bad-fg: #F0B79A;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-text); font: 400 1rem/1.7 var(--font-body); word-break: keep-all; overflow-wrap: break-word; }
+main { max-width: 64rem; margin-inline: auto; padding: 2.5rem 1.5rem 4.5rem; display: grid; gap: 2.2rem; }
+h1, h2, h3 { color: var(--color-heading); margin: 0; line-height: 1.35; text-wrap: balance; }
+h1 { font-size: clamp(1.75rem, 4vw, 2.3rem); letter-spacing: -.02em; }
+h2 { font-size: 1.45rem; }
+h3 { font-size: 1rem; }
+p { margin: 0; }
+a { color: var(--color-primary); }
+a:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+code { font-family: var(--font-code); font-size: .88em; background: var(--color-soft); color: var(--color-heading); padding: .05rem .35rem; border-radius: .35rem; }
+section { display: grid; gap: 1.1rem; min-width: 0; scroll-margin-top: 1rem; }
+
+/* 머리말 */
+.eyebrow { font-size: .875rem; font-weight: 700; color: var(--color-muted); }
+.head { display: grid; gap: .7rem; }
+.lead { font-size: 1.05rem; max-width: 50rem; }
+.jump { display: flex; flex-wrap: wrap; gap: .4rem .6rem; }
+.jump a { font-size: .88rem; font-weight: 700; text-decoration: none; color: var(--color-heading); border: 1px solid var(--color-border); background: var(--color-surface); border-radius: 999px; padding: .2rem .8rem; }
+.jump a:hover { border-color: var(--color-primary); }
+
+/* 구역: 하나의 덩어리로 구분 */
+.blk { background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 1.25rem; padding: 1.5rem 1.5rem 1.7rem; gap: 1.2rem; }
+.blk-h { display: grid; gap: .55rem; padding-bottom: 1rem; border-bottom: 2px solid var(--color-border); }
+.blk-t { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem .8rem; }
+.no { font: 800 .85rem var(--font-code); color: var(--on-primary); background: var(--color-primary); border-radius: .45rem; padding: .12rem .6rem; }
+.tag { display: inline-block; font-size: .78rem; font-weight: 800; color: var(--color-muted); border: 1px solid var(--color-border); border-radius: 999px; padding: .05rem .6rem; margin-left: .2rem; vertical-align: middle; white-space: nowrap; }
+.def { max-width: 50rem; }
+.def b { color: var(--color-heading); }
+.lesson { border-left: 4px solid var(--color-primary); background: var(--color-surface); border-radius: 0 var(--radius-control) var(--radius-control) 0; padding: .7rem 1rem; font-weight: 700; color: var(--color-heading); }
+.fig { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1.2rem; display: grid; gap: 1rem; min-width: 0; }
+
+/* 흐름도 */
+.flow { display: grid; gap: 1rem; align-items: stretch; }
+.flow.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.flow.n4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.node { position: relative; display: grid; gap: .15rem; align-content: start; text-align: center; color: var(--color-text); border: 2px solid var(--color-border); border-radius: .8rem; padding: .7rem .5rem; background: var(--color-surface); min-width: 0; }
+.node strong { color: var(--color-heading); font-size: .98rem; }
+.node span { font-size: .82rem; color: var(--color-muted); line-height: 1.45; }
+.node code { background: transparent; color: inherit; padding: 0; font-weight: 800; }
+.node:not(:last-child)::after { content: "→"; position: absolute; right: -.9rem; top: 50%; transform: translateY(-50%); color: var(--color-muted); font-weight: 800; z-index: 1; line-height: 1; }
+.node.in { background: var(--in-bg); border-color: var(--in-fg); }
+.node.in strong { color: var(--in-fg); }
+.node.gen { background: var(--gen-bg); border-color: var(--gen-fg); }
+.node.gen strong { color: var(--gen-fg); }
+.node.out { background: var(--out-bg); border-color: var(--out-fg); }
+.node.out strong { color: var(--out-fg); }
+.node.hum { background: var(--hum-bg); border-color: var(--hum-fg); }
+.node.hum strong { color: var(--hum-fg); }
+.node.pri { background: var(--color-primary); border-color: var(--color-primary); }
+.node.pri strong { color: var(--on-primary); }
+.node.pri span { color: var(--on-primary); opacity: .88; }
+
+/* 카드 묶음 */
+.box2, .box3 { display: grid; gap: .6rem; }
+.box2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.box3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.bx { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: .8rem; padding: .75rem .95rem; display: grid; gap: .25rem; align-content: start; min-width: 0; }
+.bx p { font-size: .92rem; }
+.bx b { color: var(--color-heading); }
+.bx.keep { border-left: 4px solid var(--in-fg); }
+.bx.add { border-left: 4px solid var(--out-fg); }
+.bx.warn { border-left: 4px solid var(--hum-fg); }
+.bx.stop { border-left: 4px solid var(--bad-fg); }
+.bx code, .lesson code, .def code { overflow-wrap: anywhere; }
+
+.foot { display: grid; gap: .3rem; font-size: .85rem; color: var(--color-muted); border-top: 1px solid var(--color-border); padding-top: 1rem; }
+
+@media (max-width: 760px) {
+  .flow { gap: 1.15rem; }
+  .flow.n3, .flow.n4, .box2, .box3 { grid-template-columns: 1fr; }
+  .node:not(:last-child)::after { content: "↓"; right: 50%; top: auto; bottom: -1.1rem; transform: translateX(50%); }
+  .blk { padding: 1.1rem 1rem 1.3rem; }
+}
+
+/* Day31·32: 5단 흐름·표·코드·접힘 */
+.flow.n5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.tw { overflow-x: auto; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); }
+.tbl { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tbl th, .tbl td { text-align: left; vertical-align: top; padding: .55rem .85rem; border-bottom: 1px solid var(--color-border); }
+.tbl tbody tr:last-child td { border-bottom: 0; }
+.tbl th { font-size: .82rem; font-weight: 800; color: var(--color-muted); background: var(--color-soft); }
+.tbl b { color: var(--color-heading); }
+.tbl td { overflow-wrap: break-word; }
+.tbl code { overflow-wrap: anywhere; }
+.tbl .nw, .tbl .nw code, .tbl .st { white-space: nowrap; }
+.st { display: inline-block; font: 800 .8rem var(--font-code); border-radius: .4rem; padding: .05rem .45rem; margin-right: .3rem; }
+.st.ok { background: var(--out-bg); color: var(--out-fg); }
+.st.bad { background: var(--bad-bg); color: var(--bad-fg); }
+.st.warn { background: var(--hum-bg); color: var(--hum-fg); }
+pre { margin: 0; font: .86rem/1.6 var(--font-code); color: var(--color-heading); background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 1rem 1.1rem; overflow-x: auto; }
+.note { font-size: .88rem; color: var(--color-muted); }
+.more { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: var(--radius-control); padding: .6rem 1rem; }
+.more summary { cursor: pointer; font-weight: 800; color: var(--color-heading); }
+.more-b { display: grid; gap: .6rem; padding-top: .7rem; font-size: .93rem; }
+@media (max-width: 760px) {
+  .flow.n5 { grid-template-columns: 1fr; }
+  .tbl { min-width: 34rem; }
+  .tbl code { overflow-wrap: normal; }
+}
+.blk > p:not([class]), .blk > p.lead-p { max-width: 50rem; }
+.blk > * { min-width: 0; }
+.lesson, .def, .bx p { overflow-wrap: anywhere; }
+.lesson strong { margin-right: .35rem; }
+.tbl td small { display: block; font-size: .8rem; color: var(--color-muted); }
+.more ul { columns: 2; padding-left: 1.3rem; margin: 0; font-size: .9rem; }
+.more li { margin: .3rem 0; break-inside: avoid; overflow-wrap: anywhere; }
+.more .note { margin-top: .6rem; }
+/* Day47 전처리 흐름 */
+.sm-stage { border: 2px solid var(--color-border); background: var(--color-surface); border-radius: .8rem; padding: .7rem 1rem; display: grid; gap: .15rem; }
+.sm-stage b { color: var(--color-heading); }
+.sm-stage span { font-size: .92rem; color: var(--color-muted); }
+.sm-stage.final { background: var(--color-primary); border-color: var(--color-primary); }
+.sm-stage.final b, .sm-stage.final span { color: var(--on-primary); }
+.sm-down { text-align: center; color: var(--color-muted); font-weight: 800; line-height: 1; }
+.sm-lanes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .6rem; }
+.sm-lane { border: 1px solid var(--color-border); background: var(--color-surface); border-radius: .8rem; padding: .8rem .95rem; display: grid; gap: .5rem; align-content: start; }
+.sm-lane p { font-size: .92rem; }
+.sm-res { border-top: 1px dashed var(--color-border); padding-top: .5rem; font-size: .88rem; line-height: 1.9; }
+.sm-res b { display: block; color: var(--out-fg); }
+.sm-note { font-size: .92rem; }
+.sm-note b { color: var(--color-heading); }
+div.sm-note { padding: .75rem 1rem; border-radius: .75rem; background: var(--hum-bg); color: var(--hum-fg); border: 1px solid var(--color-border); }
+div.sm-note b { color: inherit; }
+/* Day48 교시별 핵심 개념 · 최종 검증 */
+.recap-nav { display: flex; flex-wrap: wrap; gap: .45rem .55rem; }
+.recap-nav a { font-size: .85rem; font-weight: 600; text-decoration: none; padding: .28rem .72rem; border-radius: 999px; background: var(--color-soft); border: 1px solid var(--color-border); color: var(--color-primary); }
+.recap-nav a:hover { border-color: var(--color-primary); }
+.recap-heading { font-size: 1.15rem; color: var(--color-heading); margin-top: .75rem; scroll-margin-top: 4.5rem; }
+.recap-lead { font-size: .92rem; color: var(--color-muted); }
+.recap-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.recap-card { min-width: 0; border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-surface); padding: .95rem 1.05rem; display: grid; gap: .55rem; align-content: start; }
+.recap-card h3 { font-size: 1rem; color: var(--color-heading); padding-bottom: .5rem; border-bottom: 1px solid var(--color-border); }
+.recap-card dl { margin: 0; font-size: .9rem; line-height: 1.65; }
+.recap-card dt { font-weight: 700; color: var(--in-fg); margin-top: .5rem; }
+.recap-card dt:first-child { margin-top: 0; }
+.recap-card dd { margin: .15rem 0 .45rem; overflow-wrap: anywhere; }
+.recap-field { border-top: 1px dashed var(--color-border); padding-top: .55rem; font-size: .86rem; color: var(--color-muted); }
+.recap-field b { color: var(--out-fg); margin-right: .25rem; }
+.recap-steps { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .65rem; }
+.recap-steps > div { border: 1px solid var(--color-border); background: var(--color-surface); padding: .75rem .9rem; border-radius: .75rem; font-size: .9rem; }
+.recap-steps b { display: block; color: var(--color-heading); margin-bottom: .25rem; }
+.recap-focus { border-left: 3px solid var(--color-primary); padding: .75rem 1rem; background: var(--color-soft); border-radius: 0 .65rem .65rem 0; font-size: .92rem; }
+.recap-focus b { color: var(--color-heading); }
+.recap-caption { font-size: .82rem; color: var(--color-muted); }
+/* Day49 Infrastructure 흐름 · 명령 */
+.review-flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .65rem; }
+.review-flow > div { border: 1px solid var(--color-border); border-radius: .75rem; background: var(--color-soft); padding: .85rem .75rem; text-align: center; }
+.review-flow b { display: block; color: var(--color-heading); font-size: .92rem; }
+.review-flow small { display: block; color: var(--color-muted); font-size: .8rem; margin-top: .2rem; }
+.review-iv { vertical-align: middle; display: inline-block; width: 32px; height: 32px; flex: none; }
+.review-flow .review-iv { display: block; margin: 0 auto .45rem; width: 42px; height: 42px; }
+.blk-h .review-iv { margin-left: auto; width: 36px; height: 36px; }
+.review-codes { background: var(--color-soft); color: var(--color-text); border: 1px solid var(--color-border); padding: .95rem 1.05rem; border-radius: .75rem; white-space: pre-wrap; overflow-wrap: anywhere; font-family: var(--font-code); font-size: .86rem; line-height: 1.65; margin: 0; }
+.summary-sub { font-size: 1.05rem; color: var(--color-heading); margin-top: .6rem; }
+@media (max-width: 760px) { .sm-lanes, .recap-grid, .recap-steps { grid-template-columns: 1fr; } .review-flow { grid-template-columns: repeat(2, minmax(0, 1fr)); } .more ul { columns: 1; } }
+</style>
+</head>
+<body>
+<main>
+
+<header class="head">
+  <p class="eyebrow">Day49 · 2026.12.24 · AI Agent 엔지니어링 및 서비스 개발</p>
+  <h1>AI Infrastructure · 핵심요약</h1>
+  <p class="lead">Docker &amp; Cloud Deployment | 11월 27일 완성 Agent · 11월 20일 교육용 DB</p>
+  <nav class="jump" aria-label="구역 이동"><a href="#review-x1">Infrastructure 핵심 개념 및 전체 배포 과정</a><a href="#review-x2">실무 산출물 개요</a></nav>
+</header>
+
+<section class="blk" id="review-x1" aria-labelledby="review-x1-h"><div class="blk-h"><div class="blk-t"><h2 id="review-x1-h">Infrastructure 핵심 개념 및 전체 배포 과정</h2><span class="tag">01</span></div><svg class="review-iv" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round"><path d="M4 34l20-10 20 10-20 10Z" fill="#4387DB" stroke="#173C61" stroke-width="1.9"/><path d="M4 24l20-10 20 10-20 10Z" fill="#9DE9D8" stroke="#173C61" stroke-width="1.9"/><path d="M4 14l20-10 20 10-20 10Z" fill="#FFF0C5" stroke="#173C61" stroke-width="1.9"/></g></svg></div><p class="def">같은 Agent 소스코드로 Local GPU와 AWS CPU 서비스를 구축합니다. 환경 표준화 → DB와 모델 준비 → 안전한 네트워크 배포 → 실제 서비스 검증 → 자원 정리 순서입니다.</p><div class="review-flow"><div><svg class="review-iv" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round"><path fill="#1D63ED" stroke="none" transform="scale(2)" d="M13.983 11.078h2.119a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.119a.185.185 0 0 0-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 0 0 .186-.186V3.574a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185m0 2.716h2.118a.187.187 0 0 0 .186-.186V6.29a.186.186 0 0 0-.186-.185h-2.118a.185.185 0 0 0-.185.185v1.887c0 .102.082.185.185.186m-2.93 0h2.12a.186.186 0 0 0 .184-.186V6.29a.185.185 0 0 0-.185-.185H8.1a.185.185 0 0 0-.185.185v1.887c0 .102.083.185.185.186m-2.964 0h2.119a.186.186 0 0 0 .185-.186V6.29a.185.185 0 0 0-.185-.185H5.136a.186.186 0 0 0-.186.185v1.887c0 .102.084.185.186.186m5.893 2.715h2.118a.186.186 0 0 0 .186-.185V9.006a.186.186 0 0 0-.186-.186h-2.118a.185.185 0 0 0-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 0 0 .184-.185V9.006a.185.185 0 0 0-.184-.186h-2.12a.185.185 0 0 0-.184.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 0 0 .185-.185V9.006a.185.185 0 0 0-.184-.186h-2.12a.186.186 0 0 0-.186.186v1.887c0 .102.084.185.186.185m-2.92 0h2.12a.185.185 0 0 0 .184-.185V9.006a.185.185 0 0 0-.184-.186h-2.12a.185.185 0 0 0-.184.185v1.888c0 .102.082.185.185.185M23.763 9.89c-.065-.051-.672-.51-1.954-.51q-.508.001-1.01.087c-.248-1.7-1.653-2.53-1.716-2.566l-.344-.199l-.226.327c-.284.438-.49.922-.612 1.43c-.23.97-.09 1.882.403 2.661c-.595.332-1.55.413-1.744.42H.751a.75.75 0 0 0-.75.748a11.4 11.4 0 0 0 .692 4.062c.545 1.428 1.355 2.48 2.41 3.124c1.18.723 3.1 1.137 5.275 1.137a15.7 15.7 0 0 0 2.93-.266a12.3 12.3 0 0 0 3.823-1.389a10.5 10.5 0 0 0 2.61-2.136c1.252-1.418 1.998-2.997 2.553-4.4h.221c1.372 0 2.215-.549 2.68-1.009c.309-.293.55-.65.707-1.046l.098-.288Z"/></g></svg><b>Local 개발환경</b><small>Python 3.13 · Docker Desktop · WSL 2</small></div><div><svg class="review-iv" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round"><path d="M2 7h4v33M6 15H3v11h3" fill="none" stroke="#173C61" stroke-width="1.9"/><rect x="11" y="33" width="22" height="4" rx="0" fill="#FFBC53" stroke="#173C61" stroke-width="1.9"/><rect x="6" y="11" width="39" height="23" rx="3" fill="#9DE9D8" stroke="#173C61" stroke-width="1.9"/><path d="M6 14h18l4-3h14M40 34H22l-4-3H6" fill="none" stroke="#168978" stroke-width="1.2"/><circle cx="16" cy="23" r="7.4" fill="#FFF" stroke="#173C61" stroke-width="1.9"/><g transform="rotate(0 16 23)"><path d="M16 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(72 16 23)"><path d="M16 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(144 16 23)"><path d="M16 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(216 16 23)"><path d="M16 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(288 16 23)"><path d="M16 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><circle cx="16" cy="23" r="2.1" fill="#173C61" stroke="none" stroke-width="1.9"/><circle cx="35" cy="23" r="7.4" fill="#FFF" stroke="#173C61" stroke-width="1.9"/><g transform="rotate(0 35 23)"><path d="M35 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(72 35 23)"><path d="M35 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(144 35 23)"><path d="M35 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(216 35 23)"><path d="M35 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><g transform="rotate(288 35 23)"><path d="M35 23q-6-6 0-6l1.2 6Z" fill="#244969" stroke="none" stroke-width="1.9"/></g><circle cx="35" cy="23" r="2.1" fill="#173C61" stroke="none" stroke-width="1.9"/><path d="M17 36v2M26 36v2" fill="none" stroke="#173C61" stroke-width="1.9"/></g></svg><b>Local GPU 배포</b><small>Agent + DB · TLS · Wi-Fi</small></div><div><svg class="review-iv" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round"><g transform="scale(.84)"><path d="M7 10v27c0 10 34 10 34 0V10Z" fill="#B3D9FF" stroke="#173C61" stroke-width="1.9"/><path d="M7 18c0 10 34 10 34 0" fill="none" stroke="#173C61" stroke-width="1.9"/><path d="M7 28c0 10 34 10 34 0" fill="none" stroke="#173C61" stroke-width="1.9"/><ellipse cx="24" cy="10" rx="17" ry="6.5" fill="#E6F2FF" stroke="#173C61" stroke-width="1.9"/><circle cx="34" cy="19" r="1.5" fill="#173C61" stroke="none" stroke-width="1.9"/><circle cx="34" cy="29" r="1.5" fill="#173C61" stroke="none" stroke-width="1.9"/><circle cx="34" cy="39" r="1.5" fill="#173C61" stroke="none" stroke-width="1.9"/></g><g transform="translate(19 17) scale(.64)"><path d="M9 4h20l10 10v30H9Z" fill="#FFF0C5" stroke="#173C61" stroke-width="1.9"/><path d="M29 4v11h10" fill="#B3D9FF" stroke="#173C61" stroke-width="1.9"/><rect x="18" y="5" width="4" height="4" rx="0" fill="#173C61" stroke="none" stroke-width="1.9"/><rect x="22" y="9" width="4" height="4" rx="0" fill="#173C61" stroke="none" stroke-width="1.9"/><rect x="18" y="13" width="4" height="4" rx="0" fill="#173C61" stroke="none" stroke-width="1.9"/><rect x="22" y="17" width="4" height="4" rx="0" fill="#173C61" stroke="none" stroke-width="1.9"/><rect x="18" y="21" width="4" height="4" rx="0" fill="#173C61" stroke="none" stroke-width="1.9"/><rect x="17" y="25" width="10" height="11" rx="2" fill="#FFBC53" stroke="#173C61" stroke-width="1.9"/><path d="M20 32h4" fill="none" stroke="#173C61" stroke-width="1.9"/></g></g></svg><b>DB·계약 전달</b><small>pg_dump · SHA256 · SCP</small></div><div><svg class="review-iv" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round"><path d="M12 37C0 37-1 19 11 18C14 3 34 4 36 20C49 20 49 37 37 37Z" fill="#B3D9FF" stroke="#173C61" stroke-width="1.9"/><path d="M14 18q4-10 13-6" fill="none" stroke="#FFF" stroke-width="2.2"/><g transform="translate(12 16) scale(.57)"><rect x="6" y="4" width="36" height="11" rx="2.8" fill="#FFF" stroke="#173C61" stroke-width="1.9"/><path d="M11 8v3m4-3v3m4-3v3" fill="none" stroke="#173C61" stroke-width="1.6"/><circle cx="36" cy="9.5" r="2.4" fill="#173C61" stroke="none" stroke-width="1.9"/><circle cx="30" cy="9.5" r="1.6" fill="#FFF" stroke="none" stroke-width="1.9"/><rect x="6" y="18" width="36" height="11" rx="2.8" fill="#FFBC53" stroke="#173C61" stroke-width="1.9"/><path d="M11 22v3m4-3v3m4-3v3" fill="none" stroke="#173C61" stroke-width="1.6"/><circle cx="36" cy="23.5" r="2.4" fill="#173C61" stroke="none" stroke-width="1.9"/><circle cx="30" cy="23.5" r="1.6" fill="#FFF" stroke="none" stroke-width="1.9"/><rect x="6" y="32" width="36" height="11" rx="2.8" fill="#FFF" stroke="#173C61" stroke-width="1.9"/><path d="M11 36v3m4-3v3m4-3v3" fill="none" stroke="#173C61" stroke-width="1.6"/><circle cx="36" cy="37.5" r="2.4" fill="#173C61" stroke="none" stroke-width="1.9"/><circle cx="30" cy="37.5" r="1.6" fill="#FFF" stroke="none" stroke-width="1.9"/></g></g></svg><b>AWS CPU 배포</b><small>EC2 · pg_restore · HTTPS · 검증</small></div></div><h3 class="summary-sub">컨테이너 실습에서 기억할 세 가지</h3><p class="def"><b>실행 위치</b>　Git Bash는 내 Windows PC, SSH 접속 후에는 EC2, docker exec로 연 셸은 컨테이너에서 명령을 실행합니다. WSL 2는 Windows에서 Linux 커널을 실행하는 기반입니다.<br><b>파일 작성</b>　컨테이너의 /workspace에서 check_dev.py를 만들고 python check_dev.py로 실행합니다. 23페이지의 파일 생성 명령을 사용한 뒤 24페이지에서 같은 파일을 엽니다.<br><b>저장 방식</b>　Bind Mount는 직접 고른 호스트 경로를 연결하고, Named Volume은 Docker가 관리하는 저장 공간을 이름으로 연결합니다.</p><h3 class="summary-sub">교시별 직접 실습 및 완료 기준</h3><div class="tw"><table class="tbl"><thead><tr><th>교시 · 실습 안내</th><th>직접 수행</th><th>완료 기준</th></tr></thead><tbody><tr><td>1교시 · p.16</td><td>Docker 상태·Image·일회용 Container</td><td>Python 3.13 실제 실행</td></tr><tr><td>2교시 · p.29</td><td>컨테이너에 패키지 설치 → check_dev.py 작성·실행 → VS Code·GPU 확인</td><td>실제 import·OpenCV·FastAPI 확인</td></tr><tr><td>3교시 · p.41</td><td>GPU Agent·DB·모델·TLS</td><td>180개 유효 벡터, cuda:0 Health</td></tr><tr><td>4교시 · p.44</td><td>Local 상호 접속·승인 Agent 호출·DB 백업</td><td>실제 응답·출처, 전달 ZIP, 오전 명세</td></tr><tr><td>5교시 · p.59</td><td>계정·비용·보안 Gate·승인된 비공개 S3 실습</td><td>계정 조건 확인, 객체 비교 및 정리</td></tr><tr><td>6교시 · p.72</td><td>EC2 1대·SG·SSH·SCP·Docker</td><td>실제 SSH, Manifest, Docker Engine</td></tr><tr><td>7교시 · p.80</td><td>CPU Build·DB 복원·TLS·본인 서비스</td><td>180개 유효 벡터, cpu Health</td></tr><tr><td>8교시 · p.83~86, 90</td><td>배포 자동화·상호 접속·운영 검증·정리</td><td>배포 계획과 실제 결과, 영속성, 비용 확인</td></tr></tbody></table></div><p class="sm-note">1~7교시는 공통 실습이며 매 교시 시연 후 직접 수행합니다. 8교시는 공통 필수 실습을 먼저 완료합니다. Basic은 공통만, Intermediate는 본인 서비스의 중지·복구 진단, Advanced는 추가 자원·보안 검증을 수행합니다. 모든 수강생은 승인된 비용·보안 조건, 실제 증거 및 자원 정리 기준을 지킵니다. 미실행은 not_run입니다.</p><h3 class="summary-sub">가. 핵심 기술과 현업 활용</h3><div class="tw"><table class="tbl"><thead><tr><th>개념</th><th>핵심 의미</th><th>현업 적용</th></tr></thead><tbody><tr><td>Infrastructure</td><td>컴퓨팅·저장·네트워크·OS 기반</td><td>AI 학습/추론 및 Agent 운영</td></tr><tr><td>venv / VM / Container</td><td>Python 패키지 분리 / 독립 OS / Kernel 공유 격리</td><td>목적에 따라 개발·서버·배포환경 분리</td></tr><tr><td>Dockerfile / Image / Container</td><td>설계 명세 / 실행 기반 / 실행 인스턴스</td><td>검증된 실행환경 재현</td></tr><tr><td>Compose / Network / Volume</td><td>서비스 정의 / 내부 통신 / 영속 저장</td><td>Agent·DB·모델 캐시 구성</td></tr><tr><td>Bind Mount</td><td>Host 파일을 Container에 연결</td><td>VS Code 개발환경</td></tr><tr><td>CPU / CUDA</td><td>실행 장치 및 호환 PyTorch Build</td><td>Local cuda:0, AWS cpu; 장치 실패를 숨기지 않음</td></tr><tr><td>IP / Port / DNS</td><td>주소 / 서비스 연결 번호 / 이름 해석</td><td>Host 18080 → Agent 8000, db:5432 내부</td></tr><tr><td>TLS / SSH / IAM</td><td>서비스 암호화 / 원격 관리 / Cloud 권한</td><td>인증·인가·최소 권한</td></tr><tr><td>Cloud / IaaS</td><td>네트워크를 통해 자원 이용 / 가상 서버 제공</td><td>EC2에서 OS·Docker·Application 직접 운영</td></tr><tr><td>EC2 / EBS / S3</td><td>컴퓨팅 / 블록 저장 / 객체 저장</td><td>Agent 실행·DB Volume·문서/모델 보관</td></tr><tr><td>Region / AZ / VPC / Subnet</td><td>지역 / 장애 영역 / 가상 네트워크 / 주소 영역</td><td>안전한 네트워크 배치</td></tr><tr><td>pg_dump / pg_restore</td><td>논리 백업 / 복원</td><td>실제 교육용 DB와 180 벡터 전달</td></tr></tbody></table></div><h3 class="summary-sub">나. Cloud 플랫폼 비교 및 보안 원칙</h3><div class="tw"><table class="tbl"><thead><tr><th>기능</th><th>AWS</th><th>GCP</th><th>Azure</th></tr></thead><tbody><tr><td>가상 서버</td><td>EC2</td><td>Compute Engine</td><td>Virtual Machines</td></tr><tr><td>객체 저장소</td><td>S3</td><td>Cloud Storage</td><td>Blob Storage</td></tr><tr><td>관리형 DB</td><td>RDS</td><td>Cloud SQL</td><td>Azure Database for PostgreSQL</td></tr><tr><td>가상 네트워크</td><td>VPC</td><td>VPC</td><td>Virtual Network</td></tr></tbody></table></div><p>CIA: 기밀성·무결성·가용성. 인증은 누구인지, 인가는 무엇을 할 수 있는지 확인합니다. 최소 권한·TLS·Secret 분리·로그·복구를 함께 설계합니다. SG는 접근 IP/Port를 제한할 뿐 사용자 인증을 대신하지 않습니다. DB 5432는 외부에 Publish하지 않습니다.</p><h3 class="summary-sub">다. 오전 구축 순서 · Windows Git Bash</h3><p>VS Code에서 Ctrl+Shift+P → Terminal: Select Default Profile → Git Bash를 선택하고 새 창을 엽니다. 아래 명령은 시연용 ZIP 기준입니다. 실습 ZIP에서는 START.html에 있는 lab.py 명령을 따릅니다.</p><h3>실행 위치를 확인하고 한 단계씩 진행하기</h3><pre class="review-codes"># 강의 시연용 ZIP을 압축 해제한 뒤 Git Bash에서 실행
+cd /c/workspace/report-agent-deployment
+docker pull python:3.13-slim
+MSYS_NO_PATHCONV=1 docker run -dit --name day05-dev \
+  --mount &quot;type=bind,source=$(pwd -W),target=/workspace&quot; \
+  -w /workspace python:3.13-slim bash
+docker exec -it day05-dev bash
+# Container 내부: python --version / python -m pip install -r requirements-dev.txt / pip check
+# VS Code Attach to Running Container → /workspace
+# exit 후 Windows Git Bash로 돌아와 실습 dev Container 종료·삭제
+docker stop day05-dev
+docker rm day05-dev
+python scripts/init_config.py --service-id student-07-local
+# .env LLM_MODEL / OPENAI_API_KEY 입력, LAB_ALLOW_PAID=false
+dc() { MSYS_NO_PATHCONV=1 docker compose -f compose.yaml -f compose.gpu.yaml &quot;$@&quot;; }
+dc config --quiet
+dc build agent
+dc up -d db
+dc ps
+# 새 빈 DB만 schema/seed 실행: NULL 확인
+dc exec -T db psql -U postgres -d report_agent_lab -c &quot;SELECT to_regclass(&#x27;public.reports&#x27;);&quot;
+dc exec -T db psql -U postgres -d report_agent_lab -v ON_ERROR_STOP=1 -f /sql/schema.sql
+dc exec -T db psql -U postgres -d report_agent_lab -v ON_ERROR_STOP=1 -f /sql/seed.sql
+dc run --rm setup scripts/check_environment.py
+dc run --rm setup scripts/prepare_models.py
+dc run --rm setup bootstrap/scripts/index_overviews.py
+dc run --rm setup scripts/init_reader.py
+dc run --rm setup scripts/verify_db.py
+dc exec -T db psql -U postgres -d report_agent_lab -v ON_ERROR_STOP=1 -f /sql/verify.sql
+# Wi-Fi IPv4 및 승인 방화벽 규칙 확인
+read -r -p &quot;Wi-Fi IPv4  &quot; WIFI
+dc run --rm setup scripts/make_tls.py &quot;$WIFI&quot;
+dc up -d agent
+dc ps
+dc logs --tail 50 agent</pre><p>DB 기준: 카테고리 6, 보고서 180, Prompt Version 60. 초기 Seed는 벡터 0/pending 180, 실제 E5 인덱싱 완료 후 벡터·ready·eligible 각각 180. 모든 error_count=0 및 SELECT 전용 Role을 확인합니다. 수치는 기대 기준이며 실제 DB에서 확인해야 합니다.</p><h3 class="summary-sub">라. 오전·오후 전달 · DB 백업</h3><pre class="review-codes">mkdir -p transfer
+dc exec -T db pg_dump -U postgres -d report_agent_lab -Fc --no-owner --no-privileges -f /tmp/report_agent_lab.dump
+dc cp db:/tmp/report_agent_lab.dump transfer/report_agent_lab.dump
+python scripts/export_bundle.py
+# Windows Git Bash에서 경로를 수정하고 아래 명령을 한 줄씩 실행
+KEY=&quot;/c/keys/day05-student-07.pem&quot;
+read -r -p &quot;본인 EC2 공인 IPv4 입력 후 Enter  &quot; EC2_IP
+scp -i &quot;$KEY&quot; transfer/day05_transfer.zip &quot;ubuntu@${EC2_IP}:~/&quot;
+ssh -i &quot;$KEY&quot; &quot;ubuntu@$EC2_IP&quot;</pre><p>model_contract.json의 실제 Revision과 DB dump를 전송합니다. .env, TLS 개인키, SSH 개인키, LLM Key는 전송하지 않습니다. 동일 E5 모델과 passage/query Prefix, 384차원·정규화 계약을 유지해야 합니다.</p><h3 class="summary-sub">마. AWS EC2 생성 및 CPU 배포</h3><div class="tw"><table class="tbl"><thead><tr><th>단계</th><th>확인</th></tr></thead><tbody><tr><td>Account / Credits</td><td>Free Plan·잔액·만료·실제 적격 표시 확인</td></tr><tr><td>EC2 후보</td><td>서울, Ubuntu 24.04 x86-64, m7i-flex.large 2 vCPU/8 GiB, gp3 30 GiB 후보</td></tr><tr><td>Network</td><td>Public Subnet·Internet Gateway 경로·공인 IPv4</td></tr><tr><td>Security Group</td><td>22 소유자 승인 공인 IP / 18080 승인 교육장 공인 IP, DB 5432 금지</td></tr><tr><td>SSH</td><td>본인 PEM·서버 fingerprint 검증</td></tr><tr><td>S3</td><td>비공개 Bucket 개념 시연, 필수 배포에 사용 안 함</td></tr></tbody></table></div><pre class="review-codes"># EC2 Ubuntu Shell
+python3 -m zipfile -e day05_transfer.zip .
+cd report-agent-deployment
+python3 scripts/verify_transfer.py
+bash scripts/install_docker_ubuntu.sh
+python3 scripts/init_config.py --service-id student-07-aws
+# .env 실제 LLM 설정, LAB_ALLOW_PAID=false
+dc(){ sudo docker compose -f compose.yaml -f compose.cpu.yaml &quot;$@&quot;; }
+dc config --quiet
+dc build agent
+dc up -d db
+dc ps
+dc run --rm setup scripts/check_environment.py
+# public.reports가 NULL인 새 DB만 복원
+dc exec -T db psql -U postgres -d report_agent_lab -c &quot;SELECT to_regclass(&#x27;public.reports&#x27;);&quot;
+dc cp transfer/report_agent_lab.dump db:/tmp/report_agent_lab.dump
+dc exec -T db pg_restore -U postgres -d report_agent_lab --no-owner --no-privileges --exit-on-error --single-transaction /tmp/report_agent_lab.dump
+dc run --rm setup scripts/init_reader.py
+dc run --rm setup scripts/verify_db.py
+dc exec -T db psql -U postgres -d report_agent_lab -v ON_ERROR_STOP=1 -f /sql/verify.sql
+dc run --rm setup scripts/prepare_models.py
+read -rp &quot;Public IPv4: &quot; PUBLIC_IP
+dc run --rm setup scripts/make_tls.py &quot;$PUBLIC_IP&quot;
+dc up -d agent
+dc logs --tail 50 agent</pre><h3 class="summary-sub">바. 검증 및 비용·장애 대응</h3><div class="tw"><table class="tbl"><thead><tr><th>구분</th><th>검증 기준</th></tr></thead><tbody><tr><td>/healthz</td><td>실제 서비스 ID / Process 생존</td></tr><tr><td>/health</td><td>실제 eligible_vectors=180 / Local cuda:0, AWS cpu / 설정 확인, LLM 호출 아님</td></tr><tr><td>/api/v1/agent/ask</td><td>승인된 1회 실제 호출, completed·실제 rag_search·출처·validation</td></tr><tr><td>Peer TLS</td><td>공개 인증서 및 SHA256 대조, X-Lab-Token 사용, 검증 비활성화 금지</td></tr><tr><td>재실행</td><td>dc down 후 up, DB Volume 보존과 실제 health 재검사</td></tr><tr><td>오류</td><td>로그 → TCP/IP·TLS·DB·모델·LLM·RAM 원인별 분리</td></tr><tr><td>AWS 종료</td><td>서비스 중지, SG 정리, 본인 EC2 Terminate, EBS·IPv4·S3·Snapshot 잔여 및 Billing 확인</td></tr></tbody></table></div><pre class="review-codes"># Windows Git Bash에서 실제 IP와 공개 인증서, 별도 확인한 fingerprint를 사용
+python scripts/peer_check.py --url https://ACTUAL_IP:18080 --ca peer-cert.pem --fingerprint ACTUAL_SHA256
+# 소유자/강사의 비용 승인 및 LAB_ALLOW_PAID=true 후 --ask 추가</pre><p>2026-12-13 공식 AWS 정책 기준: 신규 고객은 가입 $100 및 추가 활동 최대 $100 크레딧, Free account plan 최대 6개월 또는 크레딧 소진까지. 기존/이전 가입자는 신규 혜택을 보장하지 않습니다. 실제 계정 적격 표시 및 비용 확인 필수. 공인 IPv4 일반 요금 $0.005/시간, EBS·전송 등 별도. 외부 LLM 비용은 AWS와 별개입니다.</p><div class="sm-note"><b>실행 범위:</b> 강의용 참조 구성의 원본·문법·설정 및 일부 도구의 단위 검수 결과와 실제 Docker/DB/CUDA/CPU/LLM/AWS end-to-end 실행은 구분합니다. 실제 수업 PC와 계정에서 검증 후 수행합니다.</div></section><section class="blk" id="review-x2" aria-labelledby="review-x2-h"><div class="blk-h"><div class="blk-t"><h2 id="review-x2-h">실무 산출물 개요</h2><span class="tag">02</span></div><svg class="review-iv" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g stroke-linecap="round" stroke-linejoin="round"><path d="M9 4h20l10 10v30H9Z" fill="#E6F2FF" stroke="#173C61" stroke-width="1.9"/><path d="M29 4v11h10" fill="#B3D9FF" stroke="#173C61" stroke-width="1.9"/><path d="M15 22h18M15 28h18M15 34h11" fill="none" stroke="#173C61" stroke-width="1.9"/></g></svg></div><p class="def">기술 산출물은 실행 가능한 명세와 실제 증거입니다. 사람은 필요한 판단·근거·운영 결과를 두 문서에 기록합니다.</p><div class="tw"><table class="tbl"><thead><tr><th>구분</th><th>산출물</th><th>작성·확인 시점</th></tr></thead><tbody><tr><td>설치 명세</td><td>Dockerfile · requirements.txt · .devcontainer</td><td>개발환경 구축·버전 검증</td></tr><tr><td>배포 명세</td><td>compose.yaml · compose.gpu.yaml · compose.cpu.yaml</td><td>서비스·장치·Network·Volume 정의</td></tr><tr><td>Secret 양식</td><td>.env.example · .dockerignore</td><td>비밀값 제외, 실행 환경에서만 설정</td></tr><tr><td>DB 및 모델</td><td>실제 DB dump · model_contract.json · transfer/manifest.json</td><td>오전 인덱싱 후 백업, 오후 복원 및 검증</td></tr><tr><td>실행 증빙</td><td>실제 peer_check 결과 · 로그 · verify.sql · 자원 측정</td><td>Local/AWS 실행 및 종료 전후</td></tr><tr><td>Excel 기본 문서</td><td>인프라 구성 명세서</td><td>오전 작성·오후 실제 구축값 갱신</td></tr><tr><td>Word 기본 문서</td><td>배포 및 운영 결과보고서</td><td>최종 실제 결과·장애·조치·자원 정리</td></tr></tbody></table></div><p>기본 문서 2종만 작성합니다. IP·Port·자원·Image Digest·Revision·결과·증빙 경로를 기록하되 API Key·비밀번호·실습 Token·개인키를 기재하지 않습니다. 실제로 하지 않은 검증은 not_run으로 남깁니다.</p><h3 class="summary-sub">공식 참고자료 · 2026-12-13 기준</h3><p><a href="https://docs.docker.com/desktop/setup/install/windows-install/" target="_blank" rel="noopener noreferrer">Docker Desktop · Windows 설치</a></p><p><a href="https://docs.docker.com/desktop/features/gpu/" target="_blank" rel="noopener noreferrer">Docker Desktop · Windows GPU</a></p><p><a href="https://docs.docker.com/compose/how-tos/gpu-support/" target="_blank" rel="noopener noreferrer">Docker Compose · GPU 설정</a></p><p><a href="https://code.visualstudio.com/docs/devcontainers/containers" target="_blank" rel="noopener noreferrer">VS Code · Dev Containers</a></p><p><a href="https://pytorch.org/get-started/previous-versions/" target="_blank" rel="noopener noreferrer">PyTorch · 버전별 설치</a></p><p><a href="https://github.com/pgvector/pgvector" target="_blank" rel="noopener noreferrer">pgvector · 공식 Docker 안내</a></p><p><a href="https://hub.docker.com/_/postgres" target="_blank" rel="noopener noreferrer">PostgreSQL · 공식 Image</a></p><p><a href="https://aws.amazon.com/free/free-tier-faqs/" target="_blank" rel="noopener noreferrer">AWS · Free Tier</a></p><p><a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier.html" target="_blank" rel="noopener noreferrer">AWS Billing · Free account plan</a></p><p><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/ec2-free-tier-usage.html" target="_blank" rel="noopener noreferrer">EC2 · Free Tier 적격 유형</a></p><p><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/security-group-rules.html" target="_blank" rel="noopener noreferrer">EC2 · Security Group 규칙</a></p><p><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/configuring-block-public-access-bucket.html" target="_blank" rel="noopener noreferrer">S3 · 공개 접근 차단</a></p><p><a href="https://docs.docker.com/engine/install/ubuntu/" target="_blank" rel="noopener noreferrer">Docker Engine · Ubuntu 설치</a></p><p><a href="https://aws.amazon.com/vpc/pricing/" target="_blank" rel="noopener noreferrer">AWS VPC · IPv4 요금</a></p><p><a href="https://calculator.aws/" target="_blank" rel="noopener noreferrer">AWS · Pricing Calculator</a></p><p><a href="https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/configure-root-volume-delete-on-termination.html" target="_blank" rel="noopener noreferrer">EC2 · 종료 시 EBS 삭제</a></p></section>
+
+<footer class="foot">
+  <p>출처 · 강사님 강의 자료 핵심요약 (2026.12.24)</p>
+</footer>
+
+</main>
+</body>
+</html>

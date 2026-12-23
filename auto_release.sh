@@ -62,7 +62,12 @@ log "다음 수업일 $NEXT · ${DAYS[*]:-수업 없음} · 공개 전: ${HIDDEN
 
 READY=()
 for d in "${DAYS[@]}"; do
-  [[ -f "$WORK/main/public/${d#* }/index.html" ]] && READY+=("$d")
+  p="${d#* }"
+  if [[ -f "$WORK/main/public/$p/index.html" ]]; then
+    READY+=("$d")
+  elif [[ -f "$WORK/main/public/$p/lecture/index.html" ]]; then
+    READY+=("${d%% *} $p/lecture")
+  fi
 done
 if (( ${#READY} == 0 )); then
   log "건너뜀: main에 $NEXT 강의 자료가 아직 없음"
