@@ -290,3 +290,4 @@
 | 2026-12-23 | agent/all/data | 원천 상자 5개에 팝업 추가: 수업에서 쓴 실제 파일 일부(Dry Bean 행 · USGS JSON과 평탄화 열 · nginx HTML과 DOM 본문 · biber PDF 1쪽과 추출 텍스트 · Chelsea 원본과 Resize·Padding) + 특징 한 줄 + 출처. 1280·390px, 라이트·다크 확인 | main (공개 전) |
 | 2026-12-23 | agent/all/data | 실습 대조 검토 반영: OCR을 비교용 점선 갈래로 분리(본문 미포함), 이미지 줄이 DB(image_assets)를 거쳐 CNN으로, Join 상자를 Join · 집계로, 표 팝업을 Iris로. 1280·390px 확인 | main (공개 전) |
 | 2026-12-23 | agent/all/data | OCR 갈래 상자를 그림에서 빼고 PDF 팝업 특징 문구로 설명(스캔 PDF는 OCR, 수업은 인식 비교 연습). 1280px 확인 | main (공개 전) |
+| 2026-12-23 | site.toml | setup/docker · agent/all(Agent 20일 종합 허브 · Data Engineering 4일 종합) public = true로 공개 전환 | main |
