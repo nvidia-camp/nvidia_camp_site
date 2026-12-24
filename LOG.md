@@ -298,3 +298,4 @@
 | 2026-12-23 | cheatsheet/day49-deploy | 수업에 딸린 참고 문서(site.toml day) 지원: 안내서 메뉴 Agent › Day49 › 이름 + Day49 강의 자료 눈 아이콘, Day49 요약·강의 자료 메뉴에 안내서 아이콘(web/icons/guide.svg, 공개 전엔 release에서 빠짐). view.html에 사이트 맨 위로 버튼·복사 아이콘(figcaption 복사 버튼 105개 연결)·site.css 색 맞춤(화면만, 원본·인쇄 그대로). 스냅숏 비교: 바뀐 파일 4개뿐, 본문 글자 1680개 동일 | 검토 중 |
 | 2026-12-24 | cheatsheet/day49-deploy | 실습 안내서 공개 전환(public = true, 사용자 요청) | 완료 |
 | 2026-12-24 | 배포 | release 0c45cd0 (main 52cc289, --release --as-of 2026-12-24, rsync --checksum): Day49 Docker · AWS 배포 실습 안내서 공개, Day49 요약·강의 자료 메뉴에 안내서 아이콘, 홈 참고 문서 칸. 실제 사이트 확인: /cheatsheet/day49-deploy/·view.html·Day49 요약/강의 200, 복사 아이콘 105개·안내서 아이콘 노출 | 배포 |
+| 2026-12-24 | cheatsheet/day49-deploy | 실습 안내서를 새 버전으로 교체: START.html(옛 버전) 삭제 → Day05_Guide.html(practice_assignment 2eb2aca, 원본 그대로). site.css를 새 구조(:root 변수)에 맞게 다시 씀(실행 위치 색 유지), Day49 요약 링크 글자 Day05_Guide.html. 복사 아이콘 157개 연결·클릭 확인, 본문 글자 2162개 원본과 동일 | 완료 |
