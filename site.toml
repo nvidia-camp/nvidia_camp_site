@@ -120,7 +120,7 @@ logo = "docker.png"
 desc = "Docker 개발환경 · GPU/CPU 배포 · EC2 · DB 복원 · 자원 정리 (12/24)"
 subject = "agent"
 day = "agent/20261224"   # 이 수업에 딸린 문서: 메뉴에 Agent › Day49 · 강의 자료 버튼, Day49 메뉴에 이 문서 버튼, 사이트 도구·lecture/site.css 색
-public = false
+public = true
 
 
 # 설치 가이드: pages/setup/<키>/ · group은 과목 키 또는 공통 묶음 이름 · public = false면 --release에서 빠진다
