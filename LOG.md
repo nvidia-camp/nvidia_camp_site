@@ -299,3 +299,4 @@
 | 2026-12-24 | cheatsheet/day49-deploy | 실습 안내서 공개 전환(public = true, 사용자 요청) | 완료 |
 | 2026-12-24 | 배포 | release 0c45cd0 (main 52cc289, --release --as-of 2026-12-24, rsync --checksum): Day49 Docker · AWS 배포 실습 안내서 공개, Day49 요약·강의 자료 메뉴에 안내서 아이콘, 홈 참고 문서 칸. 실제 사이트 확인: /cheatsheet/day49-deploy/·view.html·Day49 요약/강의 200, 복사 아이콘 105개·안내서 아이콘 노출 | 배포 |
 | 2026-12-24 | cheatsheet/day49-deploy | 실습 안내서를 새 버전으로 교체: START.html(옛 버전) 삭제 → Day05_Guide.html(practice_assignment 2eb2aca, 원본 그대로). site.css를 새 구조(:root 변수)에 맞게 다시 씀(실행 위치 색 유지), Day49 요약 링크 글자 Day05_Guide.html. 복사 아이콘 157개 연결·클릭 확인, 본문 글자 2162개 원본과 동일 | 완료 |
+| 2026-12-24 | 배포 | release ad9776b (main 7e5995e, --release --as-of 2026-12-24, rsync --checksum): Day49 실습 안내서 새 버전(Day05_Guide.html) 교체. 실제 사이트 확인: 안내서·view·download·Day49 200, 새 제목 노출·옛 START 문구 없음, 복사 아이콘 157개 | 배포 |
