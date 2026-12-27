@@ -168,15 +168,137 @@
 | 2026-11-17 | setup/docker | Git 가이드처럼 탭 4쪽(기본 · Dockerfile · build · port · volume · compose)으로 다시 씀. 쪽마다 움직이는 그림, 설치는 접힌 토글, 막히면 표 삭제. 명령·출력은 Docker 29에서 실행 확인 | main만 (미공개) |
 | 2026-11-17 | ml/20261023~28 | Colab 실습 폴더 링크 등록 | main |
 | 2026-11-18 | llm/20261118 · 홈 | Day23(2026-11-18) 요약 · 강의 자료 · Colab 폴더 공개 배포 (Docker 제외) | main → 배포 |
-| 2026-11-18 | setup/pgvector | pgvector 설치 안내를 LLM·RAG 과목 참고 문서로 공개 (main 8411906) | 배포 |
-| 2026-11-18 | setup/pgvector | pgvector 가이드 세 쪽(설치 · 실행 · 문제 해결 · 체크리스트)·단계 카드·사진 3장·정상 출력·복사 버튼 공개 (main 88d9198) | 배포 |
-| 2026-11-18 | setup/python-venv | 가상환경 이름을 .gpuenv · .backendenv로 통일해 공개 (main 7131ee6, Day24·Docker 제외) | 배포 |
-| 2026-11-25 | cheatsheet/lang-ecosystem | LLM·RAG 과목 참고 문서에 LangChain 생태계 도식 공개 | 배포 |
-| 2026-11-27 | llm/20261127 | Day30 사전 준비·v1.1 명세서·오전 강의 공개 | deploy |
-| 2026-11-27 | llm/20261127 | 강사 원본 명세서·Basic 완주 안내 두 탭 공개 | deploy |
-| 2026-11-27 | llm/20261127 | Day30 두 문서의 테마·고정 목차·모바일 코드·진행 패널 공개 | deploy |
-| 2026-11-27 | llm/20261127 | Day30 오전 강의 및 보기 링크 복구 | deploy |
-| 2026-11-27 | llm/20261127 | Day30 강사 원본 머리말 요소 복구·번호 탭·두 탭 머리말 높이 맞춤 공개 | deploy |
-| 2026-12-01 | llm/20261201 | Day32 Colab 실습 폴더 링크 배포 | deploy |
-| 2026-12-03 | llm/20261203 | Day34 강의 목차·강의 HTML 공개 | deploy |
-| 2026-12-03 | llm/20261203 | Day34 요약(강사님 핵심요약) 공개 | deploy |
+| 2026-11-18 | setup/pgvector | Day23 pgvector 설치 안내(Windows 11 · PostgreSQL 18.6 · pgvector 0.8.7)를 LLM·RAG 과목 참고 문서로 등록. PostgreSQL 가이드 옆. 인쇄 버튼을 사이트 메뉴 아래로(top 62px) | 배포 |
+| 2026-11-18 | llm/20261119 | Day24 준비: 강의 HTML·강의 목차(8교시 78화면 원문 제목) 추가, 강사님 핵심요약 6구역을 Day23 디자인으로 배치한 요약 초안 | main만 |
+| 2026-11-18 | setup/pgvector | 실제 화면 4장(Slack DM) 추가: 2단계 pg_config 결과(사용자 이름 가림, PROGRA~1 설명) · 3단계 Build Tools 다운로드 · 설치 관리자 준비 · 설치 진행. 누르면 크게 보기 | main만 |
+| 2026-11-18 | setup/pgvector | 단계마다 카드로 구획: 번호 배지·실행 도구 표시, 맨 위 단계 목차, 준비·빌드·DB 활성화·Python 연결·마무리 묶음 띠, 실행 위치 줄 강조. 본문 글자는 그대로(태그 제거 비교 일치). 인쇄 버튼은 머리띠와 함께 스크롤 | main만 |
+| 2026-11-18 | setup/pgvector | 사진은 확신이 필요한 화면 3장만(3단계 다운로드 페이지 · 4단계 시작 메뉴 x64 Native Tools · 8단계 pgAdmin 결과), 잘라서 원래 크기로. CMD 결과(2·4·5·6단계)는 사진 대신 정상 출력 글자 + 확인 줄 강조. 설치 대기·진행 사진 2장 제외 | main만 |
+| 2026-11-18 | setup/pgvector | 명령·SQL·코드 블록 18개에 복사 버튼(정상 출력 상자 4개는 제외). 누르면 복사됨 표시 | main만 |
+| 2026-11-18 | setup/pgvector | 두 쪽으로 나눔: 설치(A·1–8단계) /setup/pgvector/ · 실행(9–12단계) /setup/pgvector/run/. 탭·쪽마다 단계 목차, 1단계 결과표의 단계 안내를 링크로, 설치 쪽 끝에 다음 쪽 안내. 홈 이름 pgvector 설치 안내 → pgvector 가이드. 본문 글자 그대로 | main만 |
+| 2026-11-18 | setup/pgvector | 11단계부터 셋째 쪽으로: 문제 해결 · 체크리스트(/setup/pgvector/check/, 11 오류별 해결 · 12 체크리스트 · 공식 참고 자료). 실행 쪽은 9–10단계, 끝에 다음 쪽 안내. 본문 글자 그대로 | main만 |
+| 2026-11-18 | setup/python-venv | 가상환경 이름을 점으로 시작하게 통일: gpuenv → `.gpuenv`, backendenv → `.backendenv` (`.venv`와 같은 규칙). 명령·폴더 구조·설치 목록 파일 머리말·홈 설명까지 바꿈 | main만 |
+| 2026-11-18 | llm/20261119 | Day24 Colab 실습 폴더 등록(Drive `03. 실습/20261119`, 노트북 01–07 basic). 홈 Day 줄·그날 페이지·강의 보기에 Colab 로고 | main만 |
+| 2026-11-18 | 배포 | 다음 수업일 자료를 전날 18:20에 공개: 사이트 기준일이 18:20부터 다음 수업일(`--as-of`로 지정 가능), 자동 배포 `auto_release.sh` + launchd 매일 18:20 (공개 전 페이지 있으면 중단) | main만 |
+| 2026-11-19 | 전체 | Google Analytics 4(G-9743VJ73E0) 추가: 실제 주소에서만 전송, 공통 값 content_group·page_type·day_label, 이벤트 section_view·toc_open·details_open·site_click(link_type)·theme_toggle·slide_view·lecture_progress. Vercel Analytics 유지, download.html·view.html 제외 | 배포 |
+| 2026-11-19 | 전체 | 구조 개편(refactor/structure → main): 설정 site.toml, CSS·JS·아이콘 web/, 빌드 코드 sitebuild/ 7개 모듈, AGENTS.md·README·Makefile·빌드 검사(sitebuild/check.py). 사이트 결과는 GA 코드 모양 외 동일(바이트 비교). 안 쓰는 파일 7개 삭제 | main (deploy는 18:20 자동 배포에 함께) |
+| 2026-11-19 | 배포 | release 7bfaa5f: 구조 개편 후 첫 배포(내용 같음, GA 코드 모양만). 실제 사이트 확인: Colab 링크 12/12 · GA 전송 204 · /setup/docker/ 404 | 배포 |
+| 2026-11-19 | dl·vision | Colab 실습 폴더 8개 등록(site.toml [colab], Drive `03. 실습/03. DL`·`04. Vision`). Day11-2는 Drive 폴더 이름 20261103(Sequence 노트북) | 배포 |
+| 2026-11-19 | 전체 | 다크 모드 코드(web/theme.js)를 영역별로 나누고 설명 추가. 동작 변경 없음: ego-browser로 6개 페이지 27단계(OS 밝음·어두움, 버튼, 새로고침, 이동, 저장 지움) 상태가 정리 전과 같음, 화면 확인 | 배포 |
+| 2026-11-19 | llm/20261119 | 강의 목차 한눈에 보기(`tree.md`)의 실습 01–08 표기를 `Basic / Intermediate / Advanced` 대신 실제 실습 주제(원본 수집·Parsing·정제·Chunk·검증·Metadata·pgvector·일일프로젝트)로 보완하고 재빌드 | 배포 |
+| 2026-11-19 | 전체 | `강의 목차 한눈에 보기` 실습 띠(`sitebuild/tree.py` `lab_row`)에서 앞 번호(`01 · ` 등)를 제거해 설명만 표시하도록 일괄 수정(23개 페이지 재빌드) | 배포 |
+| 2026-11-19 | 배포 | release e2160f8: Day24 강의 목차 실습 이름·전체 실습 띠 앞 번호 제거 배포 (Docker 제외) | 배포 |
+
+| 2026-11-19 | llm/20261120 | Day25를 Git·Docker 가이드처럼 탭 구조([day_pages])로 재구성: 홈 Day 줄은 기존처럼 [강의 자료]만 두고, /llm/20261120/ 첫 탭은 사전 준비·파일 내려받기 9종(ZIP·SQL 5·Postman 2·requirements.txt), 둘째 탭(/spec/)은 요구사항 명세서 v1.4 | main만 |
+
+| 2026-11-19 | llm/20261120 | ego-browser 점검 반영: 요구사항 명세서(/spec/)와 사전 준비(/20261120/) 모두 라이트 기본 + 다크 모드 전환 지원, 명세서 긴 JSON·표의 데스크톱/모바일(375px) 가로 넘침 제거(532 → 375px), 사전 준비 표 열 폭·줄바꿈 보정 | main만 |
+
+| 2026-11-19 | llm/20261120 · web/nav.css | Day25 사전준비의 bare `nav` 선택자가 `.cn-nav` 폭을 줄여 좌우 여백이 생기던 문제 수정(`.sec-nav` 분리 + `.cn-nav` `width:100%;max-width:none;margin:0`), 헤더·탭·본문 좌측 정렬선 통일 | main만 |
+| 2026-11-19 | llm/20261120 | 사전 준비·요구사항 명세서 탭 통일: 사전 준비의 머리 영역·탭·카드 틀을 명세서와 같게(폭 1180px, 그라데이션 머리, 부제 15px, 카드 시작 위치), 본문 글꼴 `font:` 줄임 표기 → `font-family`로 바꿔 Pretendard 적용, 구역 링크는 카드 안으로, 머리 문구 `2026.11.20 · DAY25 · REQUIREMENTS V1.4`로 통일, 다크 모드 바탕·카드·탭 색 같게. 위쪽 메뉴는 두 탭 모두 `LLM·RAG › Day25 › 탭 이름`. 모바일 카드 위 12px 간격. ego-browser 1440 라이트·다크·375에서 두 탭 위치 일치 | main만 |
+| 2026-11-19 | llm/20261120 | 사전 준비·요구사항 명세서 섹션 구분: 큰 카드 하나 → h2 섹션마다 카드, 섹션을 PART 제목 줄로 묶음(사전 준비 3개, 명세서 4개), 명세서에 PART 바로가기 줄 추가. 본문 글자·태그·속성은 원본과 같음(텍스트 조각 483·1741개 비교, 섹션 묶음만 추가). 1440 라이트·다크·375 확인 | main만 |
+| 2026-11-19 | 전체 요약 · vision/20261106 | 맨 위로 버튼: 강의 요약 27개 페이지 오른쪽 아래에 꺾쇠 + 읽은 만큼 차는 원(web/totop.*, sitebuild/nav.py add_totop). 한 화면쯤 내려가면 나타나고 다크 모드 있는 페이지만 어두운 색. Day25 명세서의 기존 "맨 위로 ↑" 버튼은 이것으로 대체. Day15에 다크 모드 추가(template.html CSS만, style 밖은 원본과 동일·그래프 글자/선 색 포함). 1440 라이트·다크·375, 클릭 시 맨 위 이동 확인 | main만 |
+| 2026-11-19 | llm/20261120 · llm/20261112/practice | 코드 복사 아이콘: `<pre data-copy>`에 복사 아이콘 버튼(web/copy.*, sitebuild/nav.py add_copy), 누르면 체크 표시 1.5초. 대상: Day25 사전 준비 실행 명령 4개(어두운 코드 셀로 변경), 명세서 요청 Body JSON 10개, Day19 오전 실습 터미널 명령 3개. 본문 글자·태그는 원본과 동일(data-copy 표시만 추가) | main만 |
+| 2026-11-19 | vision/20261104·05·09·all | 다크 모드 추가(Day13·14·16·Vision 4일 종합): 페이지 CSS 끝에 auto-dark 블록(색만). Day14·16·종합은 template.html에 넣고 build.py로 다시 생성, Day13은 index.html style에. 네 페이지 모두 style 밖은 원본과 동일. 픽셀 값 칸·히트맵 눈금 같은 데이터 색은 그대로 | main만 |
+| 2026-11-19 | dl·llm/20261110·cheatsheet·setup/pgvector (+vision 재생성) | 다크 모드 없던 공개 페이지 10개에 다크 모드 추가(DL Day10·11-1·11-2, LLM Day17, 치트시트 3, pgvector 가이드 3). Vision 4개도 같은 규칙으로 다시 만듦(진한 면은 그대로, 반투명 흰 면·코드 칩·남색 띠 처리 보완). 모든 페이지 style 밖은 원본과 동일. 이제 강사님 강의 화면(lecture) 말고는 모든 페이지가 다크 모드를 이어 감 | main만 |
+| 2026-11-19 | 전체 · setup/pgvector | 복사 아이콘 통일: 원래 글자 복사 버튼(코드 복사·전체 코드 복사·복사, 30개 페이지 98개)을 숨기고 그 코드 칸에 같은 아이콘(빌드 sitebuild/nav.py link_old_copy_buttons). 아이콘이 원래 버튼을 대신 눌러 복사 방식(줄 번호 빼기·PowerShell/Bash 전환)은 그대로 — 98개 모두 복사 내용이 전과 같음을 확인. pgvector 3쪽: 위 띠(DAY 23 … 설치 안내 + 인쇄/PDF 저장) 삭제, 복사 버튼 만드는 스크립트 대신 data-copy | main만 |
+| 2026-11-19 | cheatsheet · setup | 맨 위로 버튼을 치트시트 3개·설치 가이드 전체에도 추가(강의 요약과 같은 버튼). 이제 홈·과목 목록·강의 슬라이드 화면 말고 모든 페이지(55개)에 있음 | main만 |
+| 2026-11-19 | 배포 | release eec2f62 (main 780f691, --release --as-of 2026-11-20, Docker 제외): Day25 사전 준비·명세서·섹션 카드, 맨 위로 버튼 55쪽, 복사 아이콘 통일, 다크 모드 15쪽 추가, pgvector 위 띠 삭제. 실제 사이트 확인: Day25 3쪽 200 · /setup/docker/ 404 · 홈에서 다크 켜고 Vision·DL·치트시트·pgvector·Day25 이동 시 다크 유지 | 배포 |
+| 2026-11-19 | llm/20261120/spec | 요구사항 명세서에서 PART 4(강의·운영 참고: 9 오전 설명·라이브 시연 설계, 10 구현·운영 제약, 11 단계별 제작물과 추적성, 12 설계 근거, 부록 A) 삭제 + PART 바로가기 링크 삭제 (사용자 요청) | 배포 |
+| 2026-11-20 | llm/20261120/basic | 3번 탭 "Basic 완주 안내" 추가: 강사님 안내서.html을 make_page.py로 변환(본문 텍스트 1622노드·태그 동일 확인). 원본 목차 nav→nav.toc로 범위 좁힘(사이트 메뉴 아래 48px에 고정), 탭 줄·다크 모드·접힌 전체 코드 칸 강조(왼쪽 선·화살표) CSS 추가, 작성자 개인 ChatGPT 링크 3개는 글자만 남김. 1·2번 탭에도 3번 탭 링크 | main만 |
+| 2026-11-20 | llm/20261120/basic | ego lite 점검 후 화면 수정: 원본 목차 줄을 본문 칸에 맞춤(넓은 화면에서 왼쪽 끝에 붙던 것), 탭 줄 아래 간격, 펼친 코드 위 빈 여백 제거, 휴대폰 폭(≤500px)에서 코드 칸 안쪽 여백 축소·줄바꿈 대신 가로 스크롤(20자마다 꺾이던 것). 본문 텍스트 동일 확인 | main만 |
+| 2026-11-20 | llm/20261120/basic | 복사 후 안내 문구("전체 내용을 복사했습니다…" / "자동 복사를 사용할 수 없습니다…") 숨김: 원본 버튼·문구 칸 .code-tools 전체 display:none. 복사는 사이트 아이콘(체크 표시)으로 동작 확인 | main만 |
+| 2026-11-20 | llm/20261120/basic | 위쪽 고정 목차에 지금 보는 절 표시(scrollspy): 해당 절 링크가 채운 알약으로 바뀜(다크 포함), 페이지 끝이면 마지막 절. 목차는 모든 폭에서 한 줄(넘치면 가로 스크롤, 1240px 이하 양 끝 흐림, 지금 절을 가운데로 자동 이동), 휴대폰에서도 고정. 사이트 메뉴 높이를 재서 목차 위치·앵커 이동 여백 맞춤. ego lite 1656·1280·1024·390px 확인 | main만 |
+| 2026-11-20 | llm/20261120 · spec | 1·2번 탭 nav.sec-nav도 3번 탭과 같은 고정 목차 + 지금 보는 절 표시(알약, 한 줄 띠, 좁은 폭 가운데 이동, 휴대폰 고정). CSS·JS만 추가, 본문 텍스트·태그 동일 확인(493·1516 노드). ego lite 1656px·390px 다크 확인 | main만 |
+| 2026-11-20 | 배포 | release 0714ff0 (main cd60a5c, --release --as-of 2026-11-20, Docker 제외): Day25 3번 탭 Basic 완주 안내, 세 탭 고정 목차·지금 보는 절 표시. 실제 사이트 확인: Day25 3쪽 200 · /setup/docker/ 404 · ego lite에서 세 탭 탭 줄 3개·목차 고정(top 48)·현재 절 표시 동작 | 배포 |
+| 2026-11-20 | llm/20261120 · spec · basic | 탭을 바꿔도 위쪽이 움직이지 않게: 3번 탭 머리말을 1·2번과 같은 CSS로(여백 34·제목 33px·부제 15px·그라데이션·테두리), 부제 두 줄을 " · "로 한 줄(사용자 승인), 세 탭 모두 부제 자리를 960px 이하 2줄·480px 이하 3줄로 확보, 3번 탭 탭 줄·목차 띠 간격·높이를 1·2번과 같게. 1920~360px 12개 폭에서 머리말·탭 줄·목차 띠 위치·높이 세 탭 동일, 다크 색 동일 확인. 남은 것: 601~759px에서 사이트 메뉴(cn-nav) 두 줄 꺾임이 탭마다 다름(web/nav.css, 별도) | main만 |
+| 2026-11-20 | 배포 | release 767baae (main 8309761, --release --as-of 2026-11-20, Docker 제외): Day25 세 탭 머리말·탭 줄·목차 띠 위치 통일. 실제 사이트 확인: Day25 3쪽 200 · /setup/docker/ 404 · 1656·390px에서 세 탭 머리말·탭 줄·목차 위치 동일 | 배포 |
+| 2026-11-20 | 공통 web/nav.css | 사이트 메뉴 한 줄(가로 스크롤) 구간을 600px→760px 이하로 넓힘: 601~759px에서 메뉴가 두 줄로 꺾이고 탭마다 꺾임이 달라 Day25 탭 줄이 튀던 것. 10개 페이지 유형×7개 폭에서 메뉴 한 줄·가로 넘침 없음, Day25 세 탭 601~759px 위치 동일 확인 | main만 |
+| 2026-11-20 | 배포 | release 12de2a9 (main 11dc8cc, --release --as-of 2026-11-20, Docker 제외): 사이트 메뉴 한 줄 구간 760px 이하. 변경은 56쪽의 미디어 쿼리 600→760 한 줄뿐. 실제 사이트 확인: 주요 8쪽 200 · /setup/docker/ 404 · 700·744px에서 Day25 세 탭 메뉴 한 줄·탭 줄 위치 동일 | 배포 |
+| 2026-11-20 | llm/20261120/basic | 체크 진행 패널 추가: 1640px 이상은 목차 띠 아래 오른쪽 고정(전체 n/48 막대, 단계 10·Postman 32·완료 기준 6 칸 — 칸 누르면 그 체크로 이동·반짝임, 다음 할 일, 전체 지우기 + 확인 단계), 그보다 좁으면 오른쪽 아래 n/48 버튼으로 펼침(바깥 클릭·Esc 닫힘). 체크 값은 원본 localStorage 그대로(학생 브라우저만). ego lite 1656·1280·390px·다크, 저장·새로고침·지우기 확인 | main만 |
+| 2026-11-20 | 배포 | release 56980de (main 4e3bb5c, --release --as-of 2026-11-20, Docker 제외): Day25 Basic 완주 안내 체크 진행 패널. 실제 사이트 확인: Day25 3쪽 200 · /setup/docker/ 404 · 체크 1개 → 1/48·다음 할 일 갱신, 전체 지우기 → 0/48 | 배포 |
+| 2026-11-20 | llm/20261120/basic | 진행 패널을 창을 꽉 채우지 않아도 옆에 표시: 1100~1651px은 본문 오른쪽만 216px 줄여 패널 자리 확보(왼쪽 끝·머리말·탭 줄·목차 띠 그대로), 1652px 이상은 여백에 표시, 1100px 미만만 오른쪽 아래 버튼. 11개 폭에서 패널-본문 간격 16px·겹침·가로 넘침 없음, 탭 줄·목차 위치 1번 탭과 동일 확인 | main만 |
+| 2026-11-20 | 배포 | release 9c4dddb (main aa014f5, --release --as-of 2026-11-20, Docker 제외): 진행 패널 노트북 폭에서도 옆에 표시. 실제 사이트 확인: Day25 3쪽 200 · /setup/docker/ 404 · 1280·1440px 패널 옆 표시(간격 16px, 넘침 없음) · 1000px 버튼 | 배포 |
+| 2026-11-20 | llm/20261120/basic | 진행 패널을 팝업처럼: 남색 제목 띠(진행 상황·n/48 흰·민트 글씨), 깊은 겹 그림자·옅은 테두리 링, 처음 나타날 때 살짝 올라오는 애니메이션, 체크할 때 테두리 반짝·숫자 튐(움직임 줄이기 설정이면 끔). 1280px·다크·390px 확인 | main만 |
+| 2026-11-20 | 공통 web/theme.css | 메뉴 한 줄 구간 760px 확대에 맞춰 다크 모드 버튼을 메뉴 오른쪽 끝에 붙이는 규칙도 600→760px. 601~760px에서 버튼이 메뉴 스크롤 밖으로 밀리던 것. 700·760px Day25·Vision 아이콘 보임 확인. (참고: 390·600px Day25처럼 메뉴가 긴 페이지는 원래부터 메뉴를 밀어야 버튼이 보임) | main만 |
+| 2026-11-20 | 배포 | release b60f7de (main c43dc1c): Day25 진행 패널 팝업 스타일 + 앞 release에서 Vision 5쪽에 빠졌던 메뉴 760px 규칙 반영. release 2개 뒤 (main 7d3d759): 다크 모드 버튼 메뉴 끝 고정 760px(25쪽). 둘 다 --release --as-of 2026-11-20, Docker 제외. 실제 사이트 확인: 주요 5쪽 200 · /setup/docker/ 404 · 1280px 패널 제목 띠·그림자 · 700px 다크 버튼 보임 | 배포 |
+| 2026-11-20 | 배포·auto_release.sh | release d25ea87 (main 7d3d759): 앞 release(341500c)에서 빠진 다크 버튼 760px 규칙 32쪽 반영 — rsync -a가 크기·수정 시각이 같은 파일을 건너뛴 탓(600→760 길이 같음). 배포본=빌드 diff 0 확인. auto_release.sh·AGENTS.md 배포 순서에 rsync --checksum 추가, DRY_RUN 정상(오늘은 11/23 자료 없어 건너뜀) | 배포 |
+| 2026-11-20 | 공통 web/theme.css | 좁은 화면 다크 모드 버튼이 메뉴 끝에 붙지 않던 원인 수정: nav.css의 .cn-nav [data-tip]{position:relative}가 sticky를 덮어써 처음부터 동작하지 않았음 → 선택자에 [data-tip] 추가. 7개 페이지 × 360~1280px 모두 버튼 보임, 메뉴 밀어도 끝에 고정 확인 | main만 |
+| 2026-11-20 | 배포 | release 5b1c83a (main 1caaae2, --release --as-of 2026-11-20, rsync --checksum, Docker 제외): 좁은 화면 다크 모드 버튼 메뉴 끝 고정(57쪽). 배포본=빌드 diff 0. 실제 사이트: 주요 6쪽 200 · /setup/docker/ 404 · 390·700px Day25 세 탭·Vision에서 버튼 보임 | 배포 |
+| 2026-11-21 | llm/20261123 | Day26(Basic RAG & LangChain) 준비: 강의 HTML(82화면)·강의 목차(도입 2 + 8교시 80화면 원문 제목)·강사님 핵심요약 6구역을 Day24 디자인으로 배치한 요약 페이지 추가. 1280·768·375px 라이트/다크·목차 펼침·강의 iframe·홈 반영 확인 | main만 |
+| 2026-11-21 | llm/20261123 | Day26(11/23) Colab 실습 폴더 링크 등록 (`site.toml [colab]`: 기본필수 01~07 + RAG와 LangChain 기초 문제, 총 8개) | main만 |
+| 2026-11-22 | setup/ai-coding | 상단 도구 탭 로고(`.tabs .lg`)를 감싸는 동그란 테두리 선(`border`) 제거 (5개 페이지: 공통·OpenCode·Claude Code·Codex·agy). 흰색 원 배경은 유지해 선택 탭·다크 모드 가독성 보존 | main만 |
+| 2026-11-22 | 배포 | release 1afe019 (main b29516e, --release, rsync --checksum, Docker 제외): AI 코딩 도구 탭 로고 테두리 선 제거. 실제 사이트 5쪽 200·테두리 제거·/setup/docker/ 404 확인 | 배포 |
+| 2026-11-22 | 공통 web/list.css | 홈·과목 Day 목록에서 창 폭을 줄여도 오른쪽 버튼(`.lk`)이 아래 줄로 떨어지지 않게 구간 분리: ≤880px는 과목 헤더만 위로 올리고 행 2열 유지, ≤680px 날짜 숨김, ≤600px은 `DayNN · 날짜`를 제목 위로 올려 오른쪽 버튼 한 줄 유지 (`1280·820·640·375·360px` 넘침 0px) | main만 |
+| 2026-11-22 | 배포 | release 5b785e7 (main 457bb14, --release, rsync --checksum, Docker 제외): 좁은 화면 Day 목록 오른쪽 버튼 고정(13쪽). 실제 사이트 `/`·`/llm/` 200·새 CSS 반영·`/setup/docker/` 404 확인 | 배포 |
+| 2026-11-22 | 홈·과목 목록 | 목록 디테일 정리: 홈 '· 요약 N일' 및 과목 '요약 n / N일' 표기 제거, `.row` 모서리 곡률(10px) 제거해 가로 구분선과 직각 정렬, 긴 제목 1줄 말줄임(`…` + `title` 툴팁, `요약 준비 중` 배지 보호), 모바일(≤600px) `강의 자료` 버튼 눈 아이콘만 표시, 날짜 구간 통일(>600px 인라인 · ≤600px `DayNN 날짜`). `1280·820·640·375·360px` 라이트/다크 확인 | main만 |
+| 2026-11-22 | 배포 | release b157f39 (main 3735f89, --release, rsync --checksum, Docker 제외): 목록 디테일 정리(13쪽). 실제 사이트 `/`·`/llm/` 200·`v-lbl` 반영·`/setup/docker/` 404 확인 | 배포 |
+| 2026-11-22 | setup/ai-coding | 탭 로고를 코드 서비스 전용 SVG로 교체(5개 페이지 + `assets/logos/`): Claude Code(`claudecode-color.svg` 픽셀 마스코트), Codex(`codex-color.svg` `>_` 마크), agy(`antigravity-color.svg` 벡터), OpenCode 기존 공식 마크 유지 | main만 |
+| 2026-11-22 | 배포 | release c7ddf42 (main aeea5fb, --release, rsync --checksum, Docker 제외): AI 코딩 도구 탭 코드 서비스 전용 SVG 로고 교체(5쪽). 실제 사이트 5쪽 200·SVG 5/5·PNG 0·`/setup/docker/` 404 확인 | 배포 |
+| 2026-11-22 | 공통 web/list.css | 100일 일정 `--cell-past`(OT·평가 등 페이지 없는 지난 일정) 색상 조정: 라이트 `#C5D3E7`→`#52667E`(`--muted` 슬레이트 네이비), 다크 `#33476B`→`#5E7699`. 미래 빈 칸과 구분되면서 튀지 않게 완료 의도 표현 | main만 |
+| 2026-11-22 | 배포 | release 1301a11 (main f188bff, --release, rsync --checksum, Docker 제외): 100일 일정 `--cell-past` 색상 조정(13쪽). 실제 사이트 `/` 200(`#52667E`·`#5E7699`)·`/setup/docker/` 404 확인 | 배포 |
+| 2026-11-22 | 공통 DESIGN·list·tree | 라운딩 4단계 기준(독립 카드 16px · 내부/버튼 12/8px · 직선 사이 행 0 · 배지/알약 999px)을 `DESIGN.md`에 명문화하고, 공통 CSS 튀는 수치 통일(`.sum-empty` 14→16px, `.lt-cd` 14→12px, `.lt-res a` 10→8px, `.lt-box[open]>summary` 하단 직각) | main만 |
+| 2026-11-23 | llm/20261124 | Day27 Query Optimization & Reranking 요약(핵심요약 6구역)·강의 목차(83화면)·강의 HTML 준비 | main만 |
+| 2026-11-24 | llm/20261124 | Day27 Colab 실습 폴더 링크 등록(`site.toml [colab]`): 데이터 흐름 노트북 00·02~07 + 문제 노트북 | main만 |
+| 2026-11-23 | llm/20261125 | Day28 RAG Evaluation & Debugging 요약 6구역·강의 목차 8교시 68화면·강의 HTML 추가. 오프라인 예시, make check와 1280·768·375px 라이트·다크, 목차·강의 이동 확인 | main만 |
+| 2026-11-24 | llm/20261124 | Day27 Colab 실습 폴더 링크 공개 (release f81b8fd, main 03629b8 · Day23~26 Slack 링크 포함, Day28·docker 제외) | 배포 |
+| 2026-11-24 | llm/20261124 | Day27 강의 자료 Slack 링크 공개(시트 동기화, release 3e2fcfb · main 8986052, Day28·docker 제외) | 배포 |
+| 2026-11-24 | llm/20261125 | Day28 Colab 실습 폴더 링크 등록(노트북 02~07·문제 1개, Drive 03. 실습/05. LLM RAG/20261125, Colab T4에서 06·07 live 확인) | main만 |
+| 2026-11-25 | cheatsheet/lang-ecosystem | 클릭 가능한 LangChain 생태계 도식을 LLM·RAG 과목 참고 문서에 추가 | main |
+| 2026-11-25 | cheatsheet/lang-ecosystem | 화살표를 제거하고 카드 설명에 실행·추적 관계를 명시 | main |
+| 2026-11-25 | cheatsheet/lang-ecosystem | 카드 제목의 밑줄 제거 | main |
+| 2026-11-25 | cheatsheet/lang-ecosystem | LangSmith를 그룹 제목으로 올려 플랫폼 기능의 소속을 표시 | main |
+| 2026-11-25 | cheatsheet/lang-ecosystem | 준비물·도구·결과를 비교하는 작업별 도식으로 재구성 | main |
+| 2026-11-25 | cheatsheet/lang-ecosystem | 문서 검색 에이전트의 구성과 배포·추적·평가 연결을 중심으로 도식 재구성 | main |
+| 2026-11-25 | llm/20261126 | Day29 AI Agent Fundamentals & Tool Calling 요약·강의 목차·강의 HTML 추가 | main |
+| 2026-11-25 | llm/20261126 | 강의 목차에서 화면 번호 표시 제거 | main |
+| 2026-11-25 | cheatsheet/lang-ecosystem | 역할 색(만드는 부분 파랑·LangSmith 초록·사람 노랑)과 무늬 없는 바탕으로 배색 정리, 에이전트 상자 빈 공간 제거 | main |
+| 2026-11-26 | llm/20261126 | Day29 Colab 실습 폴더 링크 등록 | main |
+| 2026-11-27 | llm/20261127 | Day30 사전 준비·v1.1 명세서·오전 강의·실습 파일 추가 | main |
+| 2026-11-27 | llm/20261127 | 강사 원본 명세서와 Basic 완주 안내를 내부 탭으로 배치 | main |
+| 2026-11-27 | llm/20261127 | Day25의 라이트·다크, 정렬된 머리말·탭, 고정 목차, 코드 복사·모바일 폭, 완주 진행 패널 적용 | main |
+| 2026-11-27 | llm/20261127 | 오전 강의 원본과 홈·프로젝트 문서의 강의 자료 보기 복구 | main |
+| 2026-11-27 | llm/20261127 | 강사 원본 머리말 요소(상단 줄·칩·바로가기)를 남색 머리말 안으로 복구, 번호 탭·강의 링크 Day25와 통일, 넓은 화면 두 탭 머리말 높이 맞춤 | main |
+| 2026-11-29 | llm/20261130 | Day31 FastAPI & LangChain Integration 요약·강의 목차·강의 HTML 추가 (실습 mentor 코드 Stub 주입 실측) | main |
+| 2026-11-29 | llm/20261125·20261126·20261127 | 시트의 Day28·29·30 Slack 강의 자료 링크를 lectures.json에 동기화 | main |
+| 2026-11-29 | llm/20261130 | Day31 Colab 실습 폴더 링크 등록 (기본 02·04·05·06) | main |
+| 2026-11-30 | llm/20261130 | 강의 HTML을 강사님 새 배포본으로 교체 (화면 50→53, 시각화 보강)하고 강의 목차에 새 화면 3개 반영 | main |
+| 2026-11-30 | llm/20261130 | 시트의 Day31 Slack 강의 자료 링크를 lectures.json에 동기화 | main |
+| 2026-11-30 | llm/20261201 | Day32 LangChain Agent & Tool Control 강의 목차 8교시 52화면·강의 HTML 추가, 요약 구성안 1차 초안(요약은 준비 중) | main |
+| 2026-11-30 | llm/20261201 | Day32 요약 7구역 추가 (실습 mentor 코드 Stub 주입 실측), 모바일 표 가로 스크롤 | main |
+| 2026-12-01 | llm/20261201 | Day32 Colab 기본 노트북 02~06 Drive 폴더 링크 등록 | main |
+| 2026-12-01 | llm/20261202 | Day33 AI Agent Service Integration 강의 목차 8교시 58화면·강의 HTML 추가, 요약 구성안 1차 초안(요약은 준비 중) | main |
+| 2026-12-01 | llm/20261202 | Day33 요약 9구역 추가 (실습 참조 화면 사진 1장에 번호 설명, 가상 응답·TestClient 실측) | main |
+| 2026-12-01 | llm/20261202 | Day33 Colab 통합 노트북(CPU) Drive 폴더 링크 등록 | main |
+| 2026-12-03 | llm/20261203 | Day34 AI Agent Engineering Review & Team Project Management 강의 목차 12교시 83화면·강의 HTML 추가(요약은 준비 중) | main |
+| 2026-12-03 | llm/20261203 | Day34 요약 12구역 추가 (강사님 강의 HTML 핵심요약을 본문 글자 그대로 옮김, 텍스트 노드 대조) | main |
+| 2026-12-17 | agent/20261218 | Day45 Data Acquisition & Collection 강의 HTML 추가(목차·요약은 준비 중, 오전 진로 특강 HTML은 보류) · 학습 자료 시트 동기화 | main |
+| 2026-12-17 | agent/20261218~22 · 홈 | Day45~47 강의 목차(강의 HTML DATA.scenes 원문 제목)·Day46~47 강의 HTML 추가 · 팀 프로젝트 과목은 Day 줄 대신 기간 한 줄(site.toml project = true) | main |
+| 2026-12-17 | agent/20261218~22 · 빌드 | Day45~47 요약(강사님 강의 HTML 핵심요약 본문 글자 그대로, 텍스트 노드 대조) · main 빌드는 날짜와 상관없이 준비된 과목·Day를 홈에 모두 보임(deploy는 그대로) | main |
+| 2026-12-17 | cheatsheet/career · agent 참고 | 12/18 오전 진로 특강 HTML을 Agent 과목 참고 문서로 등록(강의 HTML 화면 그대로, 직접 그린 career.svg) | main |
+| 2026-12-18 | setup/datasets · 홈 | 데이터셋 찾기 · 다운로드 3탭 가이드(공통 흐름 · Kaggle Netflix · Hugging Face IMDB)를 개발 환경 묶음에 추가. ego lite 실제 화면 캡처 9장(프로필 제거·번호 주석·클릭 확대), 하단 코드 한 줄 참고, 직접 그린 dataset.svg. make check 및 1280·768·375px 라이트·다크 확인 | main |
+| 2026-12-18 | setup/datasets | 공통 흐름 탭에 Git 가이드 방식 4단계 모션 그래픽(Kaggle ZIP 묶음 / Hugging Face split 선택 전환, 단계 1~4·자동 재생) 추가 및 3개 탭 전체 de-ai-writing 기준 문체·용어 정리(em-dash 제거, 정면 서술, 원어 괄호 병기 통일). 1280·768·375px 라이트·다크 확인 | main |
+| 2026-12-18 | setup/datasets · 홈 | 홈·가이드 제목을 'Kaggle · Hugging Face'로 변경하고 4번 탭 'License'(미니 3카드: CC 약자 4개 · 자주 보이는 6가지 표 · 두 사례와 README 출처 예시) 추가. 1~3탭에 License 탭 링크 연결, make check 및 1280·768·375px 라이트·다크 확인 | main |
+| 2026-12-18 | 배포 | release f10c263 (main 0028706, --release --as-of 2026-12-21, rsync --checksum, docker · Day47 제외): Kaggle · Hugging Face 4탭 가이드 및 다음 수업일 Day46(2026-12-21 Structured Data Processing) 요약·강의 HTML 공개. 실제 사이트 확인: 홈·datasets 4쪽·Day46 2쪽 200 · /setup/docker/·/agent/20261222/ 404 | 배포 |
+| 2026-12-21 | agent/20261221 · 배포 | Day46 Colab 실습 폴더(Drive 03. 실습/07. Agent/20261221, 정형 데이터 전처리 pandas 문제 노트북) 링크 등록. release 7b2d27f (main 9d09edd, --release, rsync --checksum, docker · Day47 제외). 실제 사이트 확인: 홈·agent·Day46 200, Colab 링크 노출 · /agent/20261222/·/setup/docker/ 404 | 배포 |
+| 2026-12-21 | agent/20261223 · agent/20261224 | Day48(12/23 ETL & Data Pipeline v4)·Day49(12/24 AI Infrastructure v5) 강사님 강의 HTML을 sync_lecture_html.py로 lecture/index.html에 추가(강사님 Slack DM 원본). make check 통과. 배포는 전날 18:20 자동 배포에 맡김 | main |
+| 2026-12-22 | agent/20261222 · 배포 | Day47 Colab 실습 폴더(Drive 03. 실습/07. Agent/20261222, 비정형 데이터 전처리 문제 노트북) 링크 등록. release 55d4f72 (main 3e1d675, --release, rsync --checksum, docker · Day48 제외). 실제 사이트 확인: 홈·agent·Day47 200, Colab 링크 노출 · /agent/20261223/·/setup/docker/ 404 | 배포 |
+| 2026-12-22 | agent/all · agent/all/data | Agent 20일 종합 허브와 Data Engineering 4일 종합(탭 3개: 데이터 이해 · 가공 흐름 · 결과물, 움직이는 그림) 추가. site.toml [subject_all]로 과목 종합 하위 페이지·공개 여부 지원(public = false라 --release에서 빠짐). 1280·390px, 라이트·다크 확인 | main (공개 전) |
+| 2026-12-23 | agent/all/data · agent/all | 4일 종합을 파이프라인 한 장(SVG, 조각이 흐르며 스테이션에서 변환, 16초 반복, 재생/정지 한 버튼)으로 다시 만듦. 탭 3개·결과물 표·날짜 링크 제거, 허브는 4일 종합 버튼 하나. 1280·390px, 라이트·다크 확인 | main (공개 전) |
+| 2026-12-23 | agent/20261223 · agent/20261224 · auto_release.sh | Day48(12/23 ETL & Data Pipeline)·Day49(12/24 AI Infrastructure) 강의 목차(tree.md, DATA.scenes 원문)와 핵심요약(build_summaries.py, SUMMARY_HTML 텍스트 노드 원문 대조) 추가. auto_release.sh가 lecture/index.html만 있어도 배포하도록 보완. make check 및 1280·390px 라이트·다크 확인 | main |
+| 2026-12-23 | 배포 | release b7f0467 (main e4f5303, --release --as-of 2026-12-23, rsync --checksum, docker · agent/all · Day49 제외): Day48 ETL & Data Pipeline 요약·강의 목차·강의 HTML 공개. 실제 사이트 확인: 홈·agent·Day48 요약/강의 200 · /setup/docker/·/agent/20261224/·/agent/data/ 404 | 배포 |
+| 2026-12-23 | agent/all/data | 4일 종합을 날짜 없는 아키텍처 한 장으로 다시 만듦: 원천 → ETL Pipeline(Extract 수집기·raw/ · Transform 정형·문서·이미지 · Load PostgreSQL+pgvector) → DNN·Agent·CNN, 조각이 상자를 지나며 변환, 공통 줄(원본 보존·Manifest·Quality Gate·Idempotency). 1280·390px, 라이트·다크 확인 | main (공개 전) |
+| 2026-12-23 | agent/all/data | 4일 종합 원천을 형태별(CSV·Excel · JSON · HTML · PDF · 이미지)로 나누고 수집 방식은 수집기 안으로. HTML(DOM 본문 추출)과 PDF(Parsing·OCR)를 따로 처리해 Chunking에서 합류, JSON은 평탄화 뒤 Join에서 합류. 1280·390px, 라이트·다크 확인 | main (공개 전) |
+| 2026-12-23 | agent/all/data | 원천 상자 5개에 팝업 추가: 수업에서 쓴 실제 파일 일부(Dry Bean 행 · USGS JSON과 평탄화 열 · nginx HTML과 DOM 본문 · biber PDF 1쪽과 추출 텍스트 · Chelsea 원본과 Resize·Padding) + 특징 한 줄 + 출처. 1280·390px, 라이트·다크 확인 | main (공개 전) |
+| 2026-12-23 | agent/all/data | 실습 대조 검토 반영: OCR을 비교용 점선 갈래로 분리(본문 미포함), 이미지 줄이 DB(image_assets)를 거쳐 CNN으로, Join 상자를 Join · 집계로, 표 팝업을 Iris로. 1280·390px 확인 | main (공개 전) |
+| 2026-12-23 | agent/all/data | OCR 갈래 상자를 그림에서 빼고 PDF 팝업 특징 문구로 설명(스캔 PDF는 OCR, 수업은 인식 비교 연습). 1280px 확인 | main (공개 전) |
+| 2026-12-23 | site.toml | setup/docker · agent/all(Agent 20일 종합 허브 · Data Engineering 4일 종합) public = true로 공개 전환 | main |
+| 2026-12-23 | 배포 | release ee63122 (main 3433494, --release --as-of 2026-12-23, rsync --checksum, Day49 제외): Docker 가이드 · Agent 20일 종합 허브 · Data Engineering 4일 종합 공개. 실제 사이트 확인: 홈·/agent/·/agent/data/·/setup/docker/·Day48 200, /agent/20261224/ 404, 4일 종합 그림·팝업 동작 | 배포 |
+| 2026-12-23 | agent/20261224 | Day49 요약 제목·h1에서 "· 핵심요약" 제거 (사용자 요청) | 완료 |
+| 2026-12-23 | 배포 | release 48d65de · 4ee9bcc (auto_release.sh FORCE_TIME=1, 사용자 요청으로 18:20 전 수동 실행): Day49 요약·강의 HTML 공개, 이어서 제목 "· 핵심요약" 제거 반영. 실제 사이트 확인: /agent/20261224/·lecture/ 200, 제목 "Day49 · AI Infrastructure" | 배포 |
+| 2026-12-23 | cheatsheet/day49-deploy | 참고 문서에 public 설정 추가(public = false면 --release에서 페이지·링크 제외, check.py가 검사). Day49 실습 안내서(START.html 멘티용 원본)를 Agent 과목 참고 문서로 main에 추가(public = false), Day49 요약 START.html 문장에 링크. release 빌드에 없음·main 빌드에 있음 확인 | 검토 중 |
+| 2026-12-23 | cheatsheet/day49-deploy | 수업에 딸린 참고 문서(site.toml day) 지원: 안내서 메뉴 Agent › Day49 › 이름 + Day49 강의 자료 눈 아이콘, Day49 요약·강의 자료 메뉴에 안내서 아이콘(web/icons/guide.svg, 공개 전엔 release에서 빠짐). view.html에 사이트 맨 위로 버튼·복사 아이콘(figcaption 복사 버튼 105개 연결)·site.css 색 맞춤(화면만, 원본·인쇄 그대로). 스냅숏 비교: 바뀐 파일 4개뿐, 본문 글자 1680개 동일 | 검토 중 |
+| 2026-12-24 | cheatsheet/day49-deploy | 실습 안내서 공개 전환(public = true, 사용자 요청) | 완료 |
+| 2026-12-24 | 배포 | release 0c45cd0 (main 52cc289, --release --as-of 2026-12-24, rsync --checksum): Day49 Docker · AWS 배포 실습 안내서 공개, Day49 요약·강의 자료 메뉴에 안내서 아이콘, 홈 참고 문서 칸. 실제 사이트 확인: /cheatsheet/day49-deploy/·view.html·Day49 요약/강의 200, 복사 아이콘 105개·안내서 아이콘 노출 | 배포 |
+| 2026-12-24 | cheatsheet/day49-deploy | 실습 안내서를 새 버전으로 교체: START.html(옛 버전) 삭제 → Day05_Guide.html(practice_assignment 2eb2aca, 원본 그대로). site.css를 새 구조(:root 변수)에 맞게 다시 씀(실행 위치 색 유지), Day49 요약 링크 글자 Day05_Guide.html. 복사 아이콘 157개 연결·클릭 확인, 본문 글자 2162개 원본과 동일 | 완료 |
+| 2026-12-24 | 배포 | release ad9776b (main 7e5995e, --release --as-of 2026-12-24, rsync --checksum): Day49 실습 안내서 새 버전(Day05_Guide.html) 교체. 실제 사이트 확인: 안내서·view·download·Day49 200, 새 제목 노출·옛 START 문구 없음, 복사 아이콘 157개 | 배포 |
+| 2026-12-27 | cheatsheet/day49-deploy | 실습 안내서를 튜터님 Slack 공유본(03_자유_톡방 12/24, Drive day05_v11.zip의 Day05_Guide.html, 원본 그대로)으로 교체: 오후 AWS·EC2 → 보고서 앱·Docker 이전과 인계·일일 프로젝트·짝 PC 검증. site.toml 메뉴 이름 "Docker 배포·인계 실습 안내서"·설명 갱신(주소 유지). 본문 글자 9992개 원본과 동일, 복사 버튼 108개, 390px 가로 넘침 없음 | 완료 |
+| 2026-12-27 | 배포 | release (main 738d6fc, --release --as-of 2026-12-27, rsync --checksum): Day49 실습 안내서를 튜터님 Slack 공유본(v11 Day05_Guide.html)으로 교체, 메뉴 이름 "Docker 배포·인계 실습 안내서" | 배포 |
