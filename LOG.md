@@ -314,3 +314,4 @@
 | 2026-12-28 | 배포 | release (main 4a9cf85, --release --as-of 2026-12-28, rsync --checksum): Day50 AI Core · 인공신경망 요약·강의 목차·강의 HTML 공개 (사용자 요청 수업 당일 수동 배포, 12/24~27 자동 배포는 main에 자료가 없어 건너뜀) | 배포 |
 | 2026-12-28 | 배포 | release (main 5e92cd5, --release --as-of 2026-12-28, rsync --checksum): Day50 요약 제목에서 Day 06 v6 표기 제거 | 배포 |
 | 2026-12-28 | 배포 | release (main e599236, --release --as-of 2026-12-28, rsync --checksum): Day50 강의 자료 화면 회차 표기 DAY 06 → DAY 50 | 배포 |
+| 2026-12-28 | 배포 | release (main af5c23b, --release --as-of 2026-12-28, rsync --checksum): Day50 Colab 문제 노트북 폴더 링크 공개(홈·요약·강의 화면 Colab 버튼) | 배포 |
