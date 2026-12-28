@@ -52,6 +52,9 @@ for ymd, day, date, title in DAYS:
     top = re.fullmatch(r'<small>(.*?)</small><h1>(.*?)</h1><p>(.*?)</p>', head, flags=re.S)
     assert top, head[:200]
     h1, lead = top.group(2), top.group(3)
+    # 강사님 자료의 회차 표기(예: "Day 06 v6 · ")는 사이트의 Day 번호와 달라 뺀다 (사용자 요청 2026-12-28)
+    h1 = re.sub(r'^Day \d+(?: v\d+)? · ', '', h1)
+    assert not re.search(r'Day \d', h1), h1
 
     parts = re.split(r'<h2>(.*?)</h2>', '<h2>' + rest)[1:]
     sections, titles = [], []
@@ -113,5 +116,5 @@ for ymd, day, date, title in DAYS:
     want = texts(re.sub(r'<h2>(\d+교시)\u3000(.+?)</h2>', r'<h2>\2</h2><span>\1</span>', '<h2>' + rest))
     got = texts(body)
     assert want == got, (ymd, next(((x, y) for x, y in zip(want, got) if x != y), (len(want), len(got))))
-    assert texts(f'<h1>{h1}</h1><p>{lead}</p>') == texts(f'<h1>{top.group(2)}</h1><p>{top.group(3)}</p>')
+    assert texts(f'<p>{lead}</p>') == texts(f'<p>{top.group(3)}</p>')
     print(f'{day} ok: 텍스트 노드 {len(got)}개 원문과 동일, 교시 {len(titles)}개')
