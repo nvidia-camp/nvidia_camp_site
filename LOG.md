@@ -305,3 +305,4 @@
 | 2026-12-28 | 배포 | release 4c0103c (main 4a9cf85, --release --as-of 2026-12-28, rsync --checksum): Day50 AI Core · 인공신경망 요약·강의 목차·강의 HTML 공개(수업 당일 수동 배포). 실제 사이트 확인: /agent/20261228/·lecture/·Day49·홈 200, 홈에 Day50 노출 | 배포 |
 | 2026-12-28 | agent/20261228 | 요약 제목에서 강사님 회차 표기 "Day 06 v6 · " 제거 → "뉴런에서 잔차 신경망까지" (사용자 요청). 홈·요약 페이지 반영, make check 통과 | 완료 |
 | 2026-12-28 | agent/20261228/lecture · sitebuild | 강의 자료 화면(view.html·제목·받기 파일 이름)에서 강사님 회차 표기 DAY 06/Day 06 → DAY 50/Day50 (sitebuild/content.py relabel_day, 20261228부터). 폴더·파일 이름(Day06/mentee 등)과 download.html 원본은 그대로. make snapshot/compare로 Day50 강의 화면 2개 파일만 바뀐 것 확인, make check 통과 (사용자 요청) | 완료 |
+| 2026-12-28 | agent/20261228 | Day50 Colab 문제 노트북 폴더 링크 등록(site.toml [colab], Drive 03. 실습/07. Agent/20261228). 노트북 19문제·구역별 그림 8장, 로컬 빈 폴더 실행 오류 0·Colab 화면에서 그림 표시 확인. 홈·요약·강의 화면에 Colab 버튼 노출, make check 통과 | main |
