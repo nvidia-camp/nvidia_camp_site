@@ -1,6 +1,7 @@
 # Agent Day 요약 페이지 (Day50~, 강사님 v6 형식): 강의 HTML 안의 핵심요약(SUMMARY_HTML)을 본문 글자 그대로 옮기고,
 # 감싸는 태그·class만 사이트 양식으로 바꾼다. v6 형식은 교시별 h2 + 질문 p + details + 쪽별 article 구조다.
 # 이전 형식(Day45~49)은 build_summaries.py. 실행: python3 build_summaries_v6.py
+import html
 import json
 import re
 from html.parser import HTMLParser
@@ -32,7 +33,7 @@ def texts(h):
     return p.out
 
 DAYS = [
-    ('20261228', 'Day50', '2026.12.28', 'AI Core · 인공신경망'),
+    ('20261228', 'Day50', '2026.12.28', 'ML & DNN'),
 ]
 EXTRA_V6 = """
 /* Day50~ (v6 형식) 쪽별 카드 */
@@ -55,6 +56,8 @@ for ymd, day, date, title in DAYS:
     # 강사님 자료의 회차 표기(예: "Day 06 v6 · ")는 사이트의 Day 번호와 달라 뺀다 (사용자 요청 2026-12-28)
     h1 = re.sub(r'^Day \d+(?: v\d+)? · ', '', h1)
     assert not re.search(r'Day \d', h1), h1
+    # 페이지 제목(홈 카드에도 쓰임)은 DAYS의 제목을 쓴다. Day50은 강의 표지의 "ML & DNN" (사용자 지정 2026-12-28)
+    h1 = html.escape(title, quote=False)
 
     parts = re.split(r'<h2>(.*?)</h2>', '<h2>' + rest)[1:]
     sections, titles = [], []
@@ -82,7 +85,7 @@ for ymd, day, date, title in DAYS:
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{day} · {title}</title>
+<title>{day} · {h1}</title>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
 <style>{CSS.strip()}
 {EXTRA.strip()}
