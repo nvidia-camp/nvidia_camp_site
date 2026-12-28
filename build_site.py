@@ -122,7 +122,8 @@ def main():
             crumbs.append((f'Day{d["n"]}', f'{d["key"]}/{d["ymd"]}/'))
         here = "강의 자료" if d["src"] or d["tree"] else f'Day{d["n"]} 강의 자료'
         copy_lecture(d["lecture"], f'{d["key"]}/{d["ymd"]}/lecture', nav_html(3, crumbs, here=here, lecture=d["link"], on_lecture=True, colab=d["colab"],
-                                                                         guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ())))
+                                                                         guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ())),
+                     day=(d["n"], d["ymd"]))
 
     print("과목")
     for key, ds in subjects:

@@ -61,15 +61,29 @@ def download_name(text):
     return f"{name}.html"
 
 
-def copy_lecture(src, dest, nav, tools=False):
+# 강사님 강의 HTML의 회차 표기(예: "DAY 06", "Day 06 v6")는 사이트의 Day 번호와 달라 화면용(view.html·제목)에서만 바꾼다.
+# 띄어 쓴 표기만 바꾸고 "Day06/mentee", "day06.local.env" 같은 실제 폴더·파일 이름은 그대로 둔다. download.html은 원본 그대로.
+# 이 날짜부터 적용 (사용자 요청 2026-12-28, Day50부터)
+RELABEL_FROM = "20261228"
+
+
+def relabel_day(text, n):
+    """'DAY 06' → 'DAY 50', 'Day 06' → 'Day50' (n: 사이트 Day 번호 문자열)"""
+    text = re.sub(r"\bDAY 0?\d{1,2}\b", f"DAY {n}", text)
+    return re.sub(r"\bDay 0?\d{1,2}\b", f"Day{n}", text)
+
+
+def copy_lecture(src, dest, nav, tools=False, day=None):
     """강사님 강의 HTML: 원본은 손대지 않고 download.html로 두고(받기용), 글꼴만 Pretendard로 바꾼 view.html을 사이트 메뉴 아래 화면 전체에 띄운다.
     (강의 HTML은 자체 고정 머리·아래 막대가 있어 메뉴를 끼워 넣으면 겹친다)
+    day: (사이트 Day 번호, 날짜 폴더). RELABEL_FROM 이후 날짜면 화면용에서 강사님 회차 표기를 사이트 Day 번호로 바꾼다.
     tools: 스크롤 문서(실습 안내서 등)면 view.html에도 사이트의 맨 위로 버튼·복사 아이콘을 단다.
            src 폴더에 site.css가 있으면 화면용 색 맞춤으로 <head> 끝에 붙인다(인쇄는 원본 색)."""
     original = (src / "index.html").read_text(encoding="utf-8")
-    m = re.search(r"<title>(.*?)</title>", original, re.S)
+    shown = relabel_day(original, day[0]) if day and day[1][:8] >= RELABEL_FROM else original
+    m = re.search(r"<title>(.*?)</title>", shown, re.S)
     title = m.group(1).strip() if m else "강의 자료"
-    link = (f'<a class="cn-ico cn-dl" href="download.html" download="{html.escape(download_name(original))}" '
+    link = (f'<a class="cn-ico cn-dl" href="download.html" download="{html.escape(download_name(shown))}" '
             f'data-tip="HTML 파일 하나로 받기 (인터넷 없이 열림)" aria-label="HTML 파일 하나로 받기">{ICON_DL}</a>')
     page = f"""<!doctype html>
 <html lang="ko">
@@ -88,7 +102,7 @@ def copy_lecture(src, dest, nav, tools=False):
     out.mkdir(parents=True, exist_ok=True)
     (out / "index.html").write_text(page, encoding="utf-8")
     (out / "download.html").write_text(original, encoding="utf-8")   # 받기용: 강의 원본 그대로
-    view = unify_fonts(original, dest, lecture=True)   # 사이트 화면용: 본문만 Pretendard(96%)
+    view = unify_fonts(shown, dest, lecture=True)   # 사이트 화면용: 본문만 Pretendard(96%)
     if tools:
         css = src / "site.css"
         if css.exists():
