@@ -311,3 +311,4 @@
 | 2026-12-24 | 배포 | release ad9776b (main 7e5995e, --release --as-of 2026-12-24, rsync --checksum): Day49 실습 안내서 새 버전(Day05_Guide.html) 교체. 실제 사이트 확인: 안내서·view·download·Day49 200, 새 제목 노출·옛 START 문구 없음, 복사 아이콘 157개 | 배포 |
 | 2026-12-27 | cheatsheet/day49-deploy | 실습 안내서를 튜터님 Slack 공유본(03_자유_톡방 12/24, Drive day05_v11.zip의 Day05_Guide.html, 원본 그대로)으로 교체: 오후 AWS·EC2 → 보고서 앱·Docker 이전과 인계·일일 프로젝트·짝 PC 검증. site.toml 메뉴 이름 "Docker 배포·인계 실습 안내서"·설명 갱신(주소 유지). 본문 글자 9992개 원본과 동일, 복사 버튼 108개, 390px 가로 넘침 없음 | 완료 |
 | 2026-12-27 | 배포 | release (main 738d6fc, --release --as-of 2026-12-27, rsync --checksum): Day49 실습 안내서를 튜터님 Slack 공유본(v11 Day05_Guide.html)으로 교체, 메뉴 이름 "Docker 배포·인계 실습 안내서" | 배포 |
+| 2026-12-28 | 배포 | release (main 4a9cf85, --release --as-of 2026-12-28, rsync --checksum): Day50 AI Core · 인공신경망 요약·강의 목차·강의 HTML 공개 (사용자 요청 수업 당일 수동 배포, 12/24~27 자동 배포는 main에 자료가 없어 건너뜀) | 배포 |
