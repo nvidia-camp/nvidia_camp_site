@@ -37,11 +37,16 @@ def texts(h):
 DAYS = [
     ('20261228', 'Day50', '2026.12.28', 'ML & DNN'),
     ('20261229', 'Day51', '2026.12.29', 'CNN & Vision'),
+    ('20261230', 'Day52', '2026.12.30', 'Sequence & Agent'),
 ]
 EXTRA_V6 = """
 /* Day50~ (v6 형식) 쪽별 카드 */
 .recap-card p { font-size: .92rem; }
 .recap-card small { display: block; font-size: .86rem; color: var(--color-muted); border-top: 1px dashed var(--color-border); padding-top: .5rem; }
+"""
+EXTRA_SHEET = """
+/* Day52~ 표 안 TODO 번호 */
+.id30 { font-family: var(--font-code); font-size: .86em; color: var(--color-heading); }
 """
 
 for ymd, day, date, title in DAYS:
@@ -80,19 +85,23 @@ for ymd, day, date, title in DAYS:
         body = (body.replace('<p class="definition">', '<p class="def">')
                     .replace('<div class="table-wrap">', '<div class="tw">')
                     .replace('<table class="compact-table">', '<table class="tbl">')
-                    .replace('<div class="summary-note">', '<div class="sm-note">'))
+                    .replace('<div class="summary-note">', '<div class="sm-note">')
+                    .replace('<details class="review-sources">', '<details class="more">'))
         body = re.sub(
             r'<table class="compact-table scope28">(.*?)</table>',
             r'<div class="tw"><table class="tbl">\1</table></div>',
             body,
             flags=re.S,
         )
+        if '<details class="more">' in body:
+            body = re.sub(r'<details class="more">(<summary>.*?</summary>)', r'<details class="more">\1<div class="more-b">', body)
+            body = body.replace('</details>', '</div></details>')
         left = set(re.findall(r'class="([^"]+)"', body)) - {
-            'blk', 'blk-h', 'blk-t', 'tag', 'def', 'tw', 'tbl', 'summary-sub', 'sm-note'}
+            'blk', 'blk-h', 'blk-t', 'tag', 'def', 'tw', 'tbl', 'summary-sub', 'sm-note', 'more', 'more-b', 'id30'}
         assert not left, (ymd, left)
         titles = re.findall(r'<h2 id="([\w-]+)-h">(.*?)</h2>', body)
         jump = ''.join(f'<a href="#{i}">{t}</a>' for i, t in titles)
-        extra_style = ''
+        extra_style = '\n' + EXTRA_SHEET.strip() if 'id30' in body else ''
 
         # 검증: 원본 핵심요약 본문과 페이지 본문의 글자(텍스트 노드 순서)가 같은지.
         # 구역 번호는 제목 뒤로 옮겼으므로 build_summaries.py와 같은 방식으로 분리 비교한다.
