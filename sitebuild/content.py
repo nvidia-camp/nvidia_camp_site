@@ -4,7 +4,7 @@ import posixpath
 import re
 import shutil
 
-from .config import FILES, HERE, HIDDEN_CHEATSHEETS, ICON_DL, PUBLIC, RELEASE, SETUP
+from .config import FILES, HERE, HIDDEN_CHEATSHEETS, ICON_DL, PUBLIC, RELEASE, SETUP, web
 from .fonts import unify_fonts
 from .nav import ANALYTICS, DOWNLOAD_MARK, THEME_MARK, add_copy, add_theme, add_totop, link_old_copy_buttons
 
@@ -73,6 +73,21 @@ def relabel_day(text, n):
     return re.sub(r"\bDay 0?\d{1,2}\b", f"Day{n}", text)
 
 
+# 강의 HTML에 base64로 들어 있는 첨부(실습 ZIP). 이보다 크면 화면용에서 비우고 버튼을 누를 때 download.html에서 읽는다.
+KIT_LIMIT = 5_000_000
+KIT_BLOCK = re.compile(r'<script type="application/octet-stream" id="([^"]+)">([^<]*)</script>')
+
+
+def defer_kit(view):
+    """큰 첨부를 view.html에서 비우고 web/lecture-kit.js를 붙인다. 첨부가 없거나 작으면 그대로 둔다."""
+    m = KIT_BLOCK.search(view)
+    if not m or len(m.group(2)) < KIT_LIMIT:
+        return view
+    assert "function downloadKit()" in view and "function toast(" in view, "첨부 받기 함수가 없음"
+    slot = f'<script type="application/octet-stream" id="{m.group(1)}" data-kit></script>'
+    return view[:m.start()] + slot + f"<script>\n{web('lecture-kit.js')}</script>" + view[m.end():]
+
+
 def copy_lecture(src, dest, nav, tools=False, day=None):
     """강사님 강의 HTML: 원본은 손대지 않고 download.html로 두고(받기용), 글꼴만 Pretendard로 바꾼 view.html을 사이트 메뉴 아래 화면 전체에 띄운다.
     (강의 HTML은 자체 고정 머리·아래 막대가 있어 메뉴를 끼워 넣으면 겹친다)
@@ -110,7 +125,7 @@ def copy_lecture(src, dest, nav, tools=False, day=None):
             view, n = re.subn(r"</head>", lambda m: block + "</head>", view, count=1, flags=re.I)
             assert n == 1, f"<head> 없음: {src}"
         view = add_totop(add_copy(link_old_copy_buttons(view)), False)
-    (out / "view.html").write_text(view, encoding="utf-8")
+    (out / "view.html").write_text(defer_kit(view), encoding="utf-8")
     print(f"  /{dest}/ ← {src.relative_to(HERE)} (download.html 원본 + view.html 글꼴만 Pretendard)")
 
 
