@@ -314,3 +314,4 @@
 | 2026-12-29 | 홈 · agent · sitebuild | 1학기와 대칭으로 맞추기 위해 2학기 전체 로드맵 페이지(/agent/)와 홈 버튼·트랙 상단 메뉴 링크 제거 (사용자 요청). make check(HTML 226개)·내부 링크 915개(0 broken) 확인 | main |
 | 2026-12-29 | 배포 | release 4df7df3 (main 154df3b, --release --as-of 2026-12-29, rsync --checksum): 2학기 전체 로드맵 제거 반영. 실제 사이트 확인: /·/agent/ai-core/·/agent/infra/·/agent/data/ 200(로드맵 문구 없음), /agent/ 404 | 배포 |
 | 2026-12-29 | agent/20261229 | Day51 Colab 문제 노트북 폴더 링크 등록(site.toml [colab], Drive 03. 실습/07. Agent/20261229, anyoneWithLink·MD5 일치 확인). 홈·트랙(/agent/ai-core/)·요약·강의 화면에 Colab 버튼 노출, make check 통과 | main |
+| 2026-12-29 | 배포 | release 1b3e18a (main 88be997, --release --as-of 2026-12-29, rsync --checksum): Day51 Colab 문제 노트북 링크 공개. 실제 사이트 확인: /·/agent/ai-core/·/agent/20261229/·lecture/ 200, Colab 버튼·링크 노출 | 배포 |
