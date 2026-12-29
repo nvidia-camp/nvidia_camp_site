@@ -114,9 +114,6 @@ a.cell:hover{transform:scale(1.3)}
 .part-s2 .part-badge{background:var(--accent-soft);color:var(--accent);border-color:transparent}
 .part-head strong{font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--heading)}
 .part-desc{font-size:13px;color:var(--muted)}
-.part-all{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;color:var(--accent);padding:4px 10px;border-radius:8px;background:var(--accent-soft);transition:background .15s}
-.part-all:hover{background:var(--soft)}
-.part-all svg{width:14px;height:14px}
 .shelf+.part-head{margin-top:24px}
 .chapter+.part-head{margin-top:20px}
 .part-head+.chapter{border-top:0}

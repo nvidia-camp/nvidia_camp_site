@@ -270,12 +270,11 @@ def tree_day_page(d):
     return list_page(f'Day{d["n"]} {title} · {SITE_NAME}', body, nav, up="../../")
 
 
-def _part_header(sem, show_roadmap=False):
+def _part_header(sem):
     if sem == 2:
-        roadmap = f'<a class="part-all" href="agent/">2학기 전체 로드맵 {ICON_ARROW}</a>' if show_roadmap else ""
-        return (f'<div class="part-head part-s2"><div class="part-l">'
-                f'<span class="part-badge">2학기</span><strong>AI 시스템 엔지니어링</strong>'
-                f'<span class="part-desc">Data · Infra · AI Core · Agent 트랙</span></div>{roadmap}</div>')
+        return ('<div class="part-head part-s2"><div class="part-l">'
+                '<span class="part-badge">2학기</span><strong>AI 시스템 엔지니어링</strong>'
+                '<span class="part-desc">Data · Infra · AI Core · Agent 트랙</span></div></div>')
     return ('<div class="part-head"><div class="part-l">'
             '<span class="part-badge">1학기</span><strong>AI 기초 ~ LLM·RAG</strong>'
             '<span class="part-desc">Python · ML · DL · Vision · LLM·RAG · 1차 프로젝트</span></div></div>')
@@ -305,7 +304,7 @@ def home_page(days, units, today):
     parts, prev_sem = [], None
     for u in reversed(units):
         if has_sem2 and u["semester"] != prev_sem:
-            parts.append(_part_header(u["semester"], show_roadmap=has_all("agent")))
+            parts.append(_part_header(u["semester"]))
             prev_sem = u["semester"]
         parts.append(chapter_block(u, ""))
     chapters = "".join(parts)
@@ -337,6 +336,5 @@ def subject_page(key, ds):
 
 def track_page(unit):
     """2학기 트랙 전용 날짜 카드 목록 페이지 (예: /agent/ai-core/)"""
-    crumbs = [("2학기 전체", f'{unit["subject_key"]}/')] if has_all(unit["subject_key"]) else []
-    nav = nav_html(2, crumbs, here=unit["short"])
+    nav = nav_html(2, [], here=unit["short"])
     return list_page(f'{unit["short"]} · {SITE_NAME}', chapter_block(unit, "../../", link_head=False), nav, up="../../")

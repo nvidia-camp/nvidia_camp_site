@@ -44,7 +44,7 @@
   (전날 18:20 공개, auto_release.sh). 특정 날짜 기준으로 만들려면 `--as-of YYYY-MM-DD`.
 """
 import shutil
-from sitebuild.config import CHEATSHEET_DAY, CHEATSHEETS, DAY_GUIDES, DAY_PAGES, DAY_SUBPAGES, HERE, LECTURES, PAGES, PUBLIC, RELEASE, SETUP, SETUP_PAGES, SUBJECT_ALL, SUBJECTS, TODAY, has_all, setup_items
+from sitebuild.config import CHEATSHEET_DAY, CHEATSHEETS, DAY_GUIDES, DAY_PAGES, DAY_SUBPAGES, HERE, LECTURES, PAGES, PUBLIC, RELEASE, SETUP, SETUP_PAGES, SUBJECT_ALL, SUBJECTS, TODAY, TRACKS_BY_SUBJECT, has_all, setup_items
 from sitebuild.tree import day_top
 from sitebuild.data import read_days
 from sitebuild.fonts import FONT_WARNINGS, write_lecture_font_css
@@ -127,10 +127,12 @@ def main():
     for key, ds in subjects:
         src = PAGES / key / "all"
         if has_all(key):
-            label = "2학기 전체 로드맵" if key == "agent" else f'{ds[0]["short"]} {len(ds)}일 종합'
-            copy_page(src, key, nav_html(1, [], here=label), totop=True)
+            label = f'{ds[0]["short"]} {len(ds)}일 종합'
+            if key not in TRACKS_BY_SUBJECT:
+                copy_page(src, key, nav_html(1, [], here=label), totop=True)
             for sub, name in SUBJECT_ALL.get(key, (True, []))[1]:   # 종합 아래 하위 페이지 (예: 4일 묶음 종합)
-                copy_page(src / sub, f"{key}/{sub}", nav_html(2, [(label, f"{key}/")], here=name), totop=True)
+                crumbs = [] if key in TRACKS_BY_SUBJECT else [(label, f"{key}/")]
+                copy_page(src / sub, f"{key}/{sub}", nav_html(2, crumbs, here=name), totop=True)
         else:
             (PUBLIC / key).mkdir(parents=True, exist_ok=True)
             (PUBLIC / key / "index.html").write_text(subject_page(key, ds), encoding="utf-8")
