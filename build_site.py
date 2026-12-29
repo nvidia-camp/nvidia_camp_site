@@ -50,7 +50,7 @@ from sitebuild.data import read_days
 from sitebuild.fonts import FONT_WARNINGS, write_lecture_font_css
 from sitebuild.nav import add_totop, nav_html
 from sitebuild.content import copy_lecture, copy_page
-from sitebuild.listing import home_page, subject_page, tree_day_page
+from sitebuild.listing import build_units, home_page, subject_page, track_page, tree_day_page
 
 # auto_release.sh가 이 파일을 import해서 LECTURES·SETUP·read_days를 쓴다 (이름을 바꾸지 말 것)
 __all__ = ["LECTURES", "SETUP", "read_days", "main"]
@@ -65,15 +65,13 @@ def main():
     shutil.copytree(HERE / "assets" / "fonts", PUBLIC / "fonts")   # 홈·과목 목록의 Pretendard(OFL)
     write_lecture_font_css()
 
-    # 과목별로 묶기: 수업이 시작된 과목은 홈에 모두 보이고, 과목 페이지는 요약이 있는 과목만 만든다
-    started, subjects = [], []
+    # 과목·트랙별로 묶기: 수업이 시작된 단위는 홈에 보이고, 과목·트랙 페이지는 요약/목차가 있는 단위만 만든다
+    started, track_pages = build_units(days, today)
+    subjects = []
     for name, (key, _) in SUBJECTS.items():
         ds = [d for d in days if d["subject"] == name]
         if not key or not ds:
             continue
-        # main(미리보기)은 확인용이라 자료가 준비된 과목이면 시작 전이어도 홈에 보인다. deploy는 시작한 과목만
-        if ds[0]["date"] <= today or (not RELEASE and any(d["src"] or d["tree"] or d["lecture"] for d in ds)):
-            started.append((key, ds))
         if any(d["src"] or d["tree"] for d in ds) or has_all(key):
             subjects.append((key, ds))
 
@@ -84,7 +82,7 @@ def main():
         nxt = (f'Day{made[i+1]["n"]}', f'{made[i+1]["key"]}/{made[i+1]["ymd"]}/') if i + 1 < len(made) else None
         tabs = DAY_PAGES.get(f'{d["key"]}/{d["ymd"]}')
         if not tabs:
-            nav = nav_html(2, [(d["short"], f'{d["key"]}/')], here=f'Day{d["n"]}',
+            nav = nav_html(2, [(d["crumb_name"], d["crumb_path"])], here=f'Day{d["n"]}',
                            prev=prev, next_=nxt, lecture=d["link"], colab=d["colab"], view="lecture/" if d["lecture"] else None,
                            guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ()))
             copy_page(d["src"], f'{d["key"]}/{d["ymd"]}', nav, top=day_top(d) if d["tree"] else "", totop=True)
@@ -95,14 +93,14 @@ def main():
                 t_next = (tabs[j + 1][1], paths[j + 1]) if j + 1 < len(tabs) else nxt
                 view = ("../lecture/" if sub else "lecture/") if d["lecture"] else None
                 # 탭을 오가도 위쪽 메뉴 모양이 같도록 모든 탭이 '과목 › DayNN › 탭 이름'을 쓴다
-                nav = nav_html(3 if sub else 2, [(d["short"], f'{d["key"]}/'), (f'Day{d["n"]}', paths[0])],
+                nav = nav_html(3 if sub else 2, [(d["crumb_name"], d["crumb_path"]), (f'Day{d["n"]}', paths[0])],
                                here=label, prev=t_prev, next_=t_next, lecture=d["link"], colab=d["colab"], view=view,
                                guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ()))
                 copy_page(d["src"] / sub if sub else d["src"], paths[j].rstrip("/"), nav,
                           top=day_top(d) if not sub and d["tree"] else "", totop=True)
         for sub, label in DAY_SUBPAGES.get(f'{d["key"]}/{d["ymd"]}', []):
             copy_page(d["src"] / sub, f'{d["key"]}/{d["ymd"]}/{sub}',
-                      nav_html(3, [(d["short"], f'{d["key"]}/'), (f'Day{d["n"]}', f'{d["key"]}/{d["ymd"]}/')], here=label), totop=True)
+                      nav_html(3, [(d["crumb_name"], d["crumb_path"]), (f'Day{d["n"]}', f'{d["key"]}/{d["ymd"]}/')], here=label), totop=True)
 
     print("강의 목차 (요약 전)")
     for d in days:
@@ -117,7 +115,7 @@ def main():
     for d in days:
         if not d["lecture"]:
             continue
-        crumbs = [(d["short"], f'{d["key"]}/')]
+        crumbs = [(d["crumb_name"], d["crumb_path"])]
         if d["src"] or d["tree"]:
             crumbs.append((f'Day{d["n"]}', f'{d["key"]}/{d["ymd"]}/'))
         here = "강의 자료" if d["src"] or d["tree"] else f'Day{d["n"]} 강의 자료'
@@ -125,11 +123,11 @@ def main():
                                                                          guides=DAY_GUIDES.get(f'{d["key"]}/{d["ymd"]}', ())),
                      day=(d["n"], d["ymd"]))
 
-    print("과목")
+    print("과목 · 트랙")
     for key, ds in subjects:
         src = PAGES / key / "all"
         if has_all(key):
-            label = f'{ds[0]["short"]} {len(ds)}일 종합'
+            label = "2학기 전체 로드맵" if key == "agent" else f'{ds[0]["short"]} {len(ds)}일 종합'
             copy_page(src, key, nav_html(1, [], here=label), totop=True)
             for sub, name in SUBJECT_ALL.get(key, (True, []))[1]:   # 종합 아래 하위 페이지 (예: 4일 묶음 종합)
                 copy_page(src / sub, f"{key}/{sub}", nav_html(2, [(label, f"{key}/")], here=name), totop=True)
@@ -137,14 +135,19 @@ def main():
             (PUBLIC / key).mkdir(parents=True, exist_ok=True)
             (PUBLIC / key / "index.html").write_text(subject_page(key, ds), encoding="utf-8")
             print(f"  /{key}/ ← 날짜 카드 목록")
+    for unit in track_pages:
+        dest = unit["href"].rstrip("/")
+        (PUBLIC / dest).mkdir(parents=True, exist_ok=True)
+        (PUBLIC / dest / "index.html").write_text(track_page(unit), encoding="utf-8")
+        print(f"  /{dest}/ ← 트랙 날짜 카드 목록 ({unit['short']})")
 
     print("치트시트")
     for k, (name, *_) in CHEATSHEETS.items():
         src = PAGES / "cheatsheet" / k
         if not (src / "index.html").exists() and (src / "lecture" / "index.html").exists():   # 강의 HTML 참고 자료 (진로 특강)
             day = next((d for d in days if f'{d["key"]}/{d["ymd"]}' == CHEATSHEET_DAY.get(k)), None)
-            if day:   # 수업에 딸린 문서: 과목 › DayNN › 문서 이름, 오른쪽에 그날 강의 자료 버튼
-                crumbs = [(day["short"], f'{day["key"]}/')]
+            if day:   # 수업에 딸린 문서: 트랙·과목 › DayNN › 문서 이름, 오른쪽에 그날 강의 자료 버튼
+                crumbs = [(day["crumb_name"], day["crumb_path"])]
                 if day["src"] or day["tree"]:
                     crumbs.append((f'Day{day["n"]}', f'{day["key"]}/{day["ymd"]}/'))
                 view = f'../../{day["key"]}/{day["ymd"]}/lecture/' if day["lecture"] else None

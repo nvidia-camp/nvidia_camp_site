@@ -57,12 +57,54 @@ short = "NCA-GenL"
 sheet_name = "AI Agent 엔지니어링 및 서비스 개발"
 path = "agent"
 short = "Agent"
+semester = 2
 
 [[subjects]]
 sheet_name = "AI Agent End-to-End 종합 프로젝트"
 path = "agent-project"
 project = true   # 팀 프로젝트: Day 줄·요약을 만들지 않고 기간만 보인다
 short = "Agent 프로젝트"
+semester = 2
+
+# 한 과목 안에 여러 실무 트랙이 있는 경우(2학기): 페이지 URL(/agent/YYYYMMDD/)은 유지하고 홈·타임라인·커버·메뉴만 트랙별로 나눠 보인다
+[[tracks]]
+subject = "agent"
+id = "data"
+short = "Data Engineering"
+tl_short = "Data"
+name = "데이터 수집 · 정형 · 비정형 · ETL"
+start = "2026-12-18"
+end = "2026-12-23"
+all_path = "agent/data/"
+all_title = "Data Engineering 4일 종합"
+
+[[tracks]]
+subject = "agent"
+id = "infra"
+short = "AI Infrastructure"
+tl_short = "Infra"
+name = "Docker 개발환경 · 클라우드 배포"
+start = "2026-12-24"
+end = "2026-12-24"
+has_summary = false
+
+[[tracks]]
+subject = "agent"
+id = "ai-core"
+short = "AI Core"
+tl_short = "AI Core"
+name = "ML·DNN · CNN · Sequence"
+start = "2026-12-28"
+end = "2026-12-30"
+
+[[tracks]]
+subject = "agent"
+id = "eng"
+short = "Agent Engineering"
+tl_short = "Agent"
+name = "LangGraph · React · MCP · Multi-Agent"
+start = "2026-12-31"
+end = "2027-01-18"
 
 [[subjects]]
 sheet_name = "최종발표회 및 수료식"
@@ -113,13 +155,15 @@ name = "2학기 안내와 IT 직무별 진로 설계"
 logo = "career.svg"
 desc = "2학기 일정 · 직무와 연봉 · 자격증 · 대학원 · 취업과 커리어 (12/18 오전 특강)"
 subject = "agent"
+track = "data"
 
 [cheatsheets.day49-deploy]
 name = "Docker 배포·인계 실습 안내서"
 logo = "docker.png"
 desc = "Docker 개발환경 · GPU Agent와 DB · 보고서 앱 · Docker 이전과 인계 · 짝 PC 검증 (12/24)"
 subject = "agent"
-day = "agent/20261224"   # 이 수업에 딸린 문서: 메뉴에 Agent › Day49 · 강의 자료 버튼, Day49 메뉴에 이 문서 버튼, 사이트 도구·lecture/site.css 색
+track = "infra"
+day = "agent/20261224"   # 이 수업에 딸린 문서: 메뉴에 트랙 › Day49 · 강의 자료 버튼, Day49 메뉴에 이 문서 버튼, 사이트 도구·lecture/site.css 색
 public = true
 
 

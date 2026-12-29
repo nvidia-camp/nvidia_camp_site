@@ -28,17 +28,27 @@ FOLDERS = {
 }
 
 
+def _iter_day_dirs(base):
+    """base 아래의 YYYYMMDD 폴더와 그 안의 Day*_0N 세션 폴더"""
+    for day in sorted(p for p in base.iterdir() if p.is_dir() and re.fullmatch(r"2026\d{4}", p.name)):
+        yield day.name, day
+        for session in sorted(p for p in day.iterdir() if p.is_dir() and re.fullmatch(r"Day\d+_0(\d)", p.name)):
+            n = int(session.name.rsplit("_0", 1)[1])
+            yield day.name if n == 1 else f"{day.name}-{n}", session
+
+
 def lecture_dirs():
-    """(사이트 과목, 사이트 날짜 폴더, 강의 HTML이 있는 원본 폴더)"""
+    """(사이트 과목, 사이트 날짜 폴더, 강의 HTML이 있는 원본 폴더)
+    과목 바로 아래 YYYYMMDD와 트랙 하위 폴더(예: 07_agent/03_ai_core/20261229)를 모두 찾는다."""
     for folder, key in FOLDERS.items():
         root = CAMP / folder
         if not root.is_dir():
             continue
-        for day in sorted(p for p in root.iterdir() if p.is_dir() and re.fullmatch(r"2026\d{4}", p.name)):
-            yield key, day.name, day
-            for session in sorted(p for p in day.iterdir() if p.is_dir() and re.fullmatch(r"Day\d+_0(\d)", p.name)):
-                n = int(session.name.rsplit("_0", 1)[1])
-                yield key, day.name if n == 1 else f"{day.name}-{n}", session
+        found = list(_iter_day_dirs(root))
+        for track in sorted(p for p in root.iterdir() if p.is_dir() and re.fullmatch(r"\d{2}_.+", p.name)):
+            found.extend(_iter_day_dirs(track))
+        for ymd, src_dir in sorted(found, key=lambda x: x[0]):
+            yield key, ymd, src_dir
 
 
 copied, same, skipped = [], 0, []

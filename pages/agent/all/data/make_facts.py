@@ -11,8 +11,8 @@ from pypdf import PdfReader
 
 HERE = Path(__file__).parent
 CAMP = HERE.parents[4]
-DS = CAMP / "07_agent/20261218/semester_02_datasets"
-PREV = CAMP / "07_agent/20261223/previous_results"
+DS = CAMP / "07_agent/01_data_engineering/20261218/semester_02_datasets"
+PREV = CAMP / "07_agent/01_data_engineering/20261223/previous_results"
 
 facts = {}
 bean = pd.read_excel(DS / "01_structured/excel/dry_bean/Dry_Bean_Dataset.xlsx", sheet_name=0)

@@ -12,7 +12,7 @@ from PIL import Image, ImageOps
 from pypdf import PdfReader
 
 HERE = Path(__file__).parent
-DS = HERE.parents[4] / "07_agent/20261218/semester_02_datasets"
+DS = HERE.parents[4] / "07_agent/01_data_engineering/20261218/semester_02_datasets"
 
 
 def jpg_uri(img, q=72):

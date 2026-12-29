@@ -41,6 +41,16 @@ ICON_ARROW = icon("arrow")      # 카드·링크의 화살표
 
 # 시트의 교과목 → (사이트 경로, 짧은 이름). 경로가 None이면 일정 띠에만 보인다.
 SUBJECTS = {s["sheet_name"]: (s["path"] or None, s["short"]) for s in CONFIG["subjects"]}
+# 과목별 학기 (1학기=1, 2학기=2)
+SUBJECT_SEMESTER = {s["path"]: s.get("semester", 1) for s in CONFIG["subjects"] if s["path"]}
+# 한 과목 안에 여러 실무 트랙이 있는 경우(2학기): URL은 과목 경로를 유지하고 화면(홈·타임라인·커버·메뉴)만 트랙으로 나눈다
+TRACKS = CONFIG.get("tracks", [])
+TRACKS_BY_SUBJECT = {}
+TRACK_MAP = {}
+for _t in TRACKS:
+    _tkey = f'{_t["subject"]}/{_t["id"]}'
+    TRACKS_BY_SUBJECT.setdefault(_t["subject"], []).append(_t)
+    TRACK_MAP[_tkey] = _t
 # 팀 프로젝트 과목(project = true): Day 줄·종합 없이 기간 한 줄만 보인다
 PROJECTS = {s["path"] for s in CONFIG["subjects"] if s.get("project")}
 # 문제 풀이 사이트 (홈 위쪽 링크): (이름, assets/logos의 공식 아이콘, 주소)
@@ -69,12 +79,35 @@ RELEASE = "--release" in sys.argv   # deploy용: 공개 전 페이지를 뺀다
 HIDDEN_CHEATSHEETS = {k for k, v in CONFIG["cheatsheets"].items() if not v.get("public", True)}
 if RELEASE:
     CHEATSHEETS = {k: v for k, v in CHEATSHEETS.items() if k not in HIDDEN_CHEATSHEETS}
+# 트랙별 참고 문서 소속: 치트시트 키 → "과목/트랙id" (예: "agent/data")
+CHEATSHEET_TRACK = {k: f'{v["subject"]}/{v["track"]}' for k, v in CONFIG["cheatsheets"].items() if v.get("track") and k in CHEATSHEETS}
 # 수업에 딸린 참고 문서(site.toml day = "과목/YYYYMMDD"): 그 문서 메뉴에 과목·Day·강의 자료 버튼, 그날 메뉴에 문서 버튼
 CHEATSHEET_DAY = {k: v["day"] for k, v in CONFIG["cheatsheets"].items() if v.get("day") and k in CHEATSHEETS}
 DAY_GUIDES = {}
 for _k, _day in CHEATSHEET_DAY.items():
     DAY_GUIDES.setdefault(_day, []).append((f"cheatsheet/{_k}/", CHEATSHEETS[_k][0]))
 OPEN_AHEAD = datetime.time(18, 20)   # 이 시각부터 다음 수업일 자료를 공개한다 (auto_release.sh가 이 시각에 배포)
+
+
+def track_of(subject_key, date):
+    """과목 키와 날짜(YYYY-MM-DD)에 해당하는 트랙 설정(없으면 None)"""
+    for t in TRACKS_BY_SUBJECT.get(subject_key, ()):
+        if t["start"] <= date <= t["end"]:
+            return t
+    return None
+
+
+def chapter_order():
+    """홈·과목 챕터 번호 매김 순서: 트랙이 있는 과목은 트랙 키('agent/data' 등)로 펼친다."""
+    keys = []
+    for k, _ in SUBJECTS.values():
+        if not k:
+            continue
+        if k in TRACKS_BY_SUBJECT:
+            keys.extend(f'{k}/{t["id"]}' for t in TRACKS_BY_SUBJECT[k])
+        else:
+            keys.append(k)
+    return keys
 
 
 def site_today():
@@ -97,7 +130,10 @@ def setup_items():
 
 
 def refs_of(subject):
-    """과목에 딸린 참고 문서: [(루트 기준 경로, 이름, 로고 파일, 용도)]"""
+    """과목 또는 트랙('agent/data')에 딸린 참고 문서: [(루트 기준 경로, 이름, 로고 파일, 용도)]"""
+    if "/" in subject:
+        return [(f"cheatsheet/{k}/", name, logo, desc)
+                for k, (name, logo, desc, _subj) in CHEATSHEETS.items() if CHEATSHEET_TRACK.get(k) == subject]
     items = [(f"cheatsheet/{k}/", name, logo, desc)
              for k, (name, logo, desc, subj) in CHEATSHEETS.items() if subj == subject]
     items += [(f"setup/{k}/", name, logo, desc) for k, name, logo, desc, subj in setup_items() if subj == subject]

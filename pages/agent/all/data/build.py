@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 
 HERE = Path(__file__).parent
-DS = HERE.parents[4] / "07_agent/20261218/semester_02_datasets"
+DS = HERE.parents[4] / "07_agent/01_data_engineering/20261218/semester_02_datasets"
 all_facts = json.loads((HERE / "facts.json").read_text(encoding="utf-8"))
 samples = json.loads((HERE / "samples.json").read_text(encoding="utf-8"))
 bean = all_facts["bean"]

@@ -4,7 +4,7 @@ import html
 import json
 import re
 
-from .config import COLAB, LECTURES, PAGES, RELEASE, SUBJECTS, TODAY
+from .config import COLAB, LECTURES, PAGES, RELEASE, SUBJECT_SEMESTER, SUBJECTS, TODAY, track_of
 from .tree import read_tree
 
 
@@ -13,6 +13,7 @@ def read_days():
     days = []
     for row in json.loads(LECTURES.read_text(encoding="utf-8")):
         key, short = SUBJECTS.get(row["subject"], (None, row["subject"]))
+        tr = track_of(key, row["date"]) if key else None
         ymd = row["date"].replace("-", "")
         part = row["day"].split("-")[1] if "-" in row["day"] else "1"
         folder = ymd if part == "1" else f"{ymd}-{part}"      # 같은 날 두 번째 회차: 20261102-2
@@ -22,6 +23,11 @@ def read_days():
         days.append({
             "n": row["day"], "date": row["date"], "ymd": folder, "key": key, "short": short,
             "subject": row["subject"], "link": row["link"],
+            "track": f'{key}/{tr["id"]}' if tr else None,
+            "crumb_name": tr["short"] if tr else short,
+            "crumb_path": (tr.get("all_path") or f'{key}/{tr["id"]}/') if tr else (f"{key}/" if key else None),
+            "tl_name": tr.get("tl_short", tr["short"]) if tr else short,
+            "semester": SUBJECT_SEMESTER.get(key, 1) if key else (2 if row["date"] >= "2026-12-18" else 1),
             "src": src if src and (src / "index.html").exists() else None,
             # 사이트에 올린 강의 HTML (sync_lecture_html.py) → '강의 자료'
             "lecture": src / "lecture" if src and (src / "lecture" / "index.html").exists() else None,

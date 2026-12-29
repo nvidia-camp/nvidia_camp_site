@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Agent 20일 종합</title>
+<title>2학기 전체 로드맵</title>
 <style>
 :root {
   --color-primary: #142849; --color-heading: #1C2B40; --color-text: #222F44; --color-muted: #52667E;
@@ -48,19 +48,24 @@ header { display: grid; gap: 0.6rem; }
 .day.de:nth-child(2) { background: var(--d2); }
 .day.de:nth-child(3) { background: var(--d3); }
 .day.de:nth-child(4) { background: var(--d4); }
-.day.inf { background: var(--accent-soft); color: var(--color-heading); }
+.day.inf { background: var(--accent-soft); color: var(--color-heading); border-color: var(--accent); }
+.day.core { background: var(--d4); border-color: transparent; color: var(--on-primary); }
+.day.core.todo { background: var(--color-soft); border-color: var(--d4); color: var(--color-heading); }
 .groups { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 3px; font-size: 0.75rem; font-weight: 700; color: var(--color-muted); }
 .groups span { border-top: 2px solid var(--color-border); padding-top: 0.25rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.groups .g-de { grid-column: span 4; border-color: var(--color-primary); color: var(--color-heading); }
-.groups .g-inf { grid-column: span 1; }
-.groups .g-rest { grid-column: span 15; }
+.groups .g-de { grid-column: span 4; border-color: var(--d1); color: var(--color-heading); }
+.groups .g-inf { grid-column: span 1; border-color: var(--accent); color: var(--color-heading); }
+.groups .g-core { grid-column: span 3; border-color: var(--d4); color: var(--color-heading); }
+.groups .g-rest { grid-column: span 12; }
 
 /* 묶음 카드 */
 .block { background: var(--color-surface); border: 2px solid var(--color-primary); border-radius: var(--radius-card); padding: 1.5rem; display: grid; gap: 1.1rem; }
+.block.sub-block { border-width: 1px; border-color: var(--color-border); }
 .block-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 0.8rem; }
 .block-head .no { font-size: 0.8rem; font-weight: 800; background: var(--color-primary); color: var(--on-primary); border-radius: 999px; padding: 0.05rem 0.7rem; }
 .block-head small { color: var(--color-muted); font-weight: 600; }
 .flow { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+.flow.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .flow > div { position: relative; border-radius: var(--radius-control); background: var(--color-soft); padding: 0.7rem 0.8rem; display: grid; gap: 0.2rem; border-top: 4px solid var(--c); }
 .flow b { color: var(--color-heading); font-size: 0.95rem; }
 .flow span { font-size: 0.8rem; color: var(--color-muted); font-variant-numeric: tabular-nums; }
@@ -78,10 +83,10 @@ header { display: grid; gap: 0.6rem; }
 .list .n { font-weight: 800; color: var(--color-heading); font-variant-numeric: tabular-nums; }
 .list .d { color: var(--color-muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
 @media (max-width: 40rem) {
-  .flow { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .flow, .flow.n3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .flow > div:nth-child(2)::after { content: ""; }
   .day { height: 1.8rem; font-size: 0; }
-  .groups .g-de { grid-column: span 6; } .groups .g-inf { display: none; } .groups .g-rest { grid-column: span 14; }
+  .groups .g-de { grid-column: span 5; } .groups .g-inf { display: none; } .groups .g-core { grid-column: span 5; } .groups .g-rest { grid-column: span 10; }
 }
 </style>
 <link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
@@ -262,7 +267,7 @@ header { display: grid; gap: 0.6rem; }
 html{scroll-padding-top:3rem}
 @media (max-width:760px){.cn-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:.25rem .5rem;padding:.4rem .75rem}.cn-nav .cn-right{flex-wrap:nowrap}html{scroll-padding-top:2.5rem}}
 @media print{.cn-nav{display:none}}
-</style><nav class="cn-nav" aria-label="사이트 메뉴"><a href="../">← 학습 아카이브</a><span class="cn-here">Agent 20일 종합</span><span class="cn-right"><a class="cn-ico cn-dl" href="download.html" download="Agent_20일_종합.html" data-tip="HTML 파일 하나로 받기 (인터넷 없이 열림)" aria-label="HTML 파일 하나로 받기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a></span><button class="theme-toggle" type="button" aria-label="화면 밝기 바꾸기" data-tip="화면 밝기 바꾸기"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+</style><nav class="cn-nav" aria-label="사이트 메뉴"><a href="../">← 학습 아카이브</a><span class="cn-here">2학기 전체 로드맵</span><span class="cn-right"><a class="cn-ico cn-dl" href="download.html" download="2학기_전체_로드맵.html" data-tip="HTML 파일 하나로 받기 (인터넷 없이 열림)" aria-label="HTML 파일 하나로 받기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a></span><button class="theme-toggle" type="button" aria-label="화면 밝기 바꾸기" data-tip="화면 밝기 바꾸기"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
 <script defer src="/_vercel/insights/script.js"></script>
 <script>/* =====================================================================
  * Google Analytics 4 — 사이트 방문·행동 기록
@@ -491,20 +496,20 @@ html{scroll-padding-top:3rem}
 })();</script>
 <main>
 <header>
-  <p class="eyebrow">AI Agent 엔지니어링 및 서비스 개발 · Day45–64 · 2026.12.18 ~ 2027.01.18</p>
-  <h1>Agent 20일 종합</h1>
-  <p class="lead">20일을 주제 묶음으로 나눠 봅니다. 묶음이 끝날 때마다 종합 페이지가 하나씩 늘어납니다.</p>
+  <p class="eyebrow">2학기 · AI Agent 엔지니어링 및 서비스 개발 · Day45–64 · 2026.12.18 ~ 2027.01.18</p>
+  <h1>2학기 전체 로드맵</h1>
+  <p class="lead">2학기 정규교과를 4개 실무 트랙으로 나눠 진행합니다. 트랙이 끝날 때마다 종합 페이지가 하나씩 추가됩니다.</p>
 </header>
 
 <section class="strip" aria-label="20일 진행">
   <div class="days">
-    <span class="day de" title="Day45 · 12/18">45</span><span class="day de" title="Day46 · 12/21">46</span><span class="day de" title="Day47 · 12/22">47</span><span class="day de" title="Day48 · 12/23">48</span><span class="day inf" title="Day49 · 12/24">49</span><span class="day">50</span><span class="day">51</span><span class="day">52</span><span class="day">53</span><span class="day">54</span><span class="day">55</span><span class="day">56</span><span class="day">57</span><span class="day">58</span><span class="day">59</span><span class="day">60</span><span class="day">61</span><span class="day">62</span><span class="day">63</span><span class="day">64</span>
+    <span class="day de" title="Day45 · 12/18">45</span><span class="day de" title="Day46 · 12/21">46</span><span class="day de" title="Day47 · 12/22">47</span><span class="day de" title="Day48 · 12/23">48</span><span class="day inf" title="Day49 · 12/24">49</span><span class="day core" title="Day50 · 12/28">50</span><span class="day core" title="Day51 · 12/29">51</span><span class="day core todo" title="Day52 · 12/30">52</span><span class="day">53</span><span class="day">54</span><span class="day">55</span><span class="day">56</span><span class="day">57</span><span class="day">58</span><span class="day">59</span><span class="day">60</span><span class="day">61</span><span class="day">62</span><span class="day">63</span><span class="day">64</span>
   </div>
-  <div class="groups"><span class="g-de">Data Engineering</span><span class="g-inf" title="AI Infrastructure">Infra</span><span class="g-rest">이후 묶음은 수업이 진행되면 추가</span></div>
+  <div class="groups"><span class="g-de">Data Engineering</span><span class="g-inf" title="AI Infrastructure">Infra</span><span class="g-core">AI Core</span><span class="g-rest">Agent Engineering (12/31~)</span></div>
 </section>
 
 <section class="block" aria-labelledby="b1">
-  <div class="block-head"><span class="no">01</span><h2 id="b1">Data Engineering</h2><small>Day45–48 · 12/18 ~ 12/23 · 4일</small></div>
+  <div class="block-head"><span class="no">07</span><h2 id="b1">Data Engineering</h2><small>Day45–48 · 12/18 ~ 12/23 · 4일</small></div>
   <div class="flow">
     <div style="--c: var(--d1)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg><b>수집</b><span>12/18 · API·Web·File</span></div>
     <div style="--c: var(--d2)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 4v16"/></svg><b>정형 처리</b><span>12/21 · 13,611행 정제</span></div>
@@ -516,7 +521,31 @@ html{scroll-padding-top:3rem}
   </div>
 </section>
 
-<p class="soon">02 이후 묶음 · Day49 AI Infrastructure부터 · 수업이 끝나면 이 자리에 추가됩니다.</p>
+<section class="block sub-block" aria-labelledby="b2">
+  <div class="block-head"><span class="no">08</span><h2 id="b2">AI Infrastructure</h2><small>Day49 · 12/24 · 1일</small></div>
+  <p class="lead">Docker 개발환경, GPU Agent와 DB 컨테이너, 보고서 앱 배포와 인계·짝 PC 검증까지 서비스 배포 기반을 구축합니다.</p>
+  <div class="go">
+    <a class="btn sub" href="infra/" data-site>트랙 페이지 보기</a>
+    <a class="btn sub" href="20261224/" data-site>Day49 요약</a>
+    <a class="btn sub" href="../cheatsheet/day49-deploy/" data-site>Docker 배포·인계 안내서</a>
+  </div>
+</section>
+
+<section class="block sub-block" aria-labelledby="b3">
+  <div class="block-head"><span class="no">09</span><h2 id="b3">AI Core</h2><small>Day50–52 · 12/28 ~ 12/30 · 3일 · 진행 중</small></div>
+  <div class="flow n3">
+    <div style="--c: var(--d1)"><b>① ML &amp; DNN</b><span>12/28 · Dry Bean 표 분류</span></div>
+    <div style="--c: var(--d2)"><b>② CNN &amp; Vision</b><span>12/29 · 동물 사진 2,000장</span></div>
+    <div style="--c: var(--d4)"><b>③ Sequence &amp; Inference</b><span>12/30 · 시계열 · AI Core 연결</span></div>
+  </div>
+  <div class="go">
+    <a class="btn sub" href="ai-core/" data-site>트랙 페이지 보기</a>
+    <a class="btn sub" href="20261228/" data-site>Day50 ML &amp; DNN</a>
+    <a class="btn sub" href="20261229/" data-site>Day51 CNN &amp; Vision</a>
+  </div>
+</section>
+
+<p class="soon">10 · Agent Engineering (Day53–63 · 12/31 ~) — LangGraph · React · State/Memory · Advanced RAG · MCP · Multi-Agent · 보안/평가 · End-to-End 통합. 수업이 시작되면 열립니다.</p>
 
 </main>
 <style>
