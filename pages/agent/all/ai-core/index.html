@@ -177,25 +177,25 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
   <div>
     <p class="eyebrow">2학기 · 09 · AI Core · Day50–52</p>
     <h1>AI Core 3일 종합</h1>
-    <p class="lead">표·사진·시계열 세 모델이 같은 학습·검증 규칙을 거쳐 하나의 추론 서비스로 모이는 아키텍처입니다. 돋보기가 붙은 상자를 누르면 수업의 실제 데이터와 실험 결과를 볼 수 있습니다.</p>
+    <p class="lead">표·사진·시계열 세 모델이 같은 학습 파이프라인과 아티팩트 규격을 거쳐 하나의 모델 서빙 서버로 통합되는 아키텍처입니다. 돋보기가 붙은 상자를 누르면 실제 데이터와 실험 결과를 볼 수 있습니다.</p>
   </div>
   <button class="play" type="button" data-play></button>
 </header>
 <div class="board" data-board>
-  <div data-svg role="img" aria-label="AI Core 3일 통합 아키텍처. 왼쪽 원천 입력은 표(Dry Bean 13,543행 16특성 7품종), 사진(동물 2,000장 10범주 RGB), 시계열(독일 일별 전력 4,383일) 세 갈래입니다. AI Core 학습·평가 파이프라인 틀 안에서 세 입력은 각각 분할·전처리(계층 분할·표준화 [B, 16], 분할·Resize 256·CenterCrop 224·ImageNet 정규화·train 증강 [B, 3, 224, 224], 시간순 분할·28일 윈도·요일 sin/cos [B, 28, 3]), 모델 설계·학습(DNN·잔차 신경망 MyNet_B, CNN·전이학습 MyCNN_v4·ResNet18, RNN·LSTM·Transformer), 검증·저장 번들(Macro F1과 frozen.pt, 정확도·혼동행렬과 best.pt, MAE·RMSE와 모델별 .pt·manifest.json)을 거칩니다. 세 묶음은 AI Core 서비스(FastAPI Lifespan, 체크포인트 복원, Pydantic POST /ai-core/predict 계약 검증, Core.invoke 추론)에 한 번에 로드되고, 공통 추론 버스를 통해 직접 호출·HTTP(Core·HttpModel 어댑터), LangChain Tool, MCP·LangGraph 경로로 같은 결과를 반환합니다. 데이터 누수 방지(train 기준), 신경망 학습 루프·역전파, 검증 선정·독립 시험 1회, 복원 검산·4경로 동등성이 적용됩니다."></div>
+  <div data-svg role="img" aria-label="AI Core 3일 통합 아키텍처. 왼쪽 입력 데이터는 표(Dry Bean 13,543행 16특성 7품종), 사진(동물 2,000장 10범주 RGB), 시계열(독일 일별 전력 4,383일) 세 갈래입니다. 학습 파이프라인(Training Pipeline) 틀 안에서 세 입력은 각각 분할·전처리(계층 분할·표준화 [B, 16], 분할·Resize 256·CenterCrop 224·ImageNet 정규화·train 증강 [B, 3, 224, 224], 시간순 분할·28일 윈도·요일 sin/cos [B, 28, 3]), 모델 설계·학습(DNN·잔차 신경망 MyNet_B, CNN·전이학습 MyCNN_v4·ResNet18, RNN·LSTM·Transformer), 검증·아티팩트(Macro F1과 frozen.pt, 정확도·혼동행렬과 best.pt, MAE·RMSE와 모델별 .pt·manifest.json)를 거칩니다. 세 아티팩트는 모델 서빙(추론 서버, FastAPI Lifespan, 기동 시 1회 모델 로드, Pydantic POST /ai-core/predict 스키마 검증, Core.invoke 추론·교체·롤백)에 로드되고, 공통 추론 버스를 통해 로컬·HTTP API(Core·HttpModel 어댑터), LangChain Tool, MCP·LangGraph 경로로 같은 결과를 반환합니다. 데이터 누수 방지(train 기준), 신경망 학습 루프·역전파, 검증 선정·Test 1회 평가, 모델 로드 검산·4경로 동등성이 적용됩니다."></div>
   <div class="rail" aria-label="공통 설계 규칙">
     <b>공통 설계 규칙</b>
     <span class="chip" data-chip="leak"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3l6 2.5v4.5c0 3.7-2.5 6.2-6 7.5-3.5-1.3-6-3.8-6-7.5V5.5L10 3z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg>데이터 누수 방지 · train 기준</span>
     <span class="chip" data-chip="loop"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M15 7a5.8 5.8 0 1 0 1 4.5M15 3.5V7h-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>신경망 학습 루프 · 역전파</span>
-    <span class="chip" data-chip="test"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.7 3.7L15.8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>검증 선정 · 독립 시험 1회</span>
-    <span class="chip" data-chip="equiv"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7.5h12M4 12.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>복원 검산 · 4경로 동등성</span>
+    <span class="chip" data-chip="test"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4.5 10.5l3.7 3.7L15.8 6.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>검증 선정 · Test 1회 평가</span>
+    <span class="chip" data-chip="equiv"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 7.5h12M4 12.5h12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>모델 로드 검산 · 4경로 동등성</span>
   </div>
 </div>
 <div class="legend" aria-label="흐르는 토큰">
   <span><svg viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="var(--d2)" stroke-width="1.4"><rect x="4" y="6" width="16" height="12"/><path d="M4 10h16M4 14h16M9 6v12M14 6v12"/></g></svg>표 → 표준화 → 7품종 logits</span>
   <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3" fill="none" stroke="var(--d5)" stroke-width="1.6"/><circle cx="9.5" cy="9.5" r="1.8" fill="var(--d5)"/><path d="M5 17.5l4.5-4.5 3 3 2-2 4.5 3.5" fill="none" stroke="var(--d5)" stroke-width="1.4"/></svg>사진 → 전처리 텐서 → feature map</span>
   <span><svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="3,15 7,10 10,13 14,7 17,14 21,9" fill="none" stroke="var(--d1)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>시계열 → 28일 윈도 → 다음 날 GWh</span>
-  <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="var(--d3)" stroke-width="1.7"/><text x="12" y="15" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--d3)" font-family="monospace">.pt</text></svg>체크포인트 + 전처리</span>
+  <span><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="14" rx="3" fill="none" stroke="var(--d3)" stroke-width="1.7"/><text x="12" y="15" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--d3)" font-family="monospace">.pt</text></svg>모델 아티팩트 (.pt)</span>
   <span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="var(--d4)" stroke-width="1.7"/><text x="12" y="15.5" text-anchor="middle" font-size="8.5" font-weight="800" fill="var(--d4)" font-family="monospace">200</text></svg>추론 요청 · 200 응답</span>
 </div>
 <dialog class="pop" data-pop aria-labelledby="pop-title">
@@ -223,12 +223,12 @@ function layout() {
   return narrow.matches
     ? { vert: true, W: 430, H: 1210, P: (u, v) => [(v - 340) * 0.72 + 215, u * 0.96 + 22],
         frame: [5, 164, 420, 628], seps: [[5, 344, 425, 344], [5, 598, 425, 598]],
-        heads: [[14, 186, "분할 · 전처리", "start"], [14, 366, "모델 설계 · 학습", "start"], [14, 620, "검증 · 저장 번들", "start"]],
-        main: [14, 156], side: [[14, 30, "원천 입력", "start"], [14, 1052, "호출 · Agent", "start"]] }
+        heads: [[14, 186, "분할 · 전처리", "start"], [14, 366, "모델 설계 · 학습", "start"], [14, 620, "검증 · 아티팩트", "start"]],
+        main: [14, 156], side: [[14, 30, "입력 데이터", "start"], [14, 1052, "클라이언트 · Agent", "start"]] }
     : { vert: false, W: 1240, H: 686, P: (u, v) => [u, v + 34],
         frame: [152, 22, 664, 646], seps: [[344, 34, 344, 656], [632, 34, 632, 656]],
-        heads: [[248, 54, "분할 · 전처리", "middle"], [488, 54, "모델 설계 · 학습", "middle"], [724, 54, "검증 · 저장 번들", "middle"]],
-        main: [162, 16], side: [[72, 54, "원천 입력", "middle"], [918, 54, "AI Core 추론", "middle"], [1146, 54, "호출 · Agent", "middle"]] };
+        heads: [[248, 54, "분할 · 전처리", "middle"], [488, 54, "모델 설계 · 학습", "middle"], [724, 54, "검증 · 아티팩트", "middle"]],
+        main: [162, 16], side: [[72, 54, "입력 데이터", "middle"], [918, 54, "모델 서빙", "middle"], [1146, 54, "클라이언트 · Agent", "middle"]] };
 }
 
 /* 노드 규격: 제목 + 구조 위 고유명사 배치 도식 + 짧은 요약 라벨 */
@@ -248,13 +248,13 @@ const BOX = {
   m_tab:    { ...MOD, u: 488,  v: TAB, c: "--d2", top: "DNN · 잔차 신경망 (MyNet_B)", topv: "DNN · 잔차", sub: "기준: Logistic Regression vs DNN · MyNet_B", subv: "MyNet_B" },
   m_img:    { ...MOD, u: 488,  v: IMG, c: "--d5", top: "CNN · 전이학습",    topv: "CNN · 전이학습",   sub: "직접 설계(MyCNN_v4) vs 사전학습(ResNet18)", subv: "MyCNN_v4 · ResNet18" },
   m_seq:    { ...MOD, u: 488,  v: SEQ, c: "--d1", top: "RNN · LSTM · Transformer", topv: "RNN · LSTM · TF", sub: "[B, 28, 3] → 세 구조 비교 → GWh (vs 7일 기준선)", subv: "세 구조 비교" },
-  v_tab:    { ...VAL, u: 724,  v: TAB, c: "--d2", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "가중치 · 열 순서 · 통계",  subv: "Macro F1 · frozen.pt" },
-  v_img:    { ...VAL, u: 724,  v: IMG, c: "--d5", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "가중치 · 전처리 · 범주",   subv: "정확도 · best.pt" },
-  v_seq:    { ...VAL, u: 724,  v: SEQ, c: "--d1", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "가중치 · manifest.json",  subv: "MAE · <모델>.pt" },
-  core:     { u: 918, v: IMG, h: [164, 530], vt: [408, 152], c: "--d4", pop: 1, top: "AI Core 서비스" },
-  out_api:  { ...OUT, u: 1146, v: TAB, top: "직접 호출 · HTTP", topv: "직접 · HTTP",   sub: "Core · HttpModel 어댑터", subv: "Core · HttpModel" },
-  out_tool: { ...OUT, u: 1146, v: IMG, top: "LangChain Tool",  topv: "LangChain Tool", sub: "@tool · 3개 업무 연결",    subv: "Tool 3종" },
-  out_mcp:  { ...OUT, u: 1146, v: SEQ, top: "MCP · LangGraph", topv: "MCP · Agent",   sub: "tools/list · 다음 트랙",   subv: "LangGraph 연결" }
+  v_tab:    { ...VAL, u: 724,  v: TAB, c: "--d2", top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · 열 순서 · 통계",  subv: "Macro F1 · frozen.pt" },
+  v_img:    { ...VAL, u: 724,  v: IMG, c: "--d5", top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · 전처리 · 범주",   subv: "정확도 · best.pt" },
+  v_seq:    { ...VAL, u: 724,  v: SEQ, c: "--d1", top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · manifest.json",  subv: "MAE · <모델>.pt" },
+  core:     { u: 918, v: IMG, h: [164, 530], vt: [408, 152], c: "--d4", pop: 1, top: "추론 서버 (AI Core)" },
+  out_api:  { ...OUT, u: 1146, v: TAB, top: "로컬 · HTTP API", topv: "로컬 · HTTP",    sub: "Core · HttpModel 어댑터", subv: "Core · HttpModel" },
+  out_tool: { ...OUT, u: 1146, v: IMG, top: "LangChain Tool",  topv: "LangChain Tool", sub: "@tool · 3종 도구 래핑",    subv: "Tool 3종" },
+  out_mcp:  { ...OUT, u: 1146, v: SEQ, top: "MCP · LangGraph", topv: "MCP · Agent",   sub: "도구 공개 · Agent 연동",   subv: "Agent 연동" }
 };
 
 /* 흐르는 토큰 경로와 시각 (14초 반복). 오른쪽은 AI Core 공통 버스(BUS)를 통해 3개 호출 경로로 분기한다. */
@@ -551,7 +551,7 @@ const VIZ = {
     el("path", { class: "file", d: "M10 -24 H50 L60 -14 V18 H10 Z" }, g);
     text(g, 35, 0, "frozen", "filet");
     text(g, 35, 11, ".pt", "filet");
-    text(g, 35, 31, "7교시 인계", "lbl");
+    text(g, 35, 31, "표 아티팩트", "lbl");
   },
   v_img(g) {
     // 3×3 혼동행렬 + 오답 칸 → best.pt 파일 카드
@@ -564,7 +564,7 @@ const VIZ = {
     el("path", { class: "file", d: "M10 -24 H50 L60 -14 V18 H10 Z" }, g);
     text(g, 35, 0, "best", "filet");
     text(g, 35, 11, ".pt", "filet");
-    text(g, 35, 31, "평가 변환 쌍", "lbl");
+    text(g, 35, 31, "전처리 규격 쌍", "lbl");
   },
   v_seq(g) {
     // 기준선(점선) vs 예측선(실선) → <모델>.pt + json
@@ -702,7 +702,7 @@ function draw() {
   PIPES.forEach(p => el("path", { class: "flow", d: pathD(p) }, svg));
 
   /* 구역 이름 */
-  text(svg, L.main[0], L.main[1], "AI Core 학습 · 평가 파이프라인", "hd main", "start");
+  text(svg, L.main[0], L.main[1], "학습 파이프라인 (Training Pipeline)", "hd main", "start");
   L.heads.forEach(([x, y, s, a]) => text(svg, x, y, s, "hd", a));
   L.side.forEach(([x, y, s, a]) => text(svg, x, y, s, "hd", a));
 
@@ -726,7 +726,7 @@ function draw() {
     B[k] = { g, r };
     if (k === "core") {
       drawCore(g, r);
-      makeOpener(g, r, k, "AI Core 추론 서비스");
+      makeOpener(g, r, k, "모델 서빙 · 추론 서버");
       continue;
     }
     el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 11 }, g);
@@ -744,67 +744,67 @@ function draw() {
 function drawCore(g, r) {
   el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 14 }, g);
   if (L.vert) {
-    text(g, r.cx, r.y + 21, "AI Core 서비스 · FastAPI Lifespan", "t");
+    text(g, r.cx, r.y + 21, "모델 서빙 · 추론 서버 (FastAPI Lifespan)", "t");
     const px = [76, 215, 354], py = r.cy + 14;
-    // 1) 복원 슬롯 3색
+    // 1) 모델 로드 슬롯 3색
     el("rect", { class: "panel", x: px[0] - 60, y: py - 42, width: 120, height: 84, rx: 8 }, g);
-    text(g, px[0], py - 24, "체크포인트 복원", "t");
+    text(g, px[0], py - 24, "모델 로드", "t");
     const v1 = el("g", { class: "viz", transform: `translate(${px[0]},${py + 2})` }, g);
     [["--d2", "표", -34], ["--d5", "사진", 0], ["--d1", "전력", 34]].forEach(([c, lb, x]) => {
       el("rect", { x: x - 14, y: -11, width: 28, height: 22, rx: 5, fill: `var(${c})`, opacity: 0.88 }, v1);
       text(v1, x, 3, lb, "wtxt");
     });
-    text(g, px[0], py + 31, "시작 시 1회 로드", "s");
-    // 2) Pydantic 검증 관문
+    text(g, px[0], py + 31, "기동 시 1회 로드", "s");
+    // 2) 스키마 검증 관문
     el("rect", { class: "panel", x: px[1] - 60, y: py - 42, width: 120, height: 84, rx: 8 }, g);
-    text(g, px[1], py - 24, "Pydantic 검증", "t");
+    text(g, px[1], py - 24, "스키마 검증", "t");
     const v2 = el("g", { class: "viz", transform: `translate(${px[1]},${py + 2})` }, g);
     el("rect", { class: "ok",  x: -44, y: -10, width: 40, height: 18, rx: 9 }, v2);
     text(v2, -24, 2, "200 ✓", "wtxt");
     el("rect", { class: "err", x: 4,   y: -10, width: 40, height: 18, rx: 9 }, v2);
     text(v2, 24, 2, "422 ✕", "wtxt");
     text(g, px[1], py + 31, "/ai-core/predict", "s");
-    // 3) Core.invoke 추론
+    // 3) 추론 실행 · 롤백
     el("rect", { class: "panel", x: px[2] - 60, y: py - 42, width: 120, height: 84, rx: 8 }, g);
-    text(g, px[2], py - 24, "Core.invoke", "t");
+    text(g, px[2], py - 24, "추론 · 교체", "t");
     const v3 = el("g", { class: "viz", transform: `translate(${px[2]},${py + 2})` }, g);
     el("path", { class: "line", d: "M-14 -4 a14 14 0 0 1 26 -3 M9 -11 L13 -7 L8 -5 M14 4 a14 14 0 0 1 -26 3 M-9 11 L-13 7 L-8 5" }, v3);
-    text(g, px[2], py + 31, "모델 교체 · 원복", "s");
+    text(g, px[2], py + 31, "교체 · 롤백", "s");
     return;
   }
 
-  // Desktop 세로 AI Core 서비스 패널 (각 패널에 도식 포함)
-  text(g, r.cx, r.y + 22, "AI Core 서비스", "t");
+  // Desktop 세로 모델 서빙(추론 서버) 패널
+  text(g, r.cx, r.y + 22, "추론 서버 (AI Core)", "t");
   text(g, r.cx, r.y + 38, "FastAPI · Lifespan", "s");
 
-  // Panel 1: 체크포인트 복원 + 3색 모델 슬롯
-  const y1 = r.y + 102;
-  el("rect", { class: "panel", x: r.cx - 70, y: y1 - 49, width: 140, height: 98, rx: 10 }, g);
-  text(g, r.cx, y1 - 30, "체크포인트 복원", "t");
+  // Panel 1: 모델 로드 + 3색 아티팩트 슬롯
+  const y1 = r.y + 106;
+  el("rect", { class: "panel", x: r.cx - 70, y: y1 - 51, width: 140, height: 102, rx: 10 }, g);
+  text(g, r.cx, y1 - 32, "모델 로드", "t");
   const d1 = el("g", { class: "viz", transform: `translate(${r.cx},${y1 + 2})` }, g);
   [["--d2", "표", -42], ["--d5", "사진", 0], ["--d1", "전력", 42]].forEach(([c, lb, x]) => {
     el("rect", { x: x - 18, y: -15, width: 36, height: 28, rx: 6, fill: `var(${c})`, opacity: 0.9 }, d1);
     text(d1, x, 2, lb, "wtxt");
   });
-  text(g, r.cx, y1 + 36, "시작 시 1회 로드 · 전처리 재현", "s");
+  text(g, r.cx, y1 + 37, "기동 시 1회 · 전처리 동기화", "s");
 
-  // Panel 2: Pydantic 계약 검증 관문 (200 / 422 / 503)
+  // Panel 2: 입력 스키마 검증 (Pydantic · 200 / 422 / 503)
   const y2 = L.P(0, IMG)[1] + 2;
-  el("rect", { class: "panel", x: r.cx - 70, y: y2 - 49, width: 140, height: 98, rx: 10 }, g);
-  text(g, r.cx, y2 - 30, "Pydantic 계약 검증", "t");
+  el("rect", { class: "panel", x: r.cx - 70, y: y2 - 51, width: 140, height: 102, rx: 10 }, g);
+  text(g, r.cx, y2 - 32, "Pydantic 스키마 검증", "t");
   const d2 = el("g", { class: "viz", transform: `translate(${r.cx},${y2 + 2})` }, g);
   el("path", { class: "soft", d: "M-48 -13 L-32 -18 L-16 -13 V0 C-16 8 -23 14 -32 18 C-41 14 -48 8 -48 0 Z" }, d2);
   el("path", { class: "line", d: "M-38 0 L-33 5 L-24 -5" }, d2);
   el("rect", { class: "ok",  x: -8, y: -14, width: 58, height: 14, rx: 7 }, d2);
-  text(d2, 21, -4, "200 정상", "wtxt");
+  text(d2, 21, -4, "200 OK", "wtxt");
   el("rect", { class: "err", x: -8, y: 3,   width: 58, height: 14, rx: 7, opacity: 0.92 }, d2);
   text(d2, 21, 13, "422 · 503", "wtxt");
-  text(g, r.cx, y2 + 36, "POST /ai-core/predict", "s");
+  text(g, r.cx, y2 + 37, "POST /ai-core/predict", "s");
 
-  // Panel 3: Core.invoke 추론 + 교체·원복 도식
-  const y3 = r.y + r.h - 84;
-  el("rect", { class: "panel", x: r.cx - 70, y: y3 - 49, width: 140, height: 98, rx: 10 }, g);
-  text(g, r.cx, y3 - 30, "Core.invoke 추론", "t");
+  // Panel 3: 추론 실행 · 모델 교체/롤백 (Core.invoke)
+  const y3 = r.y + r.h - 86;
+  el("rect", { class: "panel", x: r.cx - 70, y: y3 - 51, width: 140, height: 102, rx: 10 }, g);
+  text(g, r.cx, y3 - 32, "추론 실행 · 교체", "t");
   const d3 = el("g", { class: "viz", transform: `translate(${r.cx},${y3 + 2})` }, g);
   el("rect", { class: "bg",   x: -54, y: -12, width: 34, height: 24, rx: 5 }, d3);
   text(d3, -37, 3, "v1", "code");
@@ -812,9 +812,9 @@ function drawCore(g, r) {
   el("path", { class: "dim",  d: "M14 6 Q0 16 -14 6 M-10 10 L-14 6 L-9 4" }, d3);
   el("rect", { class: "soft", x: 20,  y: -12, width: 34, height: 24, rx: 5 }, d3);
   text(d3, 37, 3, "v2", "code");
-  text(g, r.cx, y3 + 36, "모델 교체 · 원복 · 동일 계약", "s");
+  text(g, r.cx, y3 + 37, "Core.invoke · 교체·롤백", "s");
 
-  text(g, r.cx, r.y + r.h - 14, "4경로 동일 결과 보장", "s");
+  text(g, r.cx, r.y + r.h - 14, "4경로 응답 동등성 검증", "s");
 }
 
 function place(name, t) {
@@ -1010,26 +1010,26 @@ const POP = {
       ["전력 (power)", `${pw.model.toUpperCase()} (${pw.model}.pt + manifest.json)`, `<code>${pw.date}</code> · ${fmt(pw.value.toFixed(3))} ${pw.unit}`, "4경로 동일"]
     ].map(r => `<tr><td class="l">${r[0]}</td><td class="l">${r[1]}</td><td class="l">${r[2]}</td><td>${r[3]}</td></tr>`).join("");
     return {
-      kind: `통합 추론 서비스 · FastAPI · LangChain Tool · MCP`,
-      title: `AI Core 서비스 · 3개 모델과 4경로 동등성`,
+      kind: `모델 서빙 · FastAPI · LangChain Tool · MCP`,
+      title: `추론 서버 (AI Core) · 3개 모델과 4경로 동등성`,
       c: "--d4",
       body: `<div class="tags">
           <span class="tag">POST /ai-core/predict</span>
           <span class="tag">GET /ai-core/health</span>
           <span class="tag">GET /ai-core/model-info</span>
-          <span class="tag ok">200 정상 추론</span>
-          <span class="tag err">422 입력 계약 오류</span>
-          <span class="tag err">503 모델 준비 실패</span>
+          <span class="tag ok">200 OK</span>
+          <span class="tag err">422 스키마 오류</span>
+          <span class="tag err">503 모델 미준비</span>
         </div>
-        <div><p class="lbl">직접 호출 · HTTP · LangChain Tool · MCP 4경로 실측 대조 (분류 score = Softmax 최대 확률 confidence)</p>
-        <div class="scroll"><table><tr><th class="l">업무</th><th class="l">복원 모델</th><th class="l">기준 입력 응답</th><th>검증</th></tr>${rows}</table></div></div>
+        <div><p class="lbl">로컬 호출 · HTTP API · LangChain Tool · MCP 4경로 실측 대조 (분류 score = Softmax 최대 확률 confidence)</p>
+        <div class="scroll"><table><tr><th class="l">태스크</th><th class="l">로드 모델</th><th class="l">예측 응답</th><th>검증</th></tr>${rows}</table></div></div>
         <div><p class="lbl">모델 교체 검증 (2015-01-01, 실제 ${fmt(F.power.target.actual)} GWh · 공휴일)</p>
         <pre>rnn: ${fmt(sw.rnn)} GWh  |  lstm: ${fmt(sw.lstm)} GWh  |  transformer: ${fmt(sw.transformer)} GWh</pre>
-        <p class="cite" style="margin-top:.45rem">사진 복원 참고 · Chelsea 기준 MyCNN_v4는 ${im.label} ${im.score.toFixed(6)}(오분류지만 복원 재현을 확인하는 기준값), ResNet18 head는 ${hr.label} ${hr.score.toFixed(6)}입니다.</p></div>`,
+        <p class="cite" style="margin-top:.45rem">사진 로드 검산 참고 · Chelsea 기준 MyCNN_v4는 ${im.label} ${im.score.toFixed(6)}(오분류지만 로드 재현을 확인하는 기준값), ResNet18 head는 ${hr.label} ${hr.score.toFixed(6)}입니다.</p></div>`,
       feat: [
-        `서버 시작 시 <code>FastAPI Lifespan</code>으로 세 모델을 한 번만 로드합니다.`,
+        `서버 기동 시 <code>FastAPI Lifespan</code>으로 세 모델 아티팩트를 한 번만 메모리에 로드합니다.`,
         `<code>Pydantic</code>이 추론 전에 열 누락·날짜 간격 오류를 <code>422</code>로 차단합니다.`,
-        `로컬 <code>Core</code>와 HTTP 어댑터 <code>HttpModel</code>이 같은 <code>.invoke()</code>를 공유하므로 모델을 교체·원복해도 Agent 코드를 바꿀 필요가 없습니다.`
+        `로컬 <code>Core</code>와 HTTP 어댑터 <code>HttpModel</code>이 같은 <code>.invoke()</code> 인터페이스를 공유하므로 모델을 교체·롤백해도 Agent 코드를 바꿀 필요가 없습니다.`
       ],
       cite: `Day52 통합 검증 기록 (ai_core.py · service.py · agent_tools.py · handoff.py · test_work.py 8)`
     };
