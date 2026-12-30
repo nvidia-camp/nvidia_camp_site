@@ -7,6 +7,9 @@ HERE = Path(__file__).parent
 facts = json.loads((HERE / "facts.json").read_text(encoding="utf-8"))
 page = (HERE / "template.html").read_text(encoding="utf-8")
 assert page.count("/*FACTS*/") == 1
+# 페이지가 쓰는 값만 넣는다. 실험 결과 등 나머지는 facts.json에만 남긴다.
+USED = {"bean": ["cols", "sample"], "img": ["cat_src", "cat_224", "cat_tiny"], "power": ["win28", "target"]}
+facts = {k: {n: facts[k][n] for n in names} for k, names in USED.items()}
 payload = (
     json.dumps(facts, ensure_ascii=False, separators=(",", ":"))
     .replace("</", "<\\/")
