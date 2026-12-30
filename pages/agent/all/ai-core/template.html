@@ -8,17 +8,18 @@
 :root {
   --color-primary: #142849; --color-heading: #1C2B40; --color-text: #222F44; --color-muted: #52667E;
   --color-canvas: #F9FBFE; --color-surface: #FFFFFF; --color-soft: #F0F6FD; --color-border: #D8E4F2;
-  --on-primary: #FFFFFF;
+  --on-primary: #FFFFFF; --on-fill: #FFFFFF;
   --d1: #2F66DE; --d2: #0E8A6A; --d3: #B5531B; --d4: #7A3FC4; --d5: #B8336A; --warn: #C2363A;
   --pipe: #DCE6F3; --flow: #8FA9CC; --frame: #9FB3CE;
   --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   --radius-card: 1rem;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
     --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C;
-    --on-primary: #0E1626;
+    --on-primary: #0E1626; --on-fill: #0E1626;
     --d1: #7FA6FF; --d2: #4FD1A8; --d3: #F29A63; --d4: #BE9BF5; --d5: #F08BB8; --warn: #FF8A8E;
     --pipe: #24344F; --flow: #5C7499; --frame: #4A6188; color-scheme: dark;
   }
@@ -26,7 +27,7 @@
 :root[data-theme="dark"] {
   --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
   --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C;
-  --on-primary: #0E1626;
+  --on-primary: #0E1626; --on-fill: #0E1626;
   --d1: #7FA6FF; --d2: #4FD1A8; --d3: #F29A63; --d4: #BE9BF5; --d5: #F08BB8; --warn: #FF8A8E;
   --pipe: #24344F; --flow: #5C7499; --frame: #4A6188; color-scheme: dark;
 }
@@ -45,7 +46,7 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
 .board { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 0.5rem; overflow: hidden; display: grid; gap: 0.5rem; }
 .board svg { display: block; width: 100%; height: auto; }
 
-/* 모든 모델에 붙는 공통 규칙 */
+/* 하단 공통 설계 규칙 */
 .rail { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.5rem; padding: 0.6rem 0.75rem; border-top: 1px dashed var(--frame); font-size: 0.85rem; }
 .rail > b { color: var(--color-heading); margin-right: 0.3rem; font-size: 0.85rem; }
 .chip { display: inline-flex; align-items: center; gap: 0.35rem; padding: 0.2rem 0.7rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-muted); font-weight: 700; transition: background .25s, color .25s, border-color .25s; }
@@ -66,13 +67,39 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
 @keyframes flow { to { stroke-dashoffset: -18; } }
 .box rect.base { fill: var(--color-surface); stroke: var(--c); stroke-width: 2; transition: fill .25s; }
 .box.end rect.base { fill: var(--color-soft); stroke-dasharray: 5 4; }
-.box.hot rect.base { fill: color-mix(in srgb, var(--c) 17%, var(--color-surface)); }
+.box.hot rect.base { fill: color-mix(in srgb, var(--c) 15%, var(--color-surface)); }
 .box rect.panel { fill: var(--color-soft); stroke: var(--c); stroke-width: 1.2; transition: fill .25s; }
-.box.hot rect.panel { fill: color-mix(in srgb, var(--c) 13%, var(--color-surface)); }
-.box .t { font: 800 13.5px var(--font-body); fill: var(--color-heading); }
-.box .s { font: 600 11.2px var(--font-body); fill: var(--color-muted); }
-.v .box .t { font-size: 12.2px; }
-.v .box .s { font-size: 10.5px; }
+.box.hot rect.panel { fill: color-mix(in srgb, var(--c) 12%, var(--color-surface)); }
+.box .t { font: 800 13px var(--font-body); fill: var(--color-heading); }
+.box .s { font: 600 10.6px var(--font-body); fill: var(--color-muted); }
+.box .m { font: 700 9px var(--font-mono); fill: var(--color-muted); }
+.v .box .t { font-size: 11.6px; }
+.v .box .s { font-size: 9.8px; }
+
+/* 노드 내부 미니 도식 공통 스타일 */
+.viz .bg { fill: var(--color-soft); stroke: var(--color-border); stroke-width: 1; }
+.viz .line { fill: none; stroke: var(--c); stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.viz .dim { fill: none; stroke: var(--color-muted); stroke-width: 1.2; stroke-linecap: round; stroke-linejoin: round; opacity: .55; }
+.viz .edge { stroke: var(--c); stroke-width: 1; opacity: .38; }
+.viz .fill { fill: var(--c); }
+.viz .soft { fill: color-mix(in srgb, var(--c) 18%, var(--color-surface)); stroke: var(--c); stroke-width: 1.3; }
+.viz .mid { fill: color-mix(in srgb, var(--c) 45%, var(--color-surface)); }
+.viz .pale { fill: color-mix(in srgb, var(--c) 16%, var(--color-surface)); }
+.viz .node { fill: var(--color-surface); stroke: var(--c); stroke-width: 1.5; }
+.viz .skip { fill: none; stroke: var(--d3); stroke-width: 2; stroke-linecap: round; }
+.viz .plus { fill: var(--d3); }
+.viz .plust { font: 800 10px var(--font-body); fill: #fff; }
+.viz .lbl { font: 700 8.5px var(--font-body); fill: var(--color-muted); }
+.viz .lbl.hi { fill: var(--color-heading); }
+.viz .lbl.ac { fill: var(--c); }
+.viz .code { font: 800 8.5px var(--font-mono); fill: var(--color-heading); }
+.viz .dash { fill: none; stroke: var(--c); stroke-width: 1.4; stroke-dasharray: 3 2.5; }
+.viz .err { fill: var(--warn); }
+.viz .ok { fill: var(--d2); }
+.viz .wtxt { font: 800 8.2px var(--font-mono); fill: var(--on-fill); }
+.viz .halo { paint-order: stroke; stroke: var(--color-surface); stroke-width: 4px; stroke-linejoin: round; }
+.viz .file { fill: var(--color-surface); stroke: var(--d3); stroke-width: 1.5; }
+.viz .filet { font: 800 8px var(--font-mono); fill: var(--d3); }
 
 /* 흐르는 토큰 */
 .tok .cell { fill: var(--color-surface); stroke: var(--d2); stroke-width: 1.3; }
@@ -83,16 +110,15 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
 .tok .fm { fill: color-mix(in srgb, var(--d5) 18%, var(--color-surface)); stroke: var(--d5); stroke-width: 1.4; }
 .tok .wave { fill: none; stroke: var(--d1); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 .tok .win { fill: color-mix(in srgb, var(--d1) 12%, var(--color-surface)); stroke: var(--d1); stroke-width: 1.4; }
-.tok .sbar { fill: var(--d1); }
 .tok .pred { fill: var(--d3); stroke: var(--color-surface); stroke-width: 1.3; }
 .tok .pkg { fill: var(--color-surface); stroke: var(--d3); stroke-width: 1.8; }
-.tok .pkgt { font: 800 9.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--d3); }
+.tok .pkgt { font: 800 9.5px var(--font-mono); fill: var(--d3); }
 .tok .okc { fill: var(--d2); }
 .tok .okm { fill: none; stroke: #fff; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .tok .req { fill: var(--color-surface); stroke: var(--d4); stroke-width: 1.8; }
-.tok .reqt { font: 800 10px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--d4); }
+.tok .reqt { font: 800 10px var(--font-mono); fill: var(--d4); }
 .tok .res { fill: color-mix(in srgb, var(--d4) 14%, var(--color-surface)); stroke: var(--d4); stroke-width: 1.6; }
-.tok .rest { font: 800 9.5px ui-monospace, SFMono-Regular, Menlo, monospace; fill: var(--color-heading); }
+.tok .rest { font: 800 9.5px var(--font-mono); fill: var(--color-heading); }
 
 /* 클릭 가능한 상자와 상세 팝업 */
 .box.src { cursor: pointer; }
@@ -121,7 +147,7 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
 .pop th.l, .pop td.l { text-align: left; }
 .pop tr:last-child td { border-bottom: 0; }
 .pop tr.win td { background: color-mix(in srgb, var(--d1) 10%, var(--color-surface)); font-weight: 700; color: var(--color-heading); }
-.pop pre { margin: 0; padding: 0.75rem 0.9rem; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 0.6rem; font: 500 0.79rem/1.55 ui-monospace, SFMono-Regular, Menlo, monospace; overflow-x: auto; white-space: pre; color: var(--color-text); }
+.pop pre { margin: 0; padding: 0.75rem 0.9rem; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 0.6rem; font: 500 0.79rem/1.55 var(--font-mono); overflow-x: auto; white-space: pre; color: var(--color-text); }
 .pop img { display: block; max-width: 100%; height: auto; border-radius: 0.5rem; border: 1px solid var(--color-border); }
 .pop .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
 .pop .tag { padding: 0.16rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--color-soft); border: 1px solid var(--color-border); color: var(--color-heading); }
@@ -133,7 +159,7 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
 .pop .chart { display: block; width: 100%; height: auto; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 0.6rem; }
 .pop .feat { border-left: 4px solid var(--c, var(--color-primary)); padding: 0.6rem 0.85rem; background: color-mix(in srgb, var(--c, var(--color-primary)) 8%, var(--color-surface)); border-radius: 0 0.6rem 0.6rem 0; font-size: 0.92rem; }
 .pop .feat b { color: var(--color-heading); }
-.pop code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.88em; }
+.pop code { font-family: var(--font-mono); font-size: 0.88em; }
 .pop .cite { font-size: 0.78rem; color: var(--color-muted); }
 @media (max-width: 44rem) {
   .pop { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--radius-card) var(--radius-card) 0 0; max-height: 88vh; }
@@ -189,66 +215,66 @@ const narrow = matchMedia("(max-width: 44rem)");
 const NS = "http://www.w3.org/2000/svg";
 
 /* 좌표: u = 흐름 방향, v = 3개 모델 줄(표 · 사진 · 시계열). 모바일은 P()로 위→아래로 회전. */
-const TAB = 135, IMG = 275, SEQ = 415, BUS = 992;
+const TAB = 148, IMG = 328, SEQ = 508, BUS = 994;
 let L;
 function layout() {
   return narrow.matches
-    ? { vert: true, W: 430, H: 946, P: (u, v) => [(v - 275) + 215, u * 0.78 + 24],
-        frame: [5, 140, 420, 464], seps: [[5, 274, 425, 274], [5, 444, 425, 444]],
-        heads: [[14, 162, "분할 · 전처리", "start"], [14, 297, "모델 설계 · 학습", "start"], [14, 467, "검증 · 저장 번들", "start"]],
-        main: [14, 132], side: [[14, 30, "원천 입력", "start"], [14, 830, "호출 · Agent", "start"]] }
-    : { vert: false, W: 1200, H: 545, P: (u, v) => [u, v + 30],
-        frame: [152, 22, 616, 505], seps: [[342, 34, 342, 518], [568, 34, 568, 518]],
-        heads: [[247, 52, "분할 · 전처리", "middle"], [455, 52, "모델 설계 · 학습", "middle"], [667, 52, "검증 · 저장 번들", "middle"]],
-        main: [162, 16], side: [[70, 52, "원천 입력", "middle"], [874, 52, "AI Core 추론", "middle"], [1108, 52, "호출 · Agent", "middle"]] };
+    ? { vert: true, W: 430, H: 1170, P: (u, v) => [(v - 328) * 0.77 + 215, u * 0.96 + 22],
+        frame: [5, 166, 420, 576], seps: [[5, 340, 425, 340], [5, 554, 425, 554]],
+        heads: [[14, 188, "분할 · 전처리", "start"], [14, 362, "모델 설계 · 학습", "start"], [14, 576, "검증 · 저장 번들", "start"]],
+        main: [14, 158], side: [[14, 30, "원천 입력", "start"], [14, 1014, "호출 · Agent", "start"]] }
+    : { vert: false, W: 1200, H: 656, P: (u, v) => [u, v + 36],
+        frame: [154, 24, 616, 612], seps: [[342, 36, 342, 624], [576, 36, 576, 624]],
+        heads: [[249, 56, "분할 · 전처리", "middle"], [459, 56, "모델 설계 · 학습", "middle"], [672, 56, "검증 · 저장 번들", "middle"]],
+        main: [164, 18], side: [[74, 56, "원천 입력", "middle"], [876, 56, "AI Core 추론", "middle"], [1108, 56, "호출 · Agent", "middle"]] };
 }
 
-/* 구성 요소: u, v 중심 · 가로 크기(h) · 세로 크기(vt) · 색(c) · 글(t / tv) */
-const IN  = { h: [122, 78], vt: [128, 62], end: 1, pop: 1 };
-const PRE = { h: [158, 78], vt: [128, 66] };
-const MOD = { h: [194, 84], vt: [128, 74], pop: 1 };
-const VAL = { h: [168, 78], vt: [128, 72] };
-const OUT = { h: [158, 76], vt: [128, 66], c: "--d4", end: 1 };
+/* 노드 규격: 제목(top) + 미니 도식(center) + 짧은 기술 라벨(bottom) */
+const IN  = { h: [132, 128], vt: [128, 96],  end: 1, pop: 1 };
+const PRE = { h: [158, 128], vt: [128, 98] };
+const MOD = { h: [204, 128], vt: [128, 114], pop: 1 };
+const VAL = { h: [166, 128], vt: [128, 100] };
+const OUT = { h: [158, 128], vt: [128, 96],  c: "--d4", end: 1 };
 
 const BOX = {
-  in_tab:   { ...IN,  u: 70,   v: TAB, c: "--d2", t: ["표 · Dry Bean", "13,543행 · 16특성", "7품종 분류"], tv: ["표 · Dry Bean", "16특성 · 7품종"] },
-  in_img:   { ...IN,  u: 70,   v: IMG, c: "--d5", t: ["사진 · 동물 10종", "2,000장 · RGB", "10범주 분류"], tv: ["사진 · 동물", "2,000장 · RGB"] },
-  in_seq:   { ...IN,  u: 70,   v: SEQ, c: "--d1", t: ["시계열 · 전력", "4,383일 · GWh", "다음 날 예측"], tv: ["시계열 · 전력", "4,383일 · GWh"] },
-  p_tab:    { ...PRE, u: 247,  v: TAB, c: "--d2", t: ["계층 분할 · 표준화", "60/20/20 · train fit", "텐서 [B, 16]"], tv: ["계층 · 표준화", "[B, 16]"] },
-  p_img:    { ...PRE, u: 247,  v: IMG, c: "--d5", t: ["분할 · 전처리 · 증강", "Resize 256 · Crop 224", "[B, 3, 224, 224] · train 증강"], tv: ["Resize · Crop", "[B, 3, 224, 224]"] },
-  p_seq:    { ...PRE, u: 247,  v: SEQ, c: "--d1", t: ["시간순 분할 · 윈도", "28일 윈도 · 요일 sin/cos", "텐서 [B, 28, 3]"], tv: ["시간순 · 28일 윈도", "[B, 28, 3]"] },
-  m_tab:    { ...MOD, u: 455,  v: TAB, c: "--d2", t: ["DNN · 잔차 신경망", "Linear · BatchNorm1d · ReLU", "MyNet_B · ReLU(x+F(x))"], tv: ["DNN · 잔차", "MyNet_B", "ReLU(x+F(x))"] },
-  m_img:    { ...MOD, u: 455,  v: IMG, c: "--d5", t: ["CNN · 전이학습", "Conv2d · MaxPool2d · GAP", "MyCNN_v4 · ResNet18"], tv: ["CNN · 전이학습", "MyCNN_v4", "ResNet18"] },
-  m_seq:    { ...MOD, u: 455,  v: SEQ, c: "--d1", t: ["RNN · LSTM · Transformer", "hidden·cell · Self-Attention", "세 모델 같은 조건 비교"], tv: ["RNN · LSTM", "Transformer", "같은 조건 비교"] },
-  v_tab:    { ...VAL, u: 667,  v: TAB, c: "--d2", t: ["검증 선정 · 저장", "Macro F1 · 기준선 비교", "frozen.pt (가중치·열·통계)"], tv: ["검증 · 저장", "Macro F1", "frozen.pt"] },
-  v_img:    { ...VAL, u: 667,  v: IMG, c: "--d5", t: ["검증 선정 · 저장", "정확도 · 혼동행렬 · 오답", "best.pt (가중치·전처리·범주)"], tv: ["검증 · 저장", "정확도 · 오답", "best.pt"] },
-  v_seq:    { ...VAL, u: 667,  v: SEQ, c: "--d1", t: ["검증 선정 · 저장", "MAE·RMSE · 7일 기준선", "<모델>.pt + manifest.json"], tv: ["검증 · 저장", "MAE · RMSE", "<모델>.pt + json"] },
-  core:     { u: 874, v: IMG, h: [158, 398], vt: [408, 124], c: "--d4", pop: 1, t: ["AI Core 서비스"] },
-  out_api:  { ...OUT, u: 1108, v: TAB, t: ["직접 호출 · HTTP", "Core · HttpModel 어댑터", "상태 200 · 422 · 503"], tv: ["직접 · HTTP", "Core · HttpModel"] },
-  out_tool: { ...OUT, u: 1108, v: IMG, t: ["LangChain Tool", "classify_table · photo", "forecast_power"], tv: ["LangChain", "Tool 3종"] },
-  out_mcp:  { ...OUT, u: 1108, v: SEQ, t: ["MCP · LangGraph", "tools/list · tools/call", "다음 트랙 Agent 연결"], tv: ["MCP · Agent", "LangGraph 연결"] }
+  in_tab:   { ...IN,  u: 74,   v: TAB, c: "--d2", top: "표 · Dry Bean",    topv: "표 · Dry Bean",   sub: "13,543행 · 16특성 · 7품종", subv: "16특성 · 7품종" },
+  in_img:   { ...IN,  u: 74,   v: IMG, c: "--d5", top: "사진 · 동물 10종",  topv: "사진 · 동물 10종", sub: "2,000장 · RGB 3채널",      subv: "2,000장 · RGB" },
+  in_seq:   { ...IN,  u: 74,   v: SEQ, c: "--d1", top: "시계열 · 전력",     topv: "시계열 · 전력",    sub: "4,383일 · 일별 GWh",       subv: "4,383일 · GWh" },
+  p_tab:    { ...PRE, u: 249,  v: TAB, c: "--d2", top: "계층 분할 · 표준화", topv: "계층 · 표준화",    sub: "train fit · [B, 16]",      subv: "[B, 16]" },
+  p_img:    { ...PRE, u: 249,  v: IMG, c: "--d5", top: "분할 · 전처리 · 증강", topv: "전처리 · 증강",   sub: "train 증강 · [B, 3, 224, 224]", subv: "[B, 3, 224, 224]" },
+  p_seq:    { ...PRE, u: 249,  v: SEQ, c: "--d1", top: "시간순 분할 · 윈도", topv: "시간순 · 28일",    sub: "28일 윈도 · [B, 28, 3]",   subv: "[B, 28, 3]" },
+  m_tab:    { ...MOD, u: 459,  v: TAB, c: "--d2", top: "DNN · 잔차 신경망", topv: "DNN · 잔차",      sub: "MyNet_B · BatchNorm1d · ReLU", subv: "MyNet_B" },
+  m_img:    { ...MOD, u: 459,  v: IMG, c: "--d5", top: "CNN · 전이학습",    topv: "CNN · 전이학습",   sub: "MyCNN_v4 · ResNet18 · GAP",    subv: "MyCNN_v4 · ResNet18" },
+  m_seq:    { ...MOD, u: 459,  v: SEQ, c: "--d1", top: "RNN · LSTM · Transformer", topv: "RNN · LSTM · TF", sub: "hidden · cell · Self-Attention", subv: "세 모델 비교" },
+  v_tab:    { ...VAL, u: 672,  v: TAB, c: "--d2", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "Macro F1 · frozen.pt",     subv: "Macro F1 · frozen.pt" },
+  v_img:    { ...VAL, u: 672,  v: IMG, c: "--d5", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "정확도·오답 · best.pt",     subv: "정확도 · best.pt" },
+  v_seq:    { ...VAL, u: 672,  v: SEQ, c: "--d1", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "MAE·RMSE · <모델>.pt",     subv: "MAE · <모델>.pt" },
+  core:     { u: 876, v: IMG, h: [164, 502], vt: [408, 152], c: "--d4", pop: 1, top: "AI Core 서비스" },
+  out_api:  { ...OUT, u: 1108, v: TAB, top: "직접 호출 · HTTP", topv: "직접 · HTTP",   sub: "Core · HttpModel 어댑터", subv: "Core · HttpModel" },
+  out_tool: { ...OUT, u: 1108, v: IMG, top: "LangChain Tool",  topv: "LangChain Tool", sub: "@tool · 3개 업무 연결",    subv: "Tool 3종" },
+  out_mcp:  { ...OUT, u: 1108, v: SEQ, top: "MCP · LangGraph", topv: "MCP · Agent",   sub: "tools/list · 다음 트랙",   subv: "LangGraph 연결" }
 };
 
-/* 흐르는 토큰 경로와 시작·끝 시각 (14초 반복). 오른쪽은 AI Core 공통 버스(BUS)를 거쳐 3개 호출 경로로 분기한다. */
+/* 흐르는 토큰 경로와 시각 (14초 반복). 오른쪽은 AI Core 공통 버스(BUS)를 통해 3개 호출 경로로 분기한다. */
 const ROUTES = {
-  tab:      [[[70, TAB], [874, TAB]], 0.2, 7.6],
-  img:      [[[70, IMG], [874, IMG]], 0.6, 8.0],
-  seq:      [[[70, SEQ], [874, SEQ]], 1.0, 8.4],
-  req_api:  [[[1108, TAB], [BUS, TAB], [BUS, IMG], [874, IMG]], 8.6, 10.0],
-  res_api:  [[[874, IMG], [BUS, IMG], [BUS, TAB], [1108, TAB]], 10.2, 11.7],
-  req_tool: [[[1108, IMG], [874, IMG]], 9.3, 10.5],
-  res_tool: [[[874, IMG], [1108, IMG]], 10.8, 12.1],
-  req_mcp:  [[[1108, SEQ], [BUS, SEQ], [BUS, IMG], [874, IMG]], 9.8, 11.2],
-  res_mcp:  [[[874, IMG], [BUS, IMG], [BUS, SEQ], [1108, SEQ]], 11.4, 13.0]
+  tab:      [[[74, TAB], [876, TAB]], 0.2, 7.6],
+  img:      [[[74, IMG], [876, IMG]], 0.6, 8.0],
+  seq:      [[[74, SEQ], [876, SEQ]], 1.0, 8.4],
+  req_api:  [[[1108, TAB], [BUS, TAB], [BUS, IMG], [876, IMG]], 8.6, 10.0],
+  res_api:  [[[876, IMG], [BUS, IMG], [BUS, TAB], [1108, TAB]], 10.2, 11.7],
+  req_tool: [[[1108, IMG], [876, IMG]], 9.3, 10.5],
+  res_tool: [[[876, IMG], [1108, IMG]], 10.8, 12.1],
+  req_mcp:  [[[1108, SEQ], [BUS, SEQ], [BUS, IMG], [876, IMG]], 9.8, 11.2],
+  res_mcp:  [[[876, IMG], [BUS, IMG], [BUS, SEQ], [1108, SEQ]], 11.4, 13.0]
 };
 const LOOP = 14;
 const PIPES = [
-  [[70, TAB], [874, TAB]],
-  [[70, IMG], [874, IMG]],
-  [[70, SEQ], [874, SEQ]],
-  [[874, IMG], [BUS, IMG], [BUS, TAB], [1108, TAB]],
-  [[874, IMG], [1108, IMG]],
-  [[874, IMG], [BUS, IMG], [BUS, SEQ], [1108, SEQ]]
+  [[74, TAB], [876, TAB]],
+  [[74, IMG], [876, IMG]],
+  [[74, SEQ], [876, SEQ]],
+  [[876, IMG], [BUS, IMG], [BUS, TAB], [1108, TAB]],
+  [[876, IMG], [1108, IMG]],
+  [[876, IMG], [BUS, IMG], [BUS, SEQ], [1108, SEQ]]
 ];
 
 function along(pts, p) {
@@ -279,10 +305,233 @@ function rectOf(b) {
   return { x: cx - w / 2, y: cy - h / 2, w, h, cx, cy };
 }
 const pathD = pts => "M" + pts.map(p => L.P(...p).map(n => n.toFixed(1)).join(",")).join(" L");
-function lines(g, r, ls) {
-  const lh = L.vert ? 15 : 17.5, top = r.cy - ((ls.length - 1) * lh) / 2 + 4;
-  ls.forEach((s, i) => text(g, r.cx, top + i * lh + (i ? 1 : 0), s, i ? "s" : "t"));
-}
+
+/* ── 16개 노드 안쪽 미니 시각화 (중앙 0,0 기준 정규화 좌표) ───────────────────── */
+const VIZ = {
+  in_tab(g) {
+    // 5열 × 4행 미니 데이터 표 (헤더 강조 + 셀 값 바)
+    el("rect", { class: "bg", x: -46, y: -23, width: 92, height: 46, rx: 4 }, g);
+    el("rect", { class: "soft", x: -46, y: -23, width: 92, height: 11, rx: 3 }, g);
+    [-27, -9, 9, 27].forEach(x => el("line", { class: "edge", x1: x, y1: -23, x2: x, y2: 23 }, g));
+    [-12, 0, 11].forEach(y => el("line", { class: "edge", x1: -46, y1: y, x2: 46, y2: y }, g));
+    [0, 1, 2].forEach(r => {
+      const y = -8 + r * 11.5;
+      [0, 1, 2, 3].forEach(c => el("rect", { class: "mid", x: -43 + c * 18, y, width: 9 + ((r * 3 + c * 5) % 6), height: 4, rx: 1 }, g));
+      el("rect", { class: "fill", x: 30, y, width: 12, height: 4, rx: 1.5, opacity: 0.78 }, g);
+    });
+  },
+  in_img(g) {
+    // RGB 3채널 겹친 판 + 앞면 실제 Chelsea 썸네일
+    el("rect", { x: -30, y: -24, width: 42, height: 42, rx: 4, fill: "var(--d1)", opacity: 0.24, stroke: "var(--d1)", "stroke-width": 1.2 }, g);
+    el("rect", { x: -21, y: -19, width: 42, height: 42, rx: 4, fill: "var(--d2)", opacity: 0.24, stroke: "var(--d2)", "stroke-width": 1.2 }, g);
+    el("image", { href: F.img.cat_tiny, x: -12, y: -14, width: 42, height: 42, preserveAspectRatio: "xMidYMid slice" }, g);
+    el("rect", { x: -12, y: -14, width: 42, height: 42, rx: 4, fill: "none", stroke: "var(--d5)", "stroke-width": 1.7 }, g);
+    text(g, -37, -15, "B", "lbl");
+    text(g, -28, -9, "G", "lbl");
+    text(g, 37, 23, "R", "lbl ac");
+  },
+  in_seq(g) {
+    // 실제 28일 독일 전력 소비량 미니 스파크라인 + 주말 음영
+    const w = F.power.win28;
+    const vals = w.map(x => x.v), mn = Math.min(...vals) - 40, mx = Math.max(...vals) + 40;
+    el("rect", { class: "bg", x: -48, y: -23, width: 96, height: 46, rx: 4 }, g);
+    w.forEach((d, i) => {
+      if (d.w >= 5) {
+        const x = -43 + (i / 27) * 86;
+        el("rect", { x: (x - 1.7).toFixed(1), y: -21, width: 3.4, height: 42, fill: "var(--d1)", opacity: 0.14 }, g);
+      }
+    });
+    const pts = w.map((d, i) => `${(-43 + (i / 27) * 86).toFixed(1)},${(19 - ((d.v - mn) / (mx - mn)) * 36).toFixed(1)}`).join(" ");
+    el("polyline", { class: "line", points: pts }, g);
+    el("circle", { cx: 43, cy: (19 - ((w[27].v - mn) / (mx - mn)) * 36).toFixed(1), r: 2.8, fill: "var(--d3)" }, g);
+  },
+  p_tab(g) {
+    // 위: 60 / 20 / 20 계층 분할 바 · 아래: 원 단위 → 표준화(μ=0) 변환
+    el("rect", { class: "fill", x: -60, y: -24, width: 72, height: 14, rx: 3, opacity: 0.88 }, g);
+    el("rect", { class: "mid",  x: 14,  y: -24, width: 22, height: 14, rx: 3 }, g);
+    el("rect", { class: "pale", x: 38,  y: -24, width: 22, height: 14, rx: 3, stroke: "var(--c)", "stroke-width": 1 }, g);
+    text(g, -24, -14.5, "60 train", "wtxt");
+    text(g, 25, -14.5, "20", "lbl hi");
+    text(g, 49, -14.5, "20", "lbl");
+    // 원 분포(들쭉날쭉) → 표준화(균일)
+    [22, 6, 17, 4].forEach((h, i) => el("rect", { class: "mid", x: -56 + i * 10, y: 22 - h, width: 7, height: h, rx: 1.5 }, g));
+    el("path", { class: "dim", d: "M-12 11 H4 M0 7 L4 11 L0 15" }, g);
+    el("line", { class: "edge", x1: 12, y1: 11, x2: 58, y2: 11 }, g);
+    [-9, 7, -6, 10, -4].forEach((h, i) => el("rect", { class: "fill", x: 15 + i * 8.5, y: h < 0 ? 11 + h : 11, width: 6, height: Math.abs(h), rx: 1.2, opacity: 0.85 }, g));
+  },
+  p_img(g) {
+    // 왼쪽: 256 바깥 틀 안쪽 224 점선 CenterCrop · 오른쪽: train 좌우 반전 화살표
+    el("rect", { class: "bg", x: -60, y: -25, width: 52, height: 50, rx: 4 }, g);
+    el("rect", { class: "dash", x: -51, y: -12, width: 34, height: 30, rx: 3 }, g);
+    text(g, -34, -15.5, "256", "lbl");
+    text(g, -34, 6, "224", "code");
+    el("path", { class: "dim", d: "M-4 0 H10 M6 -4 L10 0 L6 4" }, g);
+    // 좌우 반전 도식
+    el("rect", { class: "soft", x: 16, y: -19, width: 42, height: 38, rx: 4 }, g);
+    el("line", { class: "dash", x1: 37, y1: -16, x2: 37, y2: 16 }, g);
+    el("polygon", { class: "fill", points: "22,-5 33,-11 33,3", opacity: 0.8 }, g);
+    el("polygon", { class: "mid",  points: "52,-5 41,-11 41,3" }, g);
+    el("path", { class: "line", d: "M24 11 Q37 17 50 11 M47 9 L50 11 L47 13.5 M27 9 L24 11 L27 13.5" }, g);
+  },
+  p_seq(g) {
+    // 위: 시간순 분할 + 28일 슬라이딩 윈도 브래킷 · 아래: 요일 원(sin/cos)
+    el("rect", { class: "fill", x: -60, y: -24, width: 68, height: 11, rx: 2.5, opacity: 0.85 }, g);
+    el("rect", { class: "mid",  x: 10,  y: -24, width: 26, height: 11, rx: 2.5 }, g);
+    el("rect", { class: "pale", x: 38,  y: -24, width: 22, height: 11, rx: 2.5, stroke: "var(--c)", "stroke-width": 1 }, g);
+    text(g, -26, -15.5, "train", "wtxt");
+    text(g, 23, -15.5, "val", "lbl hi");
+    text(g, 49, -15.5, "test", "lbl");
+    // 28일 윈도 박스 → 다음 날 점
+    el("rect", { class: "soft", x: -58, y: -3, width: 52, height: 22, rx: 4 }, g);
+    el("polyline", { class: "line", points: "-52,12 -43,3 -34,9 -24,1 -14,10" }, g);
+    el("path", { class: "dim", d: "M-3 8 H6" }, g);
+    el("circle", { cx: 11, cy: 8, r: 4, fill: "var(--d3)" }, g);
+    // 요일 원(sin/cos)
+    el("circle", { class: "node", cx: 42, cy: 8, r: 14 }, g);
+    for (let i = 0; i < 7; i++) {
+      const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
+      el("circle", { cx: (42 + Math.cos(a) * 14).toFixed(1), cy: (8 + Math.sin(a) * 14).toFixed(1), r: 2.2, fill: i >= 5 ? "var(--d3)" : "var(--c)" }, g);
+    }
+    text(g, 42, 11, "7d", "lbl hi");
+  },
+  m_tab(g) {
+    // 4층 뉴런 연결 + 위로 건너뛰는 잔차 skip connection 화살표(+)
+    const cols = [[-72, [-14, 0, 14]], [-26, [-18, -6, 6, 18]], [26, [-18, -6, 6, 18]], [72, [-12, 0, 12]]];
+    for (let c = 0; c < cols.length - 1; c++) {
+      const [x1, ys1] = cols[c], [x2, ys2] = cols[c + 1];
+      ys1.forEach(y1 => ys2.forEach(y2 => el("line", { class: "edge", x1, y1, x2, y2 }, g)));
+    }
+    cols.forEach(([x, ys]) => ys.forEach(y => el("circle", { class: "node", cx: x, cy: y, r: 4.6 }, g)));
+    // 잔차 skip 곡선 (ReLU(x + F(x)))
+    el("path", { class: "skip", d: "M-26 -21 C-26 -36, 36 -36, 45 -18" }, g);
+    el("circle", { class: "plus", cx: 48, cy: -13, r: 7.5 }, g);
+    text(g, 48, -9.5, "+", "plust");
+    text(g, 8, -21, "x + F(x)", "filet halo");
+  },
+  m_img(g) {
+    // 공간 축소·채널 증가 3D feature map 스택 + backbone 자물쇠 / head 강조
+    const stack = (x, y, w, h, n, cls) => {
+      for (let i = n - 1; i >= 0; i--) {
+        el("rect", { class: cls, x: x + i * 3.5, y: y - i * 3, width: w, height: h, rx: 2.5 }, g);
+      }
+    };
+    stack(-82, -13, 26, 35, 2, "bg");
+    el("rect", { x: -75, y: -6, width: 10, height: 10, rx: 1.5, fill: "var(--d5)", opacity: 0.45, stroke: "var(--d5)", "stroke-width": 1.3 }, g);
+    el("path", { class: "dim", d: "M-49 5 H-40" }, g);
+    stack(-37, -8, 20, 27, 3, "soft");
+    el("path", { class: "dim", d: "M-7 5 H2" }, g);
+    stack(5, -2, 14, 19, 4, "soft");
+    el("path", { class: "dim", d: "M33 5 H44 M40 1 L44 5 L40 9" }, g);
+    // GAP → Head 막대
+    el("rect", { class: "fill", x: 48, y: -12, width: 8, height: 34, rx: 3, opacity: 0.85 }, g);
+    el("path", { class: "dim", d: "M59 5 H66" }, g);
+    [-8, 0, 8, 16].forEach((y, i) => el("rect", { class: i === 1 ? "fill" : "mid", x: 69, y, width: i === 1 ? 15 : 9, height: 5, rx: 1.5 }, g));
+    // Backbone 동결 브래킷 + 자물쇠 (텍스트와 겹치지 않게)
+    el("path", { class: "dim", d: "M-82 -21 V-25 H28 V-21" }, g);
+    el("rect", { x: -50, y: -33, width: 9, height: 7, rx: 1.5, fill: "var(--color-muted)" }, g);
+    el("path", { d: "M-48 -33 V-35.5 a2.5 2.5 0 0 1 5 0 V-33", fill: "none", stroke: "var(--color-muted)", "stroke-width": 1.3 }, g);
+    text(g, -18, -27, "backbone", "lbl halo");
+    text(g, 66, -19, "head", "lbl ac");
+  },
+  m_seq(g) {
+    // 3개 시퀀스 구조 비교: RNN(순환) | LSTM(cell 직통+게이트) | Transformer(전 시점 Attention)
+    [-86, -28, 30].forEach(x => el("rect", { class: "bg", x, y: -25, width: 56, height: 50, rx: 6 }, g));
+    // 1) RNN: 순환 화살표
+    el("circle", { class: "node", cx: -58, cy: 2, r: 10 }, g);
+    el("path", { class: "line", d: "M-65 -6 C-72 -21, -44 -21, -51 -6 M-54 -10 L-51 -6 L-47 -9" }, g);
+    text(g, -58, 5, "h", "code");
+    text(g, -58, 21, "RNN", "lbl hi");
+    // 2) LSTM: 위쪽 cell highway + 게이트 3개
+    el("line", { class: "skip", x1: -22, y1: -12, x2: 22, y2: -12 }, g);
+    [-12, 0, 12].forEach(x => {
+      el("rect", { class: "soft", x: x - 4, y: -2, width: 8, height: 11, rx: 2 }, g);
+      el("line", { class: "edge", x1: x, y1: -12, x2: x, y2: -2 }, g);
+    });
+    text(g, 0, -15, "cell", "filet");
+    text(g, 0, 21, "LSTM", "lbl hi");
+    // 3) Transformer: 3 토큰 all-to-all Self-Attention 연결선
+    const xs = [41, 58, 75];
+    xs.forEach(x1 => xs.forEach(x2 => el("line", { class: "edge", x1, y1: 9, x2, y2: -11 }, g)));
+    el("line", { class: "line", x1: 41, y1: 9, x2: 75, y2: -11 }, g);
+    el("line", { class: "line", x1: 75, y1: 9, x2: 41, y2: -11 }, g);
+    xs.forEach(x => {
+      el("circle", { class: "node", cx: x, cy: 9, r: 3.3 }, g);
+      el("circle", { class: "fill", cx: x, cy: -11, r: 3.3 }, g);
+    });
+    text(g, 58, 21, "Attention", "lbl hi");
+  },
+  v_tab(g) {
+    // 3×3 혼동행렬(대각선 강조) → frozen.pt 파일 카드
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      el("rect", { class: r === c ? "fill" : "pale", x: -62 + c * 15, y: -21 + r * 14, width: 13, height: 12, rx: 2, opacity: r === c ? 0.85 : 1 }, g);
+    }
+    el("path", { class: "dim", d: "M-12 0 H6 M2 -4 L6 0 L2 4" }, g);
+    el("path", { class: "file", d: "M12 -21 H48 L58 -11 V21 H12 Z" }, g);
+    text(g, 35, 1, ".pt", "filet");
+    el("line", { class: "dim", x1: 18, y1: 9, x2: 48, y2: 9 }, g);
+    el("line", { class: "dim", x1: 18, y1: 14, x2: 40, y2: 14 }, g);
+  },
+  v_img(g) {
+    // 3×3 혼동행렬 + 비대각선 오답 1칸 강조 → best.pt 파일 카드
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
+      const err = r === 1 && c === 2;
+      el("rect", { class: err ? "err" : (r === c ? "fill" : "pale"), x: -62 + c * 15, y: -21 + r * 14, width: 13, height: 12, rx: 2, opacity: r === c || err ? 0.88 : 1 }, g);
+    }
+    el("path", { class: "dim", d: "M-12 0 H6 M2 -4 L6 0 L2 4" }, g);
+    el("path", { class: "file", d: "M12 -21 H48 L58 -11 V21 H12 Z" }, g);
+    text(g, 35, 1, ".pt", "filet");
+    el("line", { class: "dim", x1: 18, y1: 9, x2: 48, y2: 9 }, g);
+    el("line", { class: "dim", x1: 18, y1: 14, x2: 40, y2: 14 }, g);
+  },
+  v_seq(g) {
+    // 기준선(점선) vs 예측선(실선) 미니 그래프 → <모델>.pt + json
+    el("rect", { class: "bg", x: -64, y: -21, width: 52, height: 42, rx: 4 }, g);
+    el("polyline", { class: "dim", "stroke-dasharray": "3 2", points: "-59,8 -47,-10 -35,6 -23,-12 -16,4" }, g);
+    el("polyline", { class: "line", points: "-59,4 -47,-5 -35,0 -23,-8 -16,-1" }, g);
+    el("path", { class: "dim", d: "M-8 0 H7 M3 -4 L7 0 L3 4" }, g);
+    el("path", { class: "file", d: "M12 -21 H46 L55 -12 V16 H12 Z" }, g);
+    text(g, 33, -1, ".pt", "filet");
+    el("rect", { x: 24, y: 6, width: 38, height: 16, rx: 3, fill: "var(--color-surface)", stroke: "var(--d1)", "stroke-width": 1.3 }, g);
+    text(g, 43, 17, "json", "code");
+  },
+  out_api(g) {
+    // Client ↔ HttpModel ↔ 200 OK 응답 도식
+    el("rect", { class: "bg", x: -58, y: -17, width: 34, height: 34, rx: 5 }, g);
+    text(g, -41, 3, "POST", "code");
+    el("path", { class: "line", d: "M-20 -5 H10 M6 -9 L10 -5 L6 -1" }, g);
+    el("path", { class: "dim",  d: "M10 7 H-20 M-16 3 L-20 7 L-16 11" }, g);
+    el("rect", { class: "ok",  x: 16, y: -18, width: 42, height: 16, rx: 8 }, g);
+    text(g, 37, -7, "200 OK", "wtxt");
+    el("rect", { class: "err", x: 16, y: 3, width: 42, height: 15, rx: 7.5, opacity: 0.88 }, g);
+    text(g, 37, 13.5, "422·503", "wtxt");
+  },
+  out_tool(g) {
+    // 3개 업무 색 점을 단 LangChain Tool 칩 3개 (표·사진·전력 색과 1:1 시각 연결)
+    const items = [["--d2", "classify_table", -17], ["--d5", "classify_photo", 0], ["--d1", "forecast_power", 17]];
+    items.forEach(([col, name, y]) => {
+      el("rect", { class: "bg", x: -56, y: y - 7.5, width: 112, height: 14.5, rx: 7 }, g);
+      el("circle", { cx: -46, cy: y - 0.2, r: 3.4, fill: `var(${col})` }, g);
+      text(g, 4, y + 2.8, name, "code");
+    });
+  },
+  out_mcp(g) {
+    // MCP tools/call → LangGraph 에이전트 그래프 노드 연결 도식
+    el("rect", { class: "soft", x: -58, y: -17, width: 40, height: 34, rx: 6 }, g);
+    text(g, -38, -2, "MCP", "code");
+    text(g, -38, 10, "stdio", "lbl");
+    el("path", { class: "line", d: "M-15 0 H8 M4 -4 L8 0 L4 4" }, g);
+    // LangGraph 3노드 순환 상태 그래프
+    el("line", { class: "edge", x1: 22, y1: 0, x2: 46, y2: -14 }, g);
+    el("line", { class: "edge", x1: 22, y1: 0, x2: 46, y2: 14 }, g);
+    el("line", { class: "edge", x1: 46, y1: -14, x2: 46, y2: 14 }, g);
+    el("circle", { class: "node", cx: 22, cy: 0, r: 7.5 }, g);
+    el("circle", { class: "soft", cx: 48, cy: -14, r: 7.5 }, g);
+    el("circle", { class: "soft", cx: 48, cy: 14, r: 7.5 }, g);
+    text(g, 22, 3, "S", "code");
+    text(g, 48, -11, "T", "code");
+    text(g, 48, 17, "R", "code");
+  }
+};
 
 /* 공통 체크포인트(.pt) 토큰 조각 */
 function mkPkg(parent, label) {
@@ -385,7 +634,7 @@ function draw() {
   T.req_mcp  = mk(g => tokReq(g, "MCP"));
   T.res_mcp  = mk(tokRes);
 
-  /* 상자 레이어 */
+  /* 상자 + 내부 미니 시각화 레이어 */
   for (const k in BOX) {
     const b = BOX[k], r = rectOf(b);
     const g = el("g", { class: "box" + (b.end ? " end" : ""), style: `--c:var(${b.c})` }, svg);
@@ -395,33 +644,92 @@ function draw() {
       makeOpener(g, r, k, "AI Core 추론 서비스");
       continue;
     }
-    el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 10 }, g);
-    lines(g, r, (L.vert && b.tv) || b.t);
-    if (b.pop) makeOpener(g, r, k, b.t[0]);
+    el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 11 }, g);
+    text(g, r.cx, r.y + (L.vert ? 16 : 19), L.vert ? b.topv : b.top, "t");
+    const sc = L.vert ? (k.startsWith("m_") ? 0.66 : 0.72) : 1;
+    const vy = r.cy + (L.vert ? 2 : 3);
+    const vg = el("g", { class: "viz", transform: `translate(${r.cx.toFixed(1)},${vy.toFixed(1)}) scale(${sc})` }, g);
+    VIZ[k](vg);
+    text(g, r.cx, r.y + r.h - (L.vert ? 9 : 11), L.vert ? b.subv : b.sub, "s");
+    if (b.pop) makeOpener(g, r, k, b.top);
   }
   render(clock);
 }
 
 function drawCore(g, r) {
   el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 14 }, g);
-  const panel = (cx, cy, w, h, a, b) => {
-    el("rect", { class: "panel", x: cx - w / 2, y: cy - h / 2, width: w, height: h, rx: 8 }, g);
-    text(g, cx, cy - 2, a, "t");
-    text(g, cx, cy + 14, b, "s");
-  };
   if (L.vert) {
-    text(g, r.cx, r.y + 22, "AI Core 서비스 · FastAPI Lifespan", "t");
-    panel(75,  r.cy + 14, 124, 56, "체크포인트 복원", "가중치 + 전처리");
-    panel(215, r.cy + 14, 124, 56, "Pydantic 검증", "/ai-core/predict");
-    panel(355, r.cy + 14, 124, 56, "Core.invoke 추론", "교체 · 원복 · 동등");
-  } else {
-    text(g, r.cx, r.y + 23, "AI Core 서비스", "t");
-    text(g, r.cx, r.y + 39, "FastAPI · Lifespan", "s");
-    panel(r.cx, L.P(0, TAB)[1] + 25, 138, 62, "체크포인트 복원", "가중치 + 전처리 재현");
-    panel(r.cx, L.P(0, IMG)[1] + 5,  138, 62, "Pydantic 계약 검증", "POST /ai-core/predict");
-    panel(r.cx, L.P(0, SEQ)[1] - 15, 138, 62, "Core.invoke 추론", "모델 교체 · 원복");
-    text(g, r.cx, r.y + r.h - 14, "시작 시 1회 로드 · 4경로 동등", "s");
+    text(g, r.cx, r.y + 21, "AI Core 서비스 · FastAPI Lifespan", "t");
+    const px = [76, 215, 354], py = r.cy + 14;
+    // 1) 복원 슬롯 3색
+    el("rect", { class: "panel", x: px[0] - 60, y: py - 42, width: 120, height: 84, rx: 8 }, g);
+    text(g, px[0], py - 24, "체크포인트 복원", "t");
+    const v1 = el("g", { class: "viz", transform: `translate(${px[0]},${py + 2})` }, g);
+    [["--d2", "표", -34], ["--d5", "사진", 0], ["--d1", "전력", 34]].forEach(([c, lb, x]) => {
+      el("rect", { x: x - 14, y: -11, width: 28, height: 22, rx: 5, fill: `var(${c})`, opacity: 0.88 }, v1);
+      text(v1, x, 3, lb, "wtxt");
+    });
+    text(g, px[0], py + 31, "시작 시 1회 로드", "s");
+    // 2) Pydantic 검증 관문
+    el("rect", { class: "panel", x: px[1] - 60, y: py - 42, width: 120, height: 84, rx: 8 }, g);
+    text(g, px[1], py - 24, "Pydantic 검증", "t");
+    const v2 = el("g", { class: "viz", transform: `translate(${px[1]},${py + 2})` }, g);
+    el("rect", { class: "ok",  x: -44, y: -10, width: 40, height: 18, rx: 9 }, v2);
+    text(v2, -24, 2, "200 ✓", "wtxt");
+    el("rect", { class: "err", x: 4,   y: -10, width: 40, height: 18, rx: 9 }, v2);
+    text(v2, 24, 2, "422 ✕", "wtxt");
+    text(g, px[1], py + 31, "/ai-core/predict", "s");
+    // 3) Core.invoke 추론
+    el("rect", { class: "panel", x: px[2] - 60, y: py - 42, width: 120, height: 84, rx: 8 }, g);
+    text(g, px[2], py - 24, "Core.invoke", "t");
+    const v3 = el("g", { class: "viz", transform: `translate(${px[2]},${py + 2})` }, g);
+    el("path", { class: "line", d: "M-14 -4 a14 14 0 0 1 26 -3 M9 -11 L13 -7 L8 -5 M14 4 a14 14 0 0 1 -26 3 M-9 11 L-13 7 L-8 5" }, v3);
+    text(g, px[2], py + 31, "모델 교체 · 원복", "s");
+    return;
   }
+
+  // Desktop 세로 AI Core 서비스 패널 (각 패널에 도식 포함)
+  text(g, r.cx, r.y + 22, "AI Core 서비스", "t");
+  text(g, r.cx, r.y + 38, "FastAPI · Lifespan", "s");
+
+  // Panel 1: 체크포인트 복원 + 3색 모델 슬롯
+  const y1 = r.y + 102;
+  el("rect", { class: "panel", x: r.cx - 70, y: y1 - 49, width: 140, height: 98, rx: 10 }, g);
+  text(g, r.cx, y1 - 30, "체크포인트 복원", "t");
+  const d1 = el("g", { class: "viz", transform: `translate(${r.cx},${y1 + 2})` }, g);
+  [["--d2", "표", -42], ["--d5", "사진", 0], ["--d1", "전력", 42]].forEach(([c, lb, x]) => {
+    el("rect", { x: x - 18, y: -15, width: 36, height: 28, rx: 6, fill: `var(${c})`, opacity: 0.9 }, d1);
+    text(d1, x, 2, lb, "wtxt");
+  });
+  text(g, r.cx, y1 + 36, "시작 시 1회 로드 · 전처리 재현", "s");
+
+  // Panel 2: Pydantic 계약 검증 관문 (200 / 422 / 503)
+  const y2 = L.P(0, IMG)[1] + 2;
+  el("rect", { class: "panel", x: r.cx - 70, y: y2 - 49, width: 140, height: 98, rx: 10 }, g);
+  text(g, r.cx, y2 - 30, "Pydantic 계약 검증", "t");
+  const d2 = el("g", { class: "viz", transform: `translate(${r.cx},${y2 + 2})` }, g);
+  el("path", { class: "soft", d: "M-48 -13 L-32 -18 L-16 -13 V0 C-16 8 -23 14 -32 18 C-41 14 -48 8 -48 0 Z" }, d2);
+  el("path", { class: "line", d: "M-38 0 L-33 5 L-24 -5" }, d2);
+  el("rect", { class: "ok",  x: -8, y: -14, width: 58, height: 14, rx: 7 }, d2);
+  text(d2, 21, -4, "200 정상", "wtxt");
+  el("rect", { class: "err", x: -8, y: 3,   width: 58, height: 14, rx: 7, opacity: 0.92 }, d2);
+  text(d2, 21, 13, "422 · 503", "wtxt");
+  text(g, r.cx, y2 + 36, "POST /ai-core/predict", "s");
+
+  // Panel 3: Core.invoke 추론 + 교체·원복 도식
+  const y3 = r.y + r.h - 84;
+  el("rect", { class: "panel", x: r.cx - 70, y: y3 - 49, width: 140, height: 98, rx: 10 }, g);
+  text(g, r.cx, y3 - 30, "Core.invoke 추론", "t");
+  const d3 = el("g", { class: "viz", transform: `translate(${r.cx},${y3 + 2})` }, g);
+  el("rect", { class: "bg",   x: -54, y: -12, width: 34, height: 24, rx: 5 }, d3);
+  text(d3, -37, 3, "v1", "code");
+  el("path", { class: "line", d: "M-14 -5 Q0 -15 14 -5 M10 -9 L14 -5 L9 -3" }, d3);
+  el("path", { class: "dim",  d: "M14 6 Q0 16 -14 6 M-10 10 L-14 6 L-9 4" }, d3);
+  el("rect", { class: "soft", x: 20,  y: -12, width: 34, height: 24, rx: 5 }, d3);
+  text(d3, 37, 3, "v2", "code");
+  text(g, r.cx, y3 + 36, "모델 교체 · 원복 · 동일 계약", "s");
+
+  text(g, r.cx, r.y + r.h - 14, "4경로 동일 결과 보장", "s");
 }
 
 function place(name, t) {
@@ -442,25 +750,25 @@ function render(t) {
 
   if (pos.tab) {
     const pp = T.tab.parts, u = pos.tab.u;
-    show(pp.raw, u < 247);
-    show(pp.std, u >= 247 && u < 455);
-    show(pp.scores, u >= 455 && u < 667);
-    show(pp.pkg, u >= 667);
+    show(pp.raw, u < 249);
+    show(pp.std, u >= 249 && u < 459);
+    show(pp.scores, u >= 459 && u < 672);
+    show(pp.pkg, u >= 672);
   }
   if (pos.img) {
     const pp = T.img.parts, u = pos.img.u;
-    show(pp.raw, u < 455);
-    show(pp.pad, u >= 247 && u < 455);
-    pp.pic.setAttribute("transform", u >= 247 ? "scale(.82)" : "");
-    show(pp.fmap, u >= 455 && u < 667);
-    show(pp.pkg, u >= 667);
+    show(pp.raw, u < 459);
+    show(pp.pad, u >= 249 && u < 459);
+    pp.pic.setAttribute("transform", u >= 249 ? "scale(.82)" : "");
+    show(pp.fmap, u >= 459 && u < 672);
+    show(pp.pkg, u >= 672);
   }
   if (pos.seq) {
     const pp = T.seq.parts, u = pos.seq.u;
-    show(pp.raw, u < 247);
-    show(pp.win, u >= 247 && u < 455);
-    show(pp.pred, u >= 455 && u < 667);
-    show(pp.pkg, u >= 667);
+    show(pp.raw, u < 249);
+    show(pp.win, u >= 249 && u < 459);
+    show(pp.pred, u >= 459 && u < 672);
+    show(pp.pkg, u >= 672);
   }
 
   const hot = {};
