@@ -50,9 +50,9 @@ svg .area .an { fill: var(--c); }
 .area .go { stroke: var(--c); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
 .node { fill: var(--color-surface); stroke: var(--c); stroke-width: 2; transition: fill .25s; }
 .hot .node { fill: color-mix(in srgb, var(--c) 24%, var(--color-surface)); }
-.tok rect { fill: var(--color-primary); }
-svg .tok text { fill: var(--on-primary); font-size: 13px; font-weight: 800; }
-.say { text-align: center; font-weight: 700; color: var(--color-heading); min-height: 1.7rem; }
+.pill rect { fill: var(--color-primary); }
+svg .pill text { fill: var(--on-primary); font-size: 13px; font-weight: 800; }
+.say { font-weight: 700; color: var(--color-heading); min-height: 1.7rem; }
 
 /* 영역 그림: 상자 */
 .box { cursor: pointer; }
@@ -61,6 +61,58 @@ svg .tok text { fill: var(--on-primary); font-size: 13px; font-weight: 800; }
 .box.door .node { stroke-dasharray: 6 5; }
 .see circle { fill: var(--color-surface); stroke: var(--c); stroke-width: 1.6; }
 .see path { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+/* 상자 안 그림 */
+.t.sm { font-size: 15px; }
+.v { font-size: 10px; font-weight: 700; }
+.v.m { font-size: 11px; }
+.v.b { font-size: 10.5px; font-weight: 800; }
+.v.code { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+svg .v.ok { fill: var(--d2); }
+.v.q { font-size: 24px; font-weight: 800; } .v.q.s { font-size: 14px; }
+svg .v.q, svg .askt { fill: var(--d3); }
+.v.qs { font-size: 12px; font-weight: 800; } .v.qs.big { font-size: 17px; }
+svg .v.qs { fill: var(--on-fill); }
+svg .v.nob { fill: var(--warn); font-size: 15px; font-weight: 800; }
+.card, .pg { fill: var(--color-surface); stroke: var(--c); stroke-width: 1.4; }
+.askc { stroke: var(--d3); }
+.dimc { stroke: var(--color-muted); stroke-dasharray: 3 2.5; }
+.best { stroke-width: 2.6; fill: color-mix(in srgb, var(--c) 18%, var(--color-surface)); }
+.tray { fill: color-mix(in srgb, var(--c) 9%, var(--color-surface)); stroke: var(--c); stroke-width: 1.2; }
+.k { fill: color-mix(in srgb, var(--c) 45%, var(--color-surface)); }
+.k2 { fill: var(--c); }
+.pale { fill: color-mix(in srgb, var(--c) 28%, var(--color-surface)); }
+.dim { fill: var(--color-soft); }
+.hot2, .ask { fill: var(--d3); }
+.sel { fill: var(--c); fill-opacity: .2; }
+.ln { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ln.thin { stroke-width: 1; opacity: .6; } .ln.fat { stroke-width: 2.6; } .ln.bad { stroke: var(--warn); }
+.ar { fill: none; stroke: var(--color-muted); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.ar.up { stroke: var(--c); stroke-width: 2.2; }
+.okm, .nom { fill: none; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; stroke: var(--d2); }
+.nom { stroke: var(--warn); }
+.dot { fill: color-mix(in srgb, var(--c) 42%, var(--color-surface)); }
+.dot.on { fill: var(--c); stroke: var(--color-heading); stroke-width: 1.5; }
+.ring { fill: color-mix(in srgb, var(--d3) 12%, transparent); stroke: var(--d3); stroke-width: 1.5; stroke-dasharray: 4 3; }
+.askln { stroke: var(--d3); stroke-width: 1.6; }
+.askdot { fill: var(--d3); }
+.evalf { fill: color-mix(in srgb, var(--d5) 5%, var(--color-surface)); stroke: var(--d5); stroke-width: 1.4; stroke-dasharray: 6 5; }
+.tapl { fill: none; stroke: var(--d5); stroke-width: 2; stroke-dasharray: 5 5; opacity: .75; }
+.gate { cursor: pointer; }
+.gate:focus { outline: none; }
+.gate .node { fill: color-mix(in srgb, var(--c) 10%, var(--color-surface)); }
+.gate:hover .node, .gate:focus-visible .node { stroke-width: 3.5; }
+.gobtn { fill: var(--c); }
+svg .gotxt { fill: var(--on-fill); font-size: 13px; font-weight: 800; }
+.bar { padding: 0 0.25rem 0.6rem; display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; }
+.bar[hidden] { display: none; }
+.play { flex: none; font: inherit; font-size: 0.85rem; font-weight: 700; min-height: 2.75rem; padding: 0 0.9rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-heading); cursor: pointer; }
+.paused .flow { animation-play-state: paused; }
+/* 들어가고 나올 때 */
+.board { overflow: hidden; }
+.zoomin > * { animation: zoomin .5s cubic-bezier(.2, .7, .2, 1); }
+@keyframes zoomin { from { transform: scale(.72); opacity: 0; } }
+.zoomout > * { transform: scale(.45); opacity: 0; transition: transform .32s ease-in, opacity .32s; }
 
 .step { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
 .step a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 0.7rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-heading); font-weight: 700; text-decoration: none; }
@@ -74,8 +126,8 @@ svg .tok text { fill: var(--on-primary); font-size: 13px; font-weight: 800; }
 .pop-head small { font-size: 0.85rem; font-weight: 700; color: var(--color-muted); }
 .pop-head h2 { font-size: 1.25rem; color: var(--color-heading); line-height: 1.35; }
 .pop-close { font: inherit; font-weight: 700; min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-soft); color: var(--color-heading); cursor: pointer; }
-.slot { border: 1.5px dashed var(--color-muted); border-radius: 0.7rem; padding: 0.8rem 1rem; color: var(--color-muted); font-weight: 700; }
-.slot.pic { min-height: 10rem; display: grid; place-items: center; }
+.pop [data-pic] { display: block; width: min(100%, 30rem); margin: 0 auto; }
+.pop .txt { font-size: 1.1rem; line-height: 1.6; color: var(--color-heading); font-weight: 600; text-wrap: balance; }
 @media (max-width: 44rem) {
   .where { display: grid; }
   .where > svg { width: 9rem; }
@@ -88,18 +140,18 @@ svg .tok text { fill: var(--on-primary); font-size: 13px; font-weight: 800; }
 <body>
 <main>
 <header>
-  <p class="eyebrow">1학기 · 생성형 AI·LLM 및 RAG 엔지니어링 · __DAYS__ <span class="mock">화면 이동 목업</span></p>
+  <p class="eyebrow">1학기 · 생성형 AI·LLM 및 RAG 엔지니어링 · __DAYS__ <span class="mock">제작 중</span></p>
   <h1>__TITLE__</h1>
   <p class="lead">__LEAD__</p>
 </header>
 __NAV__
-<div class="board"><div data-svg></div>__SAY__</div>
+<div class="board"><div class="bar"__PLAY__>__SAY__<button class="play" type="button">❚❚ 멈춤</button></div><div data-svg></div></div>
 __STEP__
 <dialog class="pop" aria-labelledby="pop-title">
   <div class="pop-in">
     <div class="pop-head"><div><small data-kind></small><h2 id="pop-title"></h2></div><button class="pop-close" type="button" aria-label="닫기">✕</button></div>
-    <p class="slot">개념 한 줄이 들어갈 자리</p>
-    <div class="slot pic">움직이는 그림이 들어갈 자리</div>
+    <svg data-pic viewBox="-75 -46 150 92" aria-hidden="true"></svg>
+    <p class="txt"></p>
   </div>
 </dialog>
 </main>
@@ -116,19 +168,54 @@ function el(tag, attrs, parent, txt) {
 }
 const line = pts => "M" + pts.map(p => p.join(",")).join(" L");
 function pipe(svg, pts) { el("path", { class: "pipe", d: line(pts) }, svg); el("path", { class: "flow", d: line(pts) }, svg); }
-let raf;
+const along = (pts, k) => {
+  const seg = pts.slice(1).map((b, j) => Math.hypot(b[0] - pts[j][0], b[1] - pts[j][1]));
+  let d = k * seg.reduce((a, b) => a + b, 0), j = 0;
+  while (j < seg.length - 1 && d > seg[j]) d -= seg[j++];
+  const q = d / seg[j], a = pts[j], b = pts[j + 1];
+  return [a[0] + (b[0] - a[0]) * q, a[1] + (b[1] - a[1]) * q];
+};
+/* 반복 재생: 팝업이 열려 있거나 멈춤을 누르면 그 자리에서 선다 */
+let raf, stop = false;
+const btn = document.querySelector(".play"), board = document.querySelector(".board");
+function play(len, frame) {
+  cancelAnimationFrame(raf);
+  let s = 0, last = performance.now();
+  (function tick(now) {
+    if (!stop && !pop.open) { s = (s + Math.min(100, Math.max(0, now - last)) / 1000) % len; frame(s); }
+    last = now;
+    raf = requestAnimationFrame(tick);
+  })(last);
+}
+btn.hidden = still;
+btn.addEventListener("click", () => { stop = !stop; btn.textContent = stop ? "▶ 재생" : "❚❚ 멈춤"; board.classList.toggle("paused", stop); });
+/* 팝업: 상자 안 그림을 크게 다시 보여 주고 개념 한 줄 */
+let popRaf;
+function openPop(kind, name, txt, viz) {
+  pop.querySelector("[data-kind]").textContent = kind; pop.querySelector("h2").textContent = name; pop.querySelector(".txt").textContent = txt;
+  const pic = pop.querySelector("[data-pic]"); pic.replaceChildren(); pic.style.display = viz ? "" : "none";
+  if (viz) {
+    pic.style.setProperty("--c", "var(" + (viz === "rewrite" ? "--d3" : ["gold", "evalSearch", "evalAnswer"].includes(viz) ? "--d5" : "--d2") + ")");
+    const f = VIZ[viz](el("g", {}, pic)); f(1);
+    const t0 = performance.now();
+    cancelAnimationFrame(popRaf);
+    if (!still) (function tick(now) { f(Math.min(1, ((Math.max(0, now - t0) / 4200) % 1) / .6)); if (pop.open || now - t0 < 100) popRaf = requestAnimationFrame(tick); })(t0);
+  }
+  pop.showModal();
+}
+__SCENES__
 
 /* ── 전체 그림: 질문 하나가 답이 되어 돌아오는 길 ── */
 function overview() {
   const m = narrow.matches;
-  const L = m ? { W: 430, H: 610, bw: 150, bh: 66,
-      n: { ui: [108, 60], api: [108, 265], db: [108, 520], llm: [322, 82], agent: [322, 265], rag: [322, 520] },
-      f: { "api-db": [12, 180, 192, 415], llm: [226, 12, 192, 130], agent: [226, 180, 192, 145], rag: [226, 435, 192, 160] },
-      sql: [[285, 265], [285, 385], [145, 385], [145, 520]], crud: [[75, 265], [75, 520]] }
-    : { W: 1200, H: 570, bw: 180, bh: 84,
-      n: { ui: [105, 165], api: [370, 165], db: [370, 445], llm: [1050, 165], agent: [710, 165], rag: [770, 445] },
-      f: { "api-db": [240, 50, 260, 490], agent: [580, 50, 260, 200], llm: [920, 50, 260, 200], rag: [580, 330, 380, 210] },
-      sql: [[650, 165], [650, 290], [420, 290], [420, 445]], crud: [[320, 165], [320, 445]] };
+  const L = m ? { W: 430, H: 700, bw: 156, bh: 108,
+      n: { ui: [108, 90], api: [108, 316], db: [108, 606], llm: [322, 100], agent: [322, 316], rag: [322, 606] },
+      f: { "api-db": [12, 212, 192, 476], llm: [226, 4, 192, 168], agent: [226, 212, 192, 178], rag: [226, 506, 192, 182] },
+      sql: [[285, 316], [285, 448], [145, 448], [145, 606]], crud: [[75, 316], [75, 606]] }
+    : { W: 1200, H: 590, bw: 190, bh: 122,
+      n: { ui: [105, 160], api: [370, 160], db: [370, 470], llm: [1050, 160], agent: [710, 160], rag: [770, 470] },
+      f: { "api-db": [240, 40, 260, 520], agent: [580, 40, 260, 206], llm: [920, 40, 260, 206], rag: [580, 340, 380, 220] },
+      sql: [[650, 160], [650, 293], [420, 293], [420, 470]], crud: [[320, 160], [320, 470]] };
   const N = L.n, svg = el("svg", { viewBox: `0 0 ${L.W} ${L.H}`, role: "group", "aria-label": "질문이 API, Agent, 문서 검색 또는 DB 조회, LLM을 거쳐 답변으로 돌아오는 전체 그림. 영역을 누르면 그 영역으로 들어갑니다." });
   const ragIn = [N.agent[0] + (m ? 40 : 60), N.rag[1]];
   const down = [[ragIn[0], N.agent[1]], ragIn];
@@ -144,13 +231,14 @@ function overview() {
   }
   [[N.ui, N.api], [N.api, N.agent], [N.agent, N.llm], [N.rag, N.db], down, L.sql, L.crud].forEach(p => pipe(pipes, p));
   pipes.style.pointerEvents = nodes.style.pointerEvents = toks.style.pointerEvents = "none";
-  const names = { ui: ["화면", "질문을 보낸다"], api: ["API 서버", "요청을 받는다"], db: ["PostgreSQL", "데이터 · 벡터"], agent: ["Agent", "도구를 고른다"], llm: ["LLM", "글을 만든다"], rag: ["문서 검색", "근거를 찾는다"] };
-  const color = { ui: "--color-muted", api: "--d1", db: "--d1", agent: "--d3", llm: "--d4", rag: "--d2" }, B = {};
+  const names = { ui: ["화면", "chat"], api: ["API 서버", "api"], db: ["PostgreSQL", "db"], agent: ["Agent", "agent"], llm: ["LLM", "llm"], rag: ["문서 검색", "store"] };
+  const color = { ui: "--color-muted", api: "--d1", db: "--d1", agent: "--d3", llm: "--d4", rag: "--d2" }, B = {}, up = {};
   for (const k in N) {
     const [x, y] = N[k], g = B[k] = el("g", { style: `--c: var(${color[k]})` }, nodes);
-    el("rect", { class: "node", x: x - L.bw / 2, y: y - L.bh / 2, width: L.bw, height: L.bh, rx: 12 }, g);
-    el("text", { class: "t", x, y: y - 3, "text-anchor": "middle" }, g, names[k][0]);
-    el("text", { class: "s", x, y: y + 20, "text-anchor": "middle" }, g, names[k][1]);
+    el("rect", { class: "node", x: x - L.bw / 2, y: y - L.bh / 2, width: L.bw, height: L.bh, rx: 14 }, g);
+    el("text", { class: "t sm", x, y: y - L.bh / 2 + 21, "text-anchor": "middle" }, g, names[k][0]);
+    const q = grp(g); q.setAttribute("transform", `translate(${x} ${y + 12}) scale(${m ? .95 : 1.08})`);
+    up[k] = VIZ[names[k][1]](q); up[k](1);
   }
   host.replaceChildren(svg);
 
@@ -166,28 +254,34 @@ function overview() {
     ...find[i], ["근거", [N.agent, N.llm], "llm", "LLM이 근거를 보고 답을 씁니다"],
     ["답변", [N.llm, N.agent], "agent", "완성된 답을 돌려줍니다"], ["답변", [N.agent, N.api], "api", "API 서버가 응답을 보냅니다"], ["답변", [N.api, N.ui], "ui", "답변과 출처가 화면에 보입니다"]];
   const all = [...trip(0), ...trip(1)], say = document.querySelector(".say");
-  const tok = el("g", { class: "tok" }, toks);
+  const tok = el("g", { class: "pill" }, toks);
   el("rect", { x: -24, y: -14, width: 48, height: 28, rx: 14 }, tok);
   const tt = el("text", { y: 5, "text-anchor": "middle" }, tok);
   nodes.before(toks);
-  const STEP = 1500, t0 = performance.now();
   let last = -1;
   function at(i, k) {
-    const [name, pts, to, msg] = all[i];
-    const seg = pts.slice(1).map((b, j) => Math.hypot(b[0] - pts[j][0], b[1] - pts[j][1]));
-    let d = k * seg.reduce((a, b) => a + b, 0), j = 0;
-    while (j < seg.length - 1 && d > seg[j]) d -= seg[j++];
-    const q = d / seg[j], a = pts[j], b = pts[j + 1];
-    tok.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * q} ${a[1] + (b[1] - a[1]) * q})`);
-    if (i !== last) { tt.textContent = name; say.textContent = msg; last = i; }
-    for (const n in B) B[n].classList.toggle("hot", n === to && k > .6);
+    const [name, pts, to, msg] = all[i], tool = i < trip(0).length ? 0 : 1;
+    const [x, y] = along(pts, ez(k / .5));
+    put(tok, x, y);
+    if (i !== last) { if (last >= 0) { const o = all[last][2]; up[o](1, o === "agent" ? tool : undefined); } tt.textContent = name; say.textContent = msg; last = i; }
+    for (const n in B) B[n].classList.toggle("hot", n === to && k > .45);
+    if (k > .45) up[to](cl((k - .45) / .5), to === "agent" ? tool : undefined);
   }
-  if (still) { at(5, .5); say.textContent = "질문이 Agent를 거쳐 근거를 찾고, 답변이 되어 돌아옵니다"; return; }
-  (function tick(now) {
-    const p = Math.max(0, now - t0) / STEP;
-    at(Math.floor(p) % all.length, Math.min(1, (p % 1) / .8));
-    raf = requestAnimationFrame(tick);
-  })(t0);
+  window.mapSeek = at;   // 장면 확인용
+  if (still) { put(tok, -99, -99); say.textContent = "질문이 Agent를 거쳐 근거를 찾고, 답변이 되어 돌아옵니다"; }
+  else play(all.length * 2, s => at(Math.floor(s / 2) % all.length, (s / 2) % 1));
+
+  /* 영역을 누르면 그 부분이 화면 가득 커지고, 나오면 그 자리에서 줄어든다 */
+  const full = [0, 0, L.W, L.H];
+  const around = ([x, y, w, h]) => { const k = Math.max(w / L.W, h / L.H); return [x + w / 2 - k * L.W / 2, y + h / 2 - k * L.H / 2, k * L.W, k * L.H]; };
+  const zoom = (a, b, ms, done) => { const t0 = performance.now(); (function f(now) { const k = ez((now - t0) / ms); svg.setAttribute("viewBox", a.map((v, i) => mixN(v, b[i], k)).join(" ")); k < 1 ? requestAnimationFrame(f) : done?.(); })(t0); };
+  for (const id in G) G[id].addEventListener("click", e => {
+    if (still || e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    e.preventDefault(); sessionStorage.setItem("llmZoom", "in");
+    zoom(full, around(L.f[id]), 520, () => location.href = G[id].getAttribute("href"));
+  });
+  const from = sessionStorage.getItem("llmZoom"); sessionStorage.removeItem("llmZoom");
+  if (!still && L.f[from]) zoom(around(L.f[from]), full, 620);
 }
 
 /* ── 영역 그림: 상자를 누르면 팝업, 점선 상자는 다른 영역으로 가는 문 ── */
@@ -212,7 +306,7 @@ function detail() {
       el("circle", { r: 10 }, see);
       el("path", { d: to ? "M-2 -4 L2.5 0 L-2 4" : "M-4 0 H4 M0 -4 V4" }, see);
       if (!to) {
-        const open = () => { pop.querySelector("[data-kind]").textContent = `${a.name} · ${name}`; pop.querySelector("h2").textContent = t; pop.showModal(); };
+        const open = () => openPop(`${a.name} · ${name}`, t, s);
         g.addEventListener("click", open);
         g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
       }
@@ -224,9 +318,20 @@ function detail() {
 }
 pop.querySelector(".pop-close").addEventListener("click", () => pop.close());
 pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
-const draw = () => { cancelAnimationFrame(raf); PAGE ? detail() : overview(); };
+const draw = () => { cancelAnimationFrame(raf); PAGE === "rag" ? ragScene() : PAGE ? detail() : overview(); };
 narrow.addEventListener("change", draw);
 draw();
+if (PAGE) {
+  if (!still && sessionStorage.getItem("llmZoom") === "in") { board.classList.add("zoomin"); setTimeout(() => board.classList.remove("zoomin"), 600); }
+  sessionStorage.removeItem("llmZoom");
+  document.querySelectorAll('main a[href^="../"]').forEach(a => a.addEventListener("click", e => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.button) return;
+    const out = a.getAttribute("href") === "../";
+    sessionStorage.setItem("llmZoom", out ? PAGE : "in");
+    if (out && !still) { e.preventDefault(); board.classList.add("zoomout"); setTimeout(() => location.href = "../", 300); }
+  }));
+}
+addEventListener("pageshow", e => { if (e.persisted) { board.classList.remove("zoomout"); draw(); } });
 </script>
 </body>
 </html>

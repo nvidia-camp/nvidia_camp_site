@@ -273,7 +273,7 @@ public = true
 public = true
 pages = [["data", "Data Engineering 4일"], ["ai-core", "AI Core 3일"]]
 
-# 화면 이동 목업: 내용이 완성될 때까지 배포본에서 뺀다
+# 제작 중: 내용이 완성될 때까지 배포본에서 뺀다
 [subject_all.llm]
 public = false
 pages = [["api-db", "API·DB"], ["llm", "LLM"], ["rag", "RAG"], ["agent", "Agent"]]
