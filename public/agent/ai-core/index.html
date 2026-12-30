@@ -620,66 +620,66 @@ const narrow = matchMedia("(max-width: 44rem)");
 const NS = "http://www.w3.org/2000/svg";
 
 /* 좌표: u = 흐름 방향, v = 3개 모델 줄(표 · 사진 · 시계열). 모바일은 P()로 위→아래로 회전. */
-const TAB = 148, IMG = 328, SEQ = 508, BUS = 994;
+const TAB = 148, IMG = 340, SEQ = 532, BUS = 1034;
 let L;
 function layout() {
   return narrow.matches
-    ? { vert: true, W: 430, H: 1170, P: (u, v) => [(v - 328) * 0.77 + 215, u * 0.96 + 22],
-        frame: [5, 166, 420, 576], seps: [[5, 340, 425, 340], [5, 554, 425, 554]],
-        heads: [[14, 188, "분할 · 전처리", "start"], [14, 362, "모델 설계 · 학습", "start"], [14, 576, "검증 · 저장 번들", "start"]],
-        main: [14, 158], side: [[14, 30, "원천 입력", "start"], [14, 1014, "호출 · Agent", "start"]] }
-    : { vert: false, W: 1200, H: 656, P: (u, v) => [u, v + 36],
-        frame: [154, 24, 616, 612], seps: [[342, 36, 342, 624], [576, 36, 576, 624]],
-        heads: [[249, 56, "분할 · 전처리", "middle"], [459, 56, "모델 설계 · 학습", "middle"], [672, 56, "검증 · 저장 번들", "middle"]],
-        main: [164, 18], side: [[74, 56, "원천 입력", "middle"], [876, 56, "AI Core 추론", "middle"], [1108, 56, "호출 · Agent", "middle"]] };
+    ? { vert: true, W: 430, H: 1210, P: (u, v) => [(v - 340) * 0.72 + 215, u * 0.96 + 22],
+        frame: [5, 164, 420, 628], seps: [[5, 344, 425, 344], [5, 598, 425, 598]],
+        heads: [[14, 186, "분할 · 전처리", "start"], [14, 366, "모델 설계 · 학습", "start"], [14, 620, "검증 · 저장 번들", "start"]],
+        main: [14, 156], side: [[14, 30, "원천 입력", "start"], [14, 1052, "호출 · Agent", "start"]] }
+    : { vert: false, W: 1240, H: 686, P: (u, v) => [u, v + 34],
+        frame: [152, 22, 664, 646], seps: [[344, 34, 344, 656], [632, 34, 632, 656]],
+        heads: [[248, 54, "분할 · 전처리", "middle"], [488, 54, "모델 설계 · 학습", "middle"], [724, 54, "검증 · 저장 번들", "middle"]],
+        main: [162, 16], side: [[72, 54, "원천 입력", "middle"], [918, 54, "AI Core 추론", "middle"], [1146, 54, "호출 · Agent", "middle"]] };
 }
 
-/* 노드 규격: 제목(top) + 미니 도식(center) + 짧은 기술 라벨(bottom) */
-const IN  = { h: [132, 128], vt: [128, 96],  end: 1, pop: 1 };
-const PRE = { h: [158, 128], vt: [128, 98] };
-const MOD = { h: [204, 128], vt: [128, 114], pop: 1 };
-const VAL = { h: [166, 128], vt: [128, 100] };
-const OUT = { h: [158, 128], vt: [128, 96],  c: "--d4", end: 1 };
+/* 노드 규격: 제목 + 구조 위 고유명사 배치 도식 + 짧은 요약 라벨 */
+const IN  = { h: [128, 146], vt: [128, 96],  end: 1, pop: 1 };
+const PRE = { h: [160, 146], vt: [128, 98] };
+const MOD = { h: [256, 146], vt: [128, 118], pop: 1 };
+const VAL = { h: [160, 146], vt: [128, 100] };
+const OUT = { h: [160, 146], vt: [128, 96],  c: "--d4", end: 1 };
 
 const BOX = {
-  in_tab:   { ...IN,  u: 74,   v: TAB, c: "--d2", top: "표 · Dry Bean",    topv: "표 · Dry Bean",   sub: "13,543행 · 16특성 · 7품종", subv: "16특성 · 7품종" },
-  in_img:   { ...IN,  u: 74,   v: IMG, c: "--d5", top: "사진 · 동물 10종",  topv: "사진 · 동물 10종", sub: "2,000장 · RGB 3채널",      subv: "2,000장 · RGB" },
-  in_seq:   { ...IN,  u: 74,   v: SEQ, c: "--d1", top: "시계열 · 전력",     topv: "시계열 · 전력",    sub: "4,383일 · 일별 GWh",       subv: "4,383일 · GWh" },
-  p_tab:    { ...PRE, u: 249,  v: TAB, c: "--d2", top: "계층 분할 · 표준화", topv: "계층 · 표준화",    sub: "train fit · [B, 16]",      subv: "[B, 16]" },
-  p_img:    { ...PRE, u: 249,  v: IMG, c: "--d5", top: "분할 · 전처리 · 증강", topv: "전처리 · 증강",   sub: "train 증강 · [B, 3, 224, 224]", subv: "[B, 3, 224, 224]" },
-  p_seq:    { ...PRE, u: 249,  v: SEQ, c: "--d1", top: "시간순 분할 · 윈도", topv: "시간순 · 28일",    sub: "28일 윈도 · [B, 28, 3]",   subv: "[B, 28, 3]" },
-  m_tab:    { ...MOD, u: 459,  v: TAB, c: "--d2", top: "DNN · 잔차 신경망", topv: "DNN · 잔차",      sub: "MyNet_B · BatchNorm1d · ReLU", subv: "MyNet_B" },
-  m_img:    { ...MOD, u: 459,  v: IMG, c: "--d5", top: "CNN · 전이학습",    topv: "CNN · 전이학습",   sub: "MyCNN_v4 · ResNet18 · GAP",    subv: "MyCNN_v4 · ResNet18" },
-  m_seq:    { ...MOD, u: 459,  v: SEQ, c: "--d1", top: "RNN · LSTM · Transformer", topv: "RNN · LSTM · TF", sub: "hidden · cell · Self-Attention", subv: "세 모델 비교" },
-  v_tab:    { ...VAL, u: 672,  v: TAB, c: "--d2", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "Macro F1 · frozen.pt",     subv: "Macro F1 · frozen.pt" },
-  v_img:    { ...VAL, u: 672,  v: IMG, c: "--d5", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "정확도·오답 · best.pt",     subv: "정확도 · best.pt" },
-  v_seq:    { ...VAL, u: 672,  v: SEQ, c: "--d1", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "MAE·RMSE · <모델>.pt",     subv: "MAE · <모델>.pt" },
-  core:     { u: 876, v: IMG, h: [164, 502], vt: [408, 152], c: "--d4", pop: 1, top: "AI Core 서비스" },
-  out_api:  { ...OUT, u: 1108, v: TAB, top: "직접 호출 · HTTP", topv: "직접 · HTTP",   sub: "Core · HttpModel 어댑터", subv: "Core · HttpModel" },
-  out_tool: { ...OUT, u: 1108, v: IMG, top: "LangChain Tool",  topv: "LangChain Tool", sub: "@tool · 3개 업무 연결",    subv: "Tool 3종" },
-  out_mcp:  { ...OUT, u: 1108, v: SEQ, top: "MCP · LangGraph", topv: "MCP · Agent",   sub: "tools/list · 다음 트랙",   subv: "LangGraph 연결" }
+  in_tab:   { ...IN,  u: 72,   v: TAB, c: "--d2", top: "표 · Dry Bean",    topv: "표 · Dry Bean",   sub: "13,543행 · 16특성 · 7품종", subv: "16특성 · 7품종" },
+  in_img:   { ...IN,  u: 72,   v: IMG, c: "--d5", top: "사진 · 동물 10종",  topv: "사진 · 동물 10종", sub: "2,000장 · RGB 3채널",      subv: "2,000장 · RGB" },
+  in_seq:   { ...IN,  u: 72,   v: SEQ, c: "--d1", top: "시계열 · 전력",     topv: "시계열 · 전력",    sub: "4,383일 · 일별 GWh",       subv: "4,383일 · GWh" },
+  p_tab:    { ...PRE, u: 248,  v: TAB, c: "--d2", top: "계층 분할 · 표준화", topv: "계층 · 표준화",    sub: "train fit · 텐서 [B, 16]", subv: "[B, 16]" },
+  p_img:    { ...PRE, u: 248,  v: IMG, c: "--d5", top: "분할 · 전처리 · 증강", topv: "전처리 · 증강",   sub: "ImageNet · [B, 3, 224, 224]", subv: "[B, 3, 224, 224]" },
+  p_seq:    { ...PRE, u: 248,  v: SEQ, c: "--d1", top: "시간순 분할 · 윈도", topv: "시간순 · 28일",    sub: "train 통계 · 텐서 [B, 28, 3]", subv: "[B, 28, 3]" },
+  m_tab:    { ...MOD, u: 488,  v: TAB, c: "--d2", top: "DNN · 잔차 신경망 (MyNet_B)", topv: "DNN · 잔차", sub: "기준: Logistic Regression vs DNN · MyNet_B", subv: "MyNet_B" },
+  m_img:    { ...MOD, u: 488,  v: IMG, c: "--d5", top: "CNN · 전이학습",    topv: "CNN · 전이학습",   sub: "직접 설계(MyCNN_v4) vs 사전학습(ResNet18)", subv: "MyCNN_v4 · ResNet18" },
+  m_seq:    { ...MOD, u: 488,  v: SEQ, c: "--d1", top: "RNN · LSTM · Transformer", topv: "RNN · LSTM · TF", sub: "[B, 28, 3] → 세 구조 비교 → GWh (vs 7일 기준선)", subv: "세 구조 비교" },
+  v_tab:    { ...VAL, u: 724,  v: TAB, c: "--d2", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "가중치 · 열 순서 · 통계",  subv: "Macro F1 · frozen.pt" },
+  v_img:    { ...VAL, u: 724,  v: IMG, c: "--d5", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "가중치 · 전처리 · 범주",   subv: "정확도 · best.pt" },
+  v_seq:    { ...VAL, u: 724,  v: SEQ, c: "--d1", top: "검증 선정 · 저장",  topv: "검증 · 저장",      sub: "가중치 · manifest.json",  subv: "MAE · <모델>.pt" },
+  core:     { u: 918, v: IMG, h: [164, 530], vt: [408, 152], c: "--d4", pop: 1, top: "AI Core 서비스" },
+  out_api:  { ...OUT, u: 1146, v: TAB, top: "직접 호출 · HTTP", topv: "직접 · HTTP",   sub: "Core · HttpModel 어댑터", subv: "Core · HttpModel" },
+  out_tool: { ...OUT, u: 1146, v: IMG, top: "LangChain Tool",  topv: "LangChain Tool", sub: "@tool · 3개 업무 연결",    subv: "Tool 3종" },
+  out_mcp:  { ...OUT, u: 1146, v: SEQ, top: "MCP · LangGraph", topv: "MCP · Agent",   sub: "tools/list · 다음 트랙",   subv: "LangGraph 연결" }
 };
 
 /* 흐르는 토큰 경로와 시각 (14초 반복). 오른쪽은 AI Core 공통 버스(BUS)를 통해 3개 호출 경로로 분기한다. */
 const ROUTES = {
-  tab:      [[[74, TAB], [876, TAB]], 0.2, 7.6],
-  img:      [[[74, IMG], [876, IMG]], 0.6, 8.0],
-  seq:      [[[74, SEQ], [876, SEQ]], 1.0, 8.4],
-  req_api:  [[[1108, TAB], [BUS, TAB], [BUS, IMG], [876, IMG]], 8.6, 10.0],
-  res_api:  [[[876, IMG], [BUS, IMG], [BUS, TAB], [1108, TAB]], 10.2, 11.7],
-  req_tool: [[[1108, IMG], [876, IMG]], 9.3, 10.5],
-  res_tool: [[[876, IMG], [1108, IMG]], 10.8, 12.1],
-  req_mcp:  [[[1108, SEQ], [BUS, SEQ], [BUS, IMG], [876, IMG]], 9.8, 11.2],
-  res_mcp:  [[[876, IMG], [BUS, IMG], [BUS, SEQ], [1108, SEQ]], 11.4, 13.0]
+  tab:      [[[72, TAB], [918, TAB]], 0.2, 7.6],
+  img:      [[[72, IMG], [918, IMG]], 0.6, 8.0],
+  seq:      [[[72, SEQ], [918, SEQ]], 1.0, 8.4],
+  req_api:  [[[1146, TAB], [BUS, TAB], [BUS, IMG], [918, IMG]], 8.6, 10.0],
+  res_api:  [[[918, IMG], [BUS, IMG], [BUS, TAB], [1146, TAB]], 10.2, 11.7],
+  req_tool: [[[1146, IMG], [918, IMG]], 9.3, 10.5],
+  res_tool: [[[918, IMG], [1146, IMG]], 10.8, 12.1],
+  req_mcp:  [[[1146, SEQ], [BUS, SEQ], [BUS, IMG], [918, IMG]], 9.8, 11.2],
+  res_mcp:  [[[918, IMG], [BUS, IMG], [BUS, SEQ], [1146, SEQ]], 11.4, 13.0]
 };
 const LOOP = 14;
 const PIPES = [
-  [[74, TAB], [876, TAB]],
-  [[74, IMG], [876, IMG]],
-  [[74, SEQ], [876, SEQ]],
-  [[876, IMG], [BUS, IMG], [BUS, TAB], [1108, TAB]],
-  [[876, IMG], [1108, IMG]],
-  [[876, IMG], [BUS, IMG], [BUS, SEQ], [1108, SEQ]]
+  [[72, TAB], [918, TAB]],
+  [[72, IMG], [918, IMG]],
+  [[72, SEQ], [918, SEQ]],
+  [[918, IMG], [BUS, IMG], [BUS, TAB], [1146, TAB]],
+  [[918, IMG], [1146, IMG]],
+  [[918, IMG], [BUS, IMG], [BUS, SEQ], [1146, SEQ]]
 ];
 
 function along(pts, p) {
@@ -751,153 +751,236 @@ const VIZ = {
     el("circle", { cx: 43, cy: (19 - ((w[27].v - mn) / (mx - mn)) * 36).toFixed(1), r: 2.8, fill: "var(--d3)" }, g);
   },
   p_tab(g) {
-    // 위: 60 / 20 / 20 계층 분할 바 · 아래: 원 단위 → 표준화(μ=0) 변환
-    el("rect", { class: "fill", x: -60, y: -24, width: 72, height: 14, rx: 3, opacity: 0.88 }, g);
-    el("rect", { class: "mid",  x: 14,  y: -24, width: 22, height: 14, rx: 3 }, g);
-    el("rect", { class: "pale", x: 38,  y: -24, width: 22, height: 14, rx: 3, stroke: "var(--c)", "stroke-width": 1 }, g);
-    text(g, -24, -14.5, "60 train", "wtxt");
-    text(g, 25, -14.5, "20", "lbl hi");
-    text(g, 49, -14.5, "20", "lbl");
-    // 원 분포(들쭉날쭉) → 표준화(균일)
-    [22, 6, 17, 4].forEach((h, i) => el("rect", { class: "mid", x: -56 + i * 10, y: 22 - h, width: 7, height: h, rx: 1.5 }, g));
-    el("path", { class: "dim", d: "M-12 11 H4 M0 7 L4 11 L0 15" }, g);
-    el("line", { class: "edge", x1: 12, y1: 11, x2: 58, y2: 11 }, g);
-    [-9, 7, -6, 10, -4].forEach((h, i) => el("rect", { class: "fill", x: 15 + i * 8.5, y: h < 0 ? 11 + h : 11, width: 6, height: Math.abs(h), rx: 1.2, opacity: 0.85 }, g));
+    // 위: 60 / 20 / 20 계층 분할 바 · 아래: StandardScaler 변환
+    el("rect", { class: "fill", x: -62, y: -28, width: 74, height: 14, rx: 3, opacity: 0.9 }, g);
+    el("rect", { class: "mid",  x: 14,  y: -28, width: 23, height: 14, rx: 3 }, g);
+    el("rect", { class: "pale", x: 39,  y: -28, width: 23, height: 14, rx: 3, stroke: "var(--c)", "stroke-width": 1 }, g);
+    text(g, -25, -18.5, "60 train", "wtxt");
+    text(g, 25.5, -18.5, "20", "lbl hi");
+    text(g, 50.5, -18.5, "20", "lbl");
+    [22, 6, 17, 4].forEach((h, i) => el("rect", { class: "mid", x: -58 + i * 10, y: 20 - h, width: 7, height: h, rx: 1.5 }, g));
+    el("path", { class: "dim", d: "M-14 9 H4 M0 5 L4 9 L0 13" }, g);
+    el("line", { class: "edge", x1: 12, y1: 9, x2: 60, y2: 9 }, g);
+    [-9, 7, -6, 10, -4].forEach((h, i) => el("rect", { class: "fill", x: 15 + i * 8.5, y: h < 0 ? 9 + h : 9, width: 6, height: Math.abs(h), rx: 1.2, opacity: 0.85 }, g));
+    text(g, 0, 32, "StandardScaler", "lbl hi");
   },
   p_img(g) {
-    // 왼쪽: 256 바깥 틀 안쪽 224 점선 CenterCrop · 오른쪽: train 좌우 반전 화살표
-    el("rect", { class: "bg", x: -60, y: -25, width: 52, height: 50, rx: 4 }, g);
-    el("rect", { class: "dash", x: -51, y: -12, width: 34, height: 30, rx: 3 }, g);
-    text(g, -34, -15.5, "256", "lbl");
-    text(g, -34, 6, "224", "code");
-    el("path", { class: "dim", d: "M-4 0 H10 M6 -4 L10 0 L6 4" }, g);
-    // 좌우 반전 도식
-    el("rect", { class: "soft", x: 16, y: -19, width: 42, height: 38, rx: 4 }, g);
-    el("line", { class: "dash", x1: 37, y1: -16, x2: 37, y2: 16 }, g);
-    el("polygon", { class: "fill", points: "22,-5 33,-11 33,3", opacity: 0.8 }, g);
-    el("polygon", { class: "mid",  points: "52,-5 41,-11 41,3" }, g);
-    el("path", { class: "line", d: "M24 11 Q37 17 50 11 M47 9 L50 11 L47 13.5 M27 9 L24 11 L27 13.5" }, g);
+    // 왼쪽: Resize 256 → CenterCrop 224 · 오른쪽: RandomHorizontalFlip (train만)
+    el("rect", { class: "bg", x: -62, y: -27, width: 52, height: 48, rx: 4 }, g);
+    el("rect", { class: "dash", x: -53, y: -14, width: 34, height: 28, rx: 3 }, g);
+    text(g, -36, -17.5, "256", "lbl");
+    text(g, -36, 3.5, "224", "code");
+    text(g, -36, 32, "Resize·Crop", "lbl hi");
+    el("path", { class: "dim", d: "M-6 -3 H8 M4 -7 L8 -3 L4 1" }, g);
+    el("rect", { class: "soft", x: 14, y: -22, width: 46, height: 38, rx: 4 }, g);
+    el("line", { class: "dash", x1: 37, y1: -19, x2: 37, y2: 13 }, g);
+    el("polygon", { class: "fill", points: "21,-8 32,-14 32,0", opacity: 0.8 }, g);
+    el("polygon", { class: "mid",  points: "53,-8 42,-14 42,0" }, g);
+    el("path", { class: "line", d: "M23 7 Q37 13 51 7 M48 5 L51 7 L48 9.5 M26 5 L23 7 L26 9.5" }, g);
+    text(g, 37, 32, "Flip (train만)", "lbl hi");
   },
   p_seq(g) {
-    // 위: 시간순 분할 + 28일 슬라이딩 윈도 브래킷 · 아래: 요일 원(sin/cos)
-    el("rect", { class: "fill", x: -60, y: -24, width: 68, height: 11, rx: 2.5, opacity: 0.85 }, g);
-    el("rect", { class: "mid",  x: 10,  y: -24, width: 26, height: 11, rx: 2.5 }, g);
-    el("rect", { class: "pale", x: 38,  y: -24, width: 22, height: 11, rx: 2.5, stroke: "var(--c)", "stroke-width": 1 }, g);
-    text(g, -26, -15.5, "train", "wtxt");
-    text(g, 23, -15.5, "val", "lbl hi");
-    text(g, 49, -15.5, "test", "lbl");
-    // 28일 윈도 박스 → 다음 날 점
-    el("rect", { class: "soft", x: -58, y: -3, width: 52, height: 22, rx: 4 }, g);
-    el("polyline", { class: "line", points: "-52,12 -43,3 -34,9 -24,1 -14,10" }, g);
-    el("path", { class: "dim", d: "M-3 8 H6" }, g);
-    el("circle", { cx: 11, cy: 8, r: 4, fill: "var(--d3)" }, g);
-    // 요일 원(sin/cos)
-    el("circle", { class: "node", cx: 42, cy: 8, r: 14 }, g);
+    // 위: 시간순 분할 · 아래: 28일 윈도 → 다음 날 + 요일 sin/cos 원
+    el("rect", { class: "fill", x: -62, y: -28, width: 70, height: 12, rx: 2.5, opacity: 0.88 }, g);
+    el("rect", { class: "mid",  x: 10,  y: -28, width: 27, height: 12, rx: 2.5 }, g);
+    el("rect", { class: "pale", x: 39,  y: -28, width: 23, height: 12, rx: 2.5, stroke: "var(--c)", "stroke-width": 1 }, g);
+    text(g, -27, -19, "train", "wtxt");
+    text(g, 23.5, -19, "val", "lbl hi");
+    text(g, 50.5, -19, "test", "lbl");
+    el("rect", { class: "soft", x: -60, y: -6, width: 52, height: 22, rx: 4 }, g);
+    el("polyline", { class: "line", points: "-54,9 -45,0 -36,6 -26,-2 -16,7" }, g);
+    el("path", { class: "dim", d: "M-5 5 H4" }, g);
+    el("circle", { cx: 10, cy: 5, r: 4, fill: "var(--d3)" }, g);
+    text(g, -26, 31, "28일 윈도 → t+1", "lbl hi");
+    el("circle", { class: "node", cx: 43, cy: 5, r: 14 }, g);
     for (let i = 0; i < 7; i++) {
       const a = (i / 7) * Math.PI * 2 - Math.PI / 2;
-      el("circle", { cx: (42 + Math.cos(a) * 14).toFixed(1), cy: (8 + Math.sin(a) * 14).toFixed(1), r: 2.2, fill: i >= 5 ? "var(--d3)" : "var(--c)" }, g);
+      el("circle", { cx: (43 + Math.cos(a) * 14).toFixed(1), cy: (5 + Math.sin(a) * 14).toFixed(1), r: 2.2, fill: i >= 5 ? "var(--d3)" : "var(--c)" }, g);
     }
-    text(g, 42, 11, "7d", "lbl hi");
+    text(g, 43, 8, "7d", "lbl hi");
+    text(g, 43, 31, "sin·cos", "lbl hi");
   },
-  m_tab(g) {
-    // 4층 뉴런 연결 + 위로 건너뛰는 잔차 skip connection 화살표(+)
-    const cols = [[-72, [-14, 0, 14]], [-26, [-18, -6, 6, 18]], [26, [-18, -6, 6, 18]], [72, [-12, 0, 12]]];
-    for (let c = 0; c < cols.length - 1; c++) {
-      const [x1, ys1] = cols[c], [x2, ys2] = cols[c + 1];
-      ys1.forEach(y1 => ys2.forEach(y2 => el("line", { class: "edge", x1, y1, x2, y2 }, g)));
+  m_tab(g, vert) {
+    if (vert) {
+      // 모바일 좁은 폭 전용 간결 잔차 DNN 도식
+      const cols = [[-46, [-12, 0, 12]], [-15, [-14, -4, 6, 16]], [15, [-14, -4, 6, 16]], [46, [-10, 2, 14]]];
+      for (let c = 0; c < cols.length - 1; c++) cols[c][1].forEach(y1 => cols[c+1][1].forEach(y2 => el("line", { class: "edge", x1: cols[c][0], y1, x2: cols[c+1][0], y2 }, g)));
+      cols.forEach(([x, ys]) => ys.forEach(y => el("circle", { class: "node", cx: x, cy: y, r: 3.8 }, g)));
+      el("path", { class: "skip", d: "M-15 -18 C-15 -31, 22 -31, 29 -15" }, g);
+      el("circle", { class: "plus", cx: 31, cy: -11, r: 6 }, g);
+      text(g, 31, -8, "+", "plust");
+      text(g, 4, -20, "x+F(x)", "filet halo");
+      return;
     }
-    cols.forEach(([x, ys]) => ys.forEach(y => el("circle", { class: "node", cx: x, cy: y, r: 4.6 }, g)));
-    // 잔차 skip 곡선 (ReLU(x + F(x)))
-    el("path", { class: "skip", d: "M-26 -21 C-26 -36, 36 -36, 45 -18" }, g);
-    el("circle", { class: "plus", cx: 48, cy: -13, r: 7.5 }, g);
-    text(g, 48, -9.5, "+", "plust");
-    text(g, 8, -21, "x + F(x)", "filet halo");
+    // 데스크톱: 실제 MyNet_B 아키텍처 (고유명사를 해당 구성요소 자리에 직접 배치)
+    // 입력 [16]
+    el("rect", { class: "bg", x: -116, y: -14, width: 28, height: 28, rx: 5 }, g);
+    text(g, -102, 3, "16", "code");
+    el("path", { class: "dim", d: "M-88 0 H-78" }, g);
+    // Stem Linear · ReLU
+    el("rect", { class: "soft", x: -78, y: -19, width: 38, height: 38, rx: 6 }, g);
+    text(g, -59, -3, "Linear", "code");
+    text(g, -59, 9, "16→32", "lbl");
+    el("path", { class: "dim", d: "M-40 0 H-28" }, g);
+    // TableBlock ×2 (잔차 블록)
+    el("rect", { class: "dash", x: -32, y: -22, width: 88, height: 56, rx: 7 }, g);
+    text(g, 12, -10, "TableBlock ×2", "lbl ac");
+    el("rect", { class: "bg", x: -27, y: -2, width: 78, height: 15, rx: 3.5 }, g);
+    text(g, 12, 8.5, "BatchNorm1d", "code");
+    text(g, 12, 25, "Linear · ReLU · Dropout", "lbl");
+    // 잔차 skip 곡선 (x + F(x) → + → ReLU)
+    el("path", { class: "skip", d: "M-36 0 V-33 H70 V-9" }, g);
+    text(g, 17, -36, "잔차 연결  x + F(x)", "filet halo");
+    el("path", { class: "dim", d: "M56 5 H62" }, g);
+    el("circle", { class: "plus", cx: 70, cy: 5, r: 8.5 }, g);
+    text(g, 70, 8.5, "+", "plust");
+    text(g, 70, 25, "ReLU", "lbl hi");
+    el("path", { class: "dim", d: "M79 5 H86" }, g);
+    // 출력 7 logits
+    el("rect", { class: "fill", x: 86, y: -14, width: 30, height: 28, rx: 5, opacity: 0.9 }, g);
+    text(g, 101, -1, "7", "wtxt");
+    text(g, 101, 10, "logits", "wtxt");
   },
-  m_img(g) {
-    // 공간 축소·채널 증가 3D feature map 스택 + backbone 자물쇠 / head 강조
-    const stack = (x, y, w, h, n, cls) => {
-      for (let i = n - 1; i >= 0; i--) {
-        el("rect", { class: cls, x: x + i * 3.5, y: y - i * 3, width: w, height: h, rx: 2.5 }, g);
-      }
-    };
-    stack(-82, -13, 26, 35, 2, "bg");
-    el("rect", { x: -75, y: -6, width: 10, height: 10, rx: 1.5, fill: "var(--d5)", opacity: 0.45, stroke: "var(--d5)", "stroke-width": 1.3 }, g);
-    el("path", { class: "dim", d: "M-49 5 H-40" }, g);
-    stack(-37, -8, 20, 27, 3, "soft");
-    el("path", { class: "dim", d: "M-7 5 H2" }, g);
-    stack(5, -2, 14, 19, 4, "soft");
-    el("path", { class: "dim", d: "M33 5 H44 M40 1 L44 5 L40 9" }, g);
-    // GAP → Head 막대
-    el("rect", { class: "fill", x: 48, y: -12, width: 8, height: 34, rx: 3, opacity: 0.85 }, g);
-    el("path", { class: "dim", d: "M59 5 H66" }, g);
-    [-8, 0, 8, 16].forEach((y, i) => el("rect", { class: i === 1 ? "fill" : "mid", x: 69, y, width: i === 1 ? 15 : 9, height: 5, rx: 1.5 }, g));
-    // Backbone 동결 브래킷 + 자물쇠 (텍스트와 겹치지 않게)
-    el("path", { class: "dim", d: "M-82 -21 V-25 H28 V-21" }, g);
-    el("rect", { x: -50, y: -33, width: 9, height: 7, rx: 1.5, fill: "var(--color-muted)" }, g);
-    el("path", { d: "M-48 -33 V-35.5 a2.5 2.5 0 0 1 5 0 V-33", fill: "none", stroke: "var(--color-muted)", "stroke-width": 1.3 }, g);
-    text(g, -18, -27, "backbone", "lbl halo");
-    text(g, 66, -19, "head", "lbl ac");
+  m_img(g, vert) {
+    if (vert) {
+      // 모바일 좁은 폭 전용 2행 CNN·전이학습 도식
+      el("rect", { class: "soft", x: -50, y: -22, width: 42, height: 18, rx: 4 }, g);
+      text(g, -29, -10, "Conv·Pool", "lbl hi");
+      el("path", { class: "dim", d: "M-6 -13 H6" }, g);
+      el("rect", { class: "soft", x: 8, y: -22, width: 42, height: 18, rx: 4 }, g);
+      text(g, 29, -10, "Res · GAP", "lbl hi");
+      el("rect", { class: "bg", x: -50, y: 6, width: 52, height: 18, rx: 4 }, g);
+      text(g, -24, 18, "backbone", "lbl");
+      el("path", { class: "dim", d: "M4 15 H12" }, g);
+      el("rect", { class: "fill", x: 14, y: 6, width: 36, height: 18, rx: 4, opacity: 0.88 }, g);
+      text(g, 32, 18, "head", "wtxt");
+      return;
+    }
+    // 데스크톱: 두 전략을 모순 없이 상·하 2개 트랙으로 분리 배치
+    // Row 1: 직접 설계 잔차 CNN (MyCNN_v4)
+    text(g, -116, -24, "MyCNN_v4", "lbl ac", "start");
+    text(g, -116, -13, "직접 설계", "lbl", "start");
+    // 3D feature map 축소·채널 증가
+    const st = (x, y, w, h, n, cls) => { for (let i = n - 1; i >= 0; i--) el("rect", { class: cls, x: x + i * 2.5, y: y - i * 2, width: w, height: h, rx: 2 }, g); };
+    st(-58, -34, 17, 23, 2, "bg");
+    el("rect", { x: -53, y: -29, width: 7, height: 7, rx: 1, fill: "var(--d5)", opacity: 0.55 }, g);
+    el("path", { class: "dim", d: "M-37 -22 H-31" }, g);
+    st(-29, -30, 14, 17, 3, "soft");
+    text(g, -33, -1, "Conv2d · MaxPool2d", "lbl");
+    el("path", { class: "dim", d: "M-8 -22 H-1" }, g);
+    // Residual 블록 + skip arc
+    el("rect", { class: "soft", x: -1, y: -33, width: 48, height: 22, rx: 4.5 }, g);
+    text(g, 23, -19, "Residual", "code");
+    el("path", { class: "skip", d: "M4 -33 C11 -43, 35 -43, 42 -33" }, g);
+    el("path", { class: "dim", d: "M47 -22 H54" }, g);
+    // GAP → 10
+    el("rect", { class: "soft", x: 54, y: -33, width: 26, height: 22, rx: 4.5 }, g);
+    text(g, 67, -19, "GAP", "code");
+    el("path", { class: "dim", d: "M80 -22 H87" }, g);
+    el("rect", { class: "fill", x: 87, y: -33, width: 26, height: 22, rx: 5, opacity: 0.9 }, g);
+    text(g, 100, -19, "10", "wtxt");
+
+    // 상·하 구분선
+    el("line", { class: "edge", x1: -116, y1: 5, x2: 116, y2: 5, "stroke-dasharray": "3 3" }, g);
+
+    // Row 2: 사전학습 전이학습 (ResNet18)
+    text(g, -116, 22, "ResNet18", "lbl hi", "start");
+    text(g, -116, 33, "전이학습", "lbl", "start");
+    // 동결 backbone + 자물쇠
+    el("rect", { class: "bg", x: -58, y: 12, width: 80, height: 23, rx: 5 }, g);
+    el("rect", { x: -52, y: 20.5, width: 8, height: 6.5, rx: 1.2, fill: "var(--color-muted)" }, g);
+    el("path", { d: "M-50 20.5 V18.3 a2 2 0 0 1 4 0 V20.5", fill: "none", stroke: "var(--color-muted)", "stroke-width": 1.2 }, g);
+    text(g, -11, 26.5, "backbone 동결", "lbl hi");
+    el("path", { class: "dim", d: "M22 23.5 H29" }, g);
+    // head(fc) 학습
+    el("rect", { class: "soft", x: 29, y: 12, width: 51, height: 23, rx: 5 }, g);
+    text(g, 54.5, 26.5, "head (fc)", "code");
+    el("path", { class: "dim", d: "M80 23.5 H87" }, g);
+    el("rect", { class: "fill", x: 87, y: 12, width: 26, height: 23, rx: 5, opacity: 0.9 }, g);
+    text(g, 100, 26.5, "10", "wtxt");
+    text(g, 20, 44.5, "선택: layer3·4 fine-tuning (차등 학습률)", "lbl");
   },
-  m_seq(g) {
-    // 3개 시퀀스 구조 비교: RNN(순환) | LSTM(cell 직통+게이트) | Transformer(전 시점 Attention)
-    [-86, -28, 30].forEach(x => el("rect", { class: "bg", x, y: -25, width: 56, height: 50, rx: 6 }, g));
-    // 1) RNN: 순환 화살표
-    el("circle", { class: "node", cx: -58, cy: 2, r: 10 }, g);
-    el("path", { class: "line", d: "M-65 -6 C-72 -21, -44 -21, -51 -6 M-54 -10 L-51 -6 L-47 -9" }, g);
-    text(g, -58, 5, "h", "code");
-    text(g, -58, 21, "RNN", "lbl hi");
-    // 2) LSTM: 위쪽 cell highway + 게이트 3개
-    el("line", { class: "skip", x1: -22, y1: -12, x2: 22, y2: -12 }, g);
-    [-12, 0, 12].forEach(x => {
-      el("rect", { class: "soft", x: x - 4, y: -2, width: 8, height: 11, rx: 2 }, g);
-      el("line", { class: "edge", x1: x, y1: -12, x2: x, y2: -2 }, g);
+  m_seq(g, vert) {
+    if (vert) {
+      // 모바일 좁은 폭 전용 3구조 요약 카드
+      [[-36, "RNN", "h"], [0, "LSTM", "cell"], [36, "TF", "Attn"]].forEach(([x, a, b]) => {
+        el("rect", { class: "bg", x: x - 16, y: -22, width: 32, height: 44, rx: 5 }, g);
+        text(g, x, -6, a, "code");
+        text(g, x, 12, b, "lbl ac");
+      });
+      return;
+    }
+    // 데스크톱: 3종 시퀀스 구조를 같은 폭의 카드로 나란히 비교 + 각 고유명사를 내부 기작에 직접 배치
+    const cards = [[-116, -80], [-36, 0], [44, 80]];
+    cards.forEach(([x]) => el("rect", { class: "bg", x, y: -38, width: 72, height: 78, rx: 6.5 }, g));
+
+    // 1) RNN: 순환 화살표 + hidden
+    text(g, -80, -24, "RNN", "code");
+    el("circle", { class: "node", cx: -80, cy: 4, r: 10 }, g);
+    el("path", { class: "line", d: "M-87 -4 C-94 -19, -66 -19, -73 -4 M-76 -8 L-73 -4 L-69 -7" }, g);
+    text(g, -80, 7, "h", "code");
+    text(g, -80, 29, "hidden 순환", "lbl hi");
+
+    // 2) LSTM: 위쪽 cell 직통선 + f·i·o 게이트 3개
+    text(g, 0, -24, "LSTM", "code");
+    el("line", { class: "skip", x1: -28, y1: -8, x2: 28, y2: -8 }, g);
+    text(g, 0, -12, "cell", "filet halo");
+    [[-16, "f"], [0, "i"], [16, "o"]].forEach(([x, lb]) => {
+      el("rect", { class: "soft", x: x - 6, y: 1, width: 12, height: 14, rx: 2.5 }, g);
+      el("line", { class: "edge", x1: x, y1: -8, x2: x, y2: 1 }, g);
+      text(g, x, 11, lb, "code");
     });
-    text(g, 0, -15, "cell", "filet");
-    text(g, 0, 21, "LSTM", "lbl hi");
-    // 3) Transformer: 3 토큰 all-to-all Self-Attention 연결선
-    const xs = [41, 58, 75];
-    xs.forEach(x1 => xs.forEach(x2 => el("line", { class: "edge", x1, y1: 9, x2, y2: -11 }, g)));
-    el("line", { class: "line", x1: 41, y1: 9, x2: 75, y2: -11 }, g);
-    el("line", { class: "line", x1: 75, y1: 9, x2: 41, y2: -11 }, g);
+    text(g, 0, 29, "cell · gate", "lbl hi");
+
+    // 3) Transformer: pos + 전 시점 Self-Attention 연결선
+    text(g, 80, -24, "Transformer", "code");
+    const xs = [60, 80, 100];
+    xs.forEach(x1 => xs.forEach(x2 => el("line", { class: "edge", x1, y1: 14, x2, y2: -7 }, g)));
+    el("line", { class: "line", x1: 60, y1: 14, x2: 100, y2: -7 }, g);
+    el("line", { class: "line", x1: 100, y1: 14, x2: 60, y2: -7 }, g);
     xs.forEach(x => {
-      el("circle", { class: "node", cx: x, cy: 9, r: 3.3 }, g);
-      el("circle", { class: "fill", cx: x, cy: -11, r: 3.3 }, g);
+      el("circle", { class: "node", cx: x, cy: 14, r: 3.4 }, g);
+      el("circle", { class: "fill", cx: x, cy: -7, r: 3.4 }, g);
     });
-    text(g, 58, 21, "Attention", "lbl hi");
+    text(g, 80, 29, "pos · Attention", "lbl hi");
   },
   v_tab(g) {
-    // 3×3 혼동행렬(대각선 강조) → frozen.pt 파일 카드
+    // 3×3 혼동행렬(Macro F1) → frozen.pt 파일 카드
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
-      el("rect", { class: r === c ? "fill" : "pale", x: -62 + c * 15, y: -21 + r * 14, width: 13, height: 12, rx: 2, opacity: r === c ? 0.85 : 1 }, g);
+      el("rect", { class: r === c ? "fill" : "pale", x: -64 + c * 15, y: -24 + r * 14, width: 13, height: 12, rx: 2, opacity: r === c ? 0.88 : 1 }, g);
     }
-    el("path", { class: "dim", d: "M-12 0 H6 M2 -4 L6 0 L2 4" }, g);
-    el("path", { class: "file", d: "M12 -21 H48 L58 -11 V21 H12 Z" }, g);
-    text(g, 35, 1, ".pt", "filet");
-    el("line", { class: "dim", x1: 18, y1: 9, x2: 48, y2: 9 }, g);
-    el("line", { class: "dim", x1: 18, y1: 14, x2: 40, y2: 14 }, g);
+    text(g, -42, 31, "Macro F1", "lbl hi");
+    el("path", { class: "dim", d: "M-14 -3 H4 M0 -7 L4 -3 L0 1" }, g);
+    el("path", { class: "file", d: "M10 -24 H50 L60 -14 V18 H10 Z" }, g);
+    text(g, 35, 0, "frozen", "filet");
+    text(g, 35, 11, ".pt", "filet");
+    text(g, 35, 31, "7교시 인계", "lbl");
   },
   v_img(g) {
-    // 3×3 혼동행렬 + 비대각선 오답 1칸 강조 → best.pt 파일 카드
+    // 3×3 혼동행렬 + 오답 칸 → best.pt 파일 카드
     for (let r = 0; r < 3; r++) for (let c = 0; c < 3; c++) {
       const err = r === 1 && c === 2;
-      el("rect", { class: err ? "err" : (r === c ? "fill" : "pale"), x: -62 + c * 15, y: -21 + r * 14, width: 13, height: 12, rx: 2, opacity: r === c || err ? 0.88 : 1 }, g);
+      el("rect", { class: err ? "err" : (r === c ? "fill" : "pale"), x: -64 + c * 15, y: -24 + r * 14, width: 13, height: 12, rx: 2, opacity: r === c || err ? 0.88 : 1 }, g);
     }
-    el("path", { class: "dim", d: "M-12 0 H6 M2 -4 L6 0 L2 4" }, g);
-    el("path", { class: "file", d: "M12 -21 H48 L58 -11 V21 H12 Z" }, g);
-    text(g, 35, 1, ".pt", "filet");
-    el("line", { class: "dim", x1: 18, y1: 9, x2: 48, y2: 9 }, g);
-    el("line", { class: "dim", x1: 18, y1: 14, x2: 40, y2: 14 }, g);
+    text(g, -42, 31, "정확도·오답", "lbl hi");
+    el("path", { class: "dim", d: "M-14 -3 H4 M0 -7 L4 -3 L0 1" }, g);
+    el("path", { class: "file", d: "M10 -24 H50 L60 -14 V18 H10 Z" }, g);
+    text(g, 35, 0, "best", "filet");
+    text(g, 35, 11, ".pt", "filet");
+    text(g, 35, 31, "평가 변환 쌍", "lbl");
   },
   v_seq(g) {
-    // 기준선(점선) vs 예측선(실선) 미니 그래프 → <모델>.pt + json
-    el("rect", { class: "bg", x: -64, y: -21, width: 52, height: 42, rx: 4 }, g);
-    el("polyline", { class: "dim", "stroke-dasharray": "3 2", points: "-59,8 -47,-10 -35,6 -23,-12 -16,4" }, g);
-    el("polyline", { class: "line", points: "-59,4 -47,-5 -35,0 -23,-8 -16,-1" }, g);
-    el("path", { class: "dim", d: "M-8 0 H7 M3 -4 L7 0 L3 4" }, g);
-    el("path", { class: "file", d: "M12 -21 H46 L55 -12 V16 H12 Z" }, g);
-    text(g, 33, -1, ".pt", "filet");
-    el("rect", { x: 24, y: 6, width: 38, height: 16, rx: 3, fill: "var(--color-surface)", stroke: "var(--d1)", "stroke-width": 1.3 }, g);
-    text(g, 43, 17, "json", "code");
+    // 기준선(점선) vs 예측선(실선) → <모델>.pt + json
+    el("rect", { class: "bg", x: -64, y: -24, width: 52, height: 42, rx: 4 }, g);
+    el("polyline", { class: "dim", "stroke-dasharray": "3 2", points: "-59,5 -47,-13 -35,3 -23,-15 -16,1" }, g);
+    el("polyline", { class: "line", points: "-59,1 -47,-8 -35,-3 -23,-11 -16,-4" }, g);
+    text(g, -38, 31, "MAE·RMSE", "lbl hi");
+    el("path", { class: "dim", d: "M-8 -3 H6 M2 -7 L6 -3 L2 1" }, g);
+    el("path", { class: "file", d: "M10 -24 H46 L55 -15 V14 H10 Z" }, g);
+    text(g, 32, -4, "<모델>", "filet");
+    text(g, 32, 7, ".pt", "filet");
+    el("rect", { x: 24, y: 12, width: 38, height: 15, rx: 3, fill: "var(--color-surface)", stroke: "var(--d1)", "stroke-width": 1.3 }, g);
+    text(g, 43, 22.5, "json", "code");
   },
   out_api(g) {
     // Client ↔ HttpModel ↔ 200 OK 응답 도식
@@ -1051,10 +1134,10 @@ function draw() {
     }
     el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 11 }, g);
     text(g, r.cx, r.y + (L.vert ? 16 : 19), L.vert ? b.topv : b.top, "t");
-    const sc = L.vert ? (k.startsWith("m_") ? 0.66 : 0.72) : 1;
+    const sc = L.vert ? (k.startsWith("m_") ? 1 : 0.7) : 1;
     const vy = r.cy + (L.vert ? 2 : 3);
     const vg = el("g", { class: "viz", transform: `translate(${r.cx.toFixed(1)},${vy.toFixed(1)}) scale(${sc})` }, g);
-    VIZ[k](vg);
+    VIZ[k](vg, L.vert);
     text(g, r.cx, r.y + r.h - (L.vert ? 9 : 11), L.vert ? b.subv : b.sub, "s");
     if (b.pop) makeOpener(g, r, k, b.top);
   }
@@ -1155,25 +1238,25 @@ function render(t) {
 
   if (pos.tab) {
     const pp = T.tab.parts, u = pos.tab.u;
-    show(pp.raw, u < 249);
-    show(pp.std, u >= 249 && u < 459);
-    show(pp.scores, u >= 459 && u < 672);
-    show(pp.pkg, u >= 672);
+    show(pp.raw, u < 248);
+    show(pp.std, u >= 248 && u < 488);
+    show(pp.scores, u >= 488 && u < 724);
+    show(pp.pkg, u >= 724);
   }
   if (pos.img) {
     const pp = T.img.parts, u = pos.img.u;
-    show(pp.raw, u < 459);
-    show(pp.pad, u >= 249 && u < 459);
-    pp.pic.setAttribute("transform", u >= 249 ? "scale(.82)" : "");
-    show(pp.fmap, u >= 459 && u < 672);
-    show(pp.pkg, u >= 672);
+    show(pp.raw, u < 488);
+    show(pp.pad, u >= 248 && u < 488);
+    pp.pic.setAttribute("transform", u >= 248 ? "scale(.82)" : "");
+    show(pp.fmap, u >= 488 && u < 724);
+    show(pp.pkg, u >= 724);
   }
   if (pos.seq) {
     const pp = T.seq.parts, u = pos.seq.u;
-    show(pp.raw, u < 249);
-    show(pp.win, u >= 249 && u < 459);
-    show(pp.pred, u >= 459 && u < 672);
-    show(pp.pkg, u >= 672);
+    show(pp.raw, u < 248);
+    show(pp.win, u >= 248 && u < 488);
+    show(pp.pred, u >= 488 && u < 724);
+    show(pp.pkg, u >= 724);
   }
 
   const hot = {};
