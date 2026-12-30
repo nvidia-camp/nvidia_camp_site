@@ -273,9 +273,8 @@ public = true
 public = true
 pages = [["data", "Data Engineering 4일"], ["ai-core", "AI Core 3일"]]
 
-# 공개 전: 배포하기로 정하면 true로 바꾼다
 [subject_all.llm]
-public = false
+public = true
 pages = [["api-db", "API·DB"], ["llm", "LLM"], ["rag", "RAG"], ["agent", "Agent"]]
 
 # 페이지와 함께 내려받게 둘 파일: 사이트 경로 = [파일 이름]. 페이지에서는 data-site를 붙여 링크한다
