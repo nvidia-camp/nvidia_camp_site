@@ -106,105 +106,151 @@ const VIZ = {
     return (t, i = 0) => b.forEach((r, j) => { const on = j === i && t > .4; r.classList.toggle("best", on); l[j].style.opacity = on ? 1 : .35; });
   },
   llm(g) {
-    R(g, -58, -34, 40, 20, "card", 4); T(g, -38, -20, "문서를", "m"); R(g, -14, -34, 28, 20, "card", 4); T(g, 0, -20, "찾아", "m"); const n = grp(g); R(n, 18, -34, 40, 20, "card best", 4); T(n, 38, -20, "답한다", "m");
-    const b = [["답한다", 52], ["본다", 26], ["간다", 12]].map(([s, w], i) => { T(g, -20, 1 + i * 14, s, "m", "end"); const r = R(g, -12, -6 + i * 14, w, 7, i ? "k" : "k2", 2); return [r, w]; });
+    R(g, -58, -34, 40, 20, "card", 4); T(g, -38, -20, "하늘", "m"); R(g, -14, -34, 28, 20, "card", 4); T(g, 0, -20, "은", "m"); const n = grp(g); R(n, 18, -34, 40, 20, "card best", 4); T(n, 38, -20, "맑다", "m");
+    const b = [["맑다", 52], ["흐리다", 26], ["높다", 12]].map(([s, w], i) => { T(g, -20, 1 + i * 14, s, "m", "end"); const r = R(g, -12, -6 + i * 14, w, 7, i ? "k" : "k2", 2); return [r, w]; });
     return t => { b.forEach(([r, w]) => r.setAttribute("width", w * part(t, 0, .5) + 1)); put(n, 0, mixN(12, 0, part(t, .55, .85)), part(t, .55, .85)); };
+  },
+  /* API·DB */
+  request(g) {
+    R(g, -58, -36, 116, 72, "card", 6); R(g, -51, -29, 38, 16, "k2", 4); T(g, -32, -17.5, "POST", "b inv"); T(g, -7, -17, "/items", "code s", "start");
+    const r = [["title", 40], ["category", 26]].map(([n, w], i) => { const q = grp(g); T(q, -50, 5 + i * 18, n, "m", "start"); R(q, 4, -1 + i * 18, w, 6, "ask", 2); return q; });
+    return t => r.forEach((q, i) => { const k = part(t, i * .3, .4 + i * .3); put(q, mixN(-10, 0, k), 0, k); });
+  },
+  router(g) {
+    el("circle", { cx: -48, cy: 0, r: 7, class: "ask" }, g);
+    const r = [["GET", -26], ["POST", 0], ["DELETE", 26]].map(([n, y]) => { const l = D(g, `M-40 0 C-22 0 -26 ${y} -6 ${y}`, "ln"), c = R(g, -4, y - 10, 62, 20, "card", 5); T(g, 27, y + 4, n, "b"); return [l, c]; });
+    return t => r.forEach(([l, c], i) => { const on = i === 1 && t > .5; l.style.opacity = on ? 1 : .3; c.classList.toggle("best", on); });
+  },
+  validate(g) {
+    const r = [["글자", 1], ["숫자", 1], ["빈칸", 0]].map(([n, ok], i) => { const y = -24 + i * 24; R(g, -56, y - 9, 80, 18, "card" + (ok ? "" : " badc"), 4); T(g, -16, y + 4, n, "m"); return D(g, ok ? `M34 ${y} l5 5 9 -10` : `M35 ${y - 5} l10 10 m0 -10 l-10 10`, ok ? "okm" : "nom"); });
+    return t => r.forEach((m, i) => m.style.opacity = part(t, .15 + i * .25, .35 + i * .25));
+  },
+  orm(g, o = {}) {
+    const obj = x => { R(g, x, -21, 46, 42, "card askc", 9); [-9, 0, 9].forEach((y, i) => R(g, x + 9, y - 2, [28, 20, 24][i], 4, "ask", 1.5)); }, row = x => { const q = grp(g); [0, 1, 2].forEach(i => { R(q, x + i * 17, -9, 17, 18, "card", 1); R(q, x + 4 + i * 17, -2, 9, 4, "k2", 1.5); }); return q; };
+    let mv;
+    if (o.back) { mv = row(8); obj(-60); D(g, "M4 0 h-12 m4 -4 l-4 4 4 4", "ar"); } else { obj(-60); mv = row(8); D(g, "M-10 0 h12 m-4 -4 l4 4 -4 4", "ar"); }
+    return t => put(mv, o.back ? 0 : mixN(-14, 0, part(t, .2, .7)), 0, o.back ? mixN(.3, 1, part(t, 0, .4)) : part(t, .2, .7));
+  },
+  tables(g, o = {}) {
+    const w = o.w || 124, h = o.h || 78, tall = h > w, tw = tall ? w * .8 : w * .43, th = tall ? h * .4 : h * .86;
+    const tab = (x, y, rows, name) => { R(g, x, y, tw, th, "card", 4); const rh = th / (rows + 1); R(g, x, y, tw, rh, "k", 4); T(g, x + tw / 2, y + rh / 2 + 4, name, "b"); const out = []; for (let i = 1; i <= rows; i++) { const q = grp(g); R(q, x + 1, y + rh * i, tw - 2, rh - 1, "sel", 0).style.opacity = 0; [.1, .42, .74].forEach((f, c) => R(q, x + tw * f, y + rh * (i + .5) - 2, tw * (.12 + ((i + c) % 3) * .035), 4, c === (tall ? 2 : 0) ? "ask" : "k2", 1.5)); out.push(q); } return out; };
+    const a = tall ? [-w / 2, -h / 2] : [-w / 2, -th / 2], b = tall ? [w / 2 - tw, h / 2 - th] : [w / 2 - tw, -th / 2];
+    const A = tab(a[0], a[1], 3, "분류"), B = tab(b[0], b[1], 3, "지식"), rh = th / 4;
+    const y1 = a[1] + rh * 2.5, y2 = b[1] + rh * 3.5, link = D(g, tall ? `M${a[0] + tw} ${y1} H${w / 2 + 3} V${b[1] - 3}` : `M${a[0] + tw} ${y1} C${a[0] + tw + 10} ${y1} ${b[0] - 10} ${y2} ${b[0]} ${y2}`, "ln fat link");
+    link.setAttribute("pathLength", 1);
+    return t => { const n = B[2], k = part(t, .1, .45); put(n, 0, mixN(-8, 0, k), k); n.firstChild.style.opacity = k; const l = part(t, .5, .85); link.style.strokeDasharray = `${l} 2`; link.style.opacity = l ? 1 : 0; A[1].firstChild.style.opacity = l; };
+  },
+  response(g) {
+    R(g, -58, -36, 116, 72, "card", 6); const a = grp(g); R(a, -51, -29, 38, 16, "okf", 4); T(a, -32, -17.5, "201", "b inv"); T(a, -7, -17, "Created", "m", "start");
+    const r = [["id", 14], ["title", 40]].map(([n, w], i) => { const q = grp(g); T(q, -50, 5 + i * 18, n, "m", "start"); R(q, 4, -1 + i * 18, w, 6, "k2", 2); return q; });
+    return t => { a.style.opacity = part(t, 0, .3); r.forEach((q, i) => q.style.opacity = part(t, .3 + i * .2, .6 + i * .2)); };
+  },
+  join(g) {
+    const L = [0, 1, 2].map(i => { const q = grp(g); R(q, -30, -8, 30, 16, "card", 2); R(q, -24, -2, 16, 4, "k2", 1.5); return q; }), M = [0, 1, 2].map(i => { const q = grp(g); R(q, 0, -8, 30, 16, "card askc", 2); R(q, 6, -2, 16, 4, "ask", 1.5); return q; });
+    return t => { const k = part(t, .2, .7); L.forEach((q, i) => put(q, mixN(-26, 0, k), -20 + i * 20)); M.forEach((q, i) => put(q, mixN(26, 0, k), -20 + i * 20)); };
+  },
+  constraint(g) {
+    R(g, 14, -34, 44, 68, "card", 4); [-22, -6, 10].forEach(y => R(g, 21, y, 30, 5, "k2", 2)); D(g, "M4 -36 V36", "ln fat");
+    const q = grp(g); R(q, -18, -9, 32, 18, "card badc", 4); R(q, -11, -2, 18, 4, "badf", 1.5); const x = D(g, "M-46 -26 l12 12 m0 -12 l-12 12", "nom");
+    return t => { put(q, t < .45 ? mixN(-48, -12, part(t, 0, .45)) : mixN(-12, -40, part(t, .45, .8)), 0); x.style.opacity = part(t, .45, .6); };
+  },
+  transaction(g) {
+    R(g, -56, -34, 66, 68, "tray", 7); const s = [0, 1].map(i => { const q = grp(g); R(q, -48, -26 + i * 28, 50, 22, "card", 4); T(q, -23, -11 + i * 28, `SQL ${i + 1}`, "b"); return q; });
+    const up = [D(g, "M16 -10 L28 -20", "ln"), D(g, "M16 10 L28 20", "ln bad")]; const a = T(g, 32, -18, "확정", "b", "start"), b = T(g, 32, 28, "취소", "b", "start");
+    return t => { s.forEach((q, i) => q.style.opacity = part(t, i * .2, .25 + i * .2)); [up[0], a].forEach(e => e.style.opacity = part(t, .5, .7)); [up[1], b].forEach(e => e.style.opacity = part(t, .7, .9)); };
+  },
+  migration(g) {
+    const c = i => { const q = grp(g); R(q, -52, -32, 32, 64, i === 2 ? "card best askc" : "card", 3); R(q, -52, -32, 32, 14, i === 2 ? "ask" : "k", 3); [-9, 6, 21].forEach(y => R(q, -46, y, i === 2 ? 0.1 : 18, 4, "k2", 1.5)); return q; };
+    const q = [0, 1, 2].map(c); T(q[2], -36, 8, "+", "q s"); return t => q.forEach((e, i) => put(e, i * 34 + (i === 2 ? mixN(26, 2, part(t, .2, .7)) : 0), 0, i === 2 ? part(t, .2, .6) : 1));
+  },
+  /* LLM */
+  prompt(g) {
+    R(g, -56, -36, 112, 72, "card", 6); const r = ["할 일", "지킬 것", "답 형식"].map((n, i) => { const q = grp(g); T(q, -48, -17 + i * 22, n, "b", "start"); R(q, -4, -23.5 + i * 22, [50, 40, 46][i], 5, "k", 2); return q; });
+    return t => r.forEach((q, i) => q.style.opacity = part(t, i * .25, .3 + i * .25));
+  },
+  budget(g) {
+    R(g, -58, -34, 74, 68, "tray", 7); const c = [["질문", 1], ["근거", 1], ["대화", 1], ["나머지", 0]].map(([n, ok], i) => { const q = grp(g); R(q, 0, 0, ok ? 62 : 38, 18, "card" + (ok ? "" : " dimc"), 4); T(q, ok ? 31 : 19, 13, n, "m"); return q; });
+    return t => c.forEach((q, i) => { const k = part(t, i * .18, .35 + i * .18); i < 3 ? put(q, mixN(-20, -52, k), -29 + i * 20, k) : put(q, mixN(12, 21, k), -9, k); });
+  },
+  send(g) {
+    R(g, -58, -20, 44, 40, "card askc", 6); [-9, 0, 9].forEach((y, i) => R(g, -50, y - 2, [28, 20, 25][i], 4, "ask", 1.5)); const a = D(g, "M-6 0 h24 m-6 -6 l6 6 -6 6", "ar up");
+    R(g, 26, -20, 34, 40, "card", 8); T(g, 43, 5, "모델", "b"); return t => put(a, mixN(-8, 2, part(t, .1, .7)), 0, part(t, 0, .3));
+  },
+  stream(g) {
+    R(g, -58, -20, 116, 40, "card", 8); const q = ["문서", "에서", "찾은", "답"].map((s, i) => T(g, [-37, -10, 18, 41][i], 5, s, "m")); return t => q.forEach((e, i) => e.style.opacity = part(t, .05 + i * .22, .15 + i * .22));
+  },
+  api2(g) { const a = grp(g), b = grp(g); a.setAttribute("transform", "translate(0 -20) scale(.9)"); b.setAttribute("transform", "translate(0 24) scale(.9)"); const f = VIZ.send(a), h = VIZ.stream(b); return t => { f(cl(t * 2.2)); h(cl(t * 2 - 1)); }; },
+  token(g) {
+    const q = [["오늘", 38, "312"], ["하늘", 38, "941"], ["은", 28, "88"]].map(([s, w, id]) => { const e = grp(g); R(e, 0, -26, w, 24, "card", 4); T(e, w / 2, -10, s, "m"); const n = T(e, w / 2, 22, id, "code s"); return [e, n]; });
+    return t => { const k = part(t, .1, .5), n = part(t, .55, .85); [[-52, -59], [-14, -14], [24, 31]].forEach(([a, b], i) => { put(q[i][0], mixN(a, b, k), 0); q[i][1].style.opacity = n; }); };
+  },
+  tokvec(g) {
+    const c = [0, 1, 2].map(i => { const x = -40 + i * 40; R(g, x - 16, -34, 32, 16, "card", 4); T(g, x, -22.5, ["312", "941", "88"][i], "b"); return [[10, 6, 14], [5, 13, 8], [14, 9, 4]][i].map((v, j) => [R(g, x - 12 + j * 9, 0, 6, 1, "k2", 1), v * 2]); });
+    return t => c.forEach((b, i) => b.forEach(([r, v], j) => { const h = Math.max(1, v * part(t, i * .2 + j * .06, .4 + i * .2 + j * .06)); r.setAttribute("height", h); r.setAttribute("y", 32 - h); }));
+  },
+  attention(g) {
+    const X = [-41, 0, 41], arc = [[0, 1.6], [1, 5.5]].map(([i, w]) => { const p = D(g, `M41 6 C41 ${i ? -14 : -44} ${X[i]} ${i ? -14 : -44} ${X[i]} 6`, "ln hotl"); p.setAttribute("pathLength", 1); p.style.strokeWidth = w; return p; });
+    ["오늘", "하늘", "은"].forEach((s, i) => { R(g, X[i] - 18, 8, 36, 24, "card" + (i === 2 ? " best" : ""), 4); T(g, X[i], 24, s, "m"); });
+    return t => arc.forEach((p, i) => { const k = part(t, .15 + i * .25, .55 + i * .25); p.style.strokeDasharray = `${k} 2`; p.style.opacity = k ? 1 : 0; });
+  },
+  outcheck(g) {
+    R(g, -58, -34, 60, 68, "card", 6); T(g, -52, -16, "{", "code", "start"); [-6, 8].forEach((y, i) => R(g, -42, y - 3, [34, 26][i], 5, "k2", 2)); T(g, -52, 27, "}", "code", "start");
+    const r = ["형식", "내용"].map((n, i) => { const y = -13 + i * 27; T(g, 12, y + 4, n, "b", "start"); return D(g, `M38 ${y} l5 5 9 -10`, "okm"); }); return t => r.forEach((m, i) => m.style.opacity = part(t, .25 + i * .35, .5 + i * .35));
+  },
+  retry(g) {
+    const X = [-52, -28, 4, 50]; const d = X.map((x, i) => i < 3 ? D(g, `M${x - 5} -5 l10 10 m0 -10 l-10 10`, "nom") : D(g, `M${x - 7} 0 l5 5 9 -10`, "okm")), w = [0, 1, 2].map(i => { const p = D(g, `M${X[i] + 3} 14 Q${(X[i] + X[i + 1]) / 2} ${[24, 30, 40][i]} ${X[i + 1] - 3} 14`, "ar up"); p.setAttribute("pathLength", 1); return p; });
+    T(g, 0, -22, "점점 길게 기다린다", "m"); return t => { d.forEach((e, i) => e.style.opacity = t >= [0, .18, .45, .85][i] ? 1 : 0); w.forEach((p, i) => { const k = cl((t - [.02, .2, .47][i]) / [.16, .25, .38][i]); p.style.strokeDasharray = `${k} 2`; p.style.opacity = k ? 1 : 0; }); };
+  },
+  cache(g) {
+    const q = [-20, 20].map(y => { el("circle", { cx: -48, cy: y, r: 9, class: "askdot" }, g); T(g, -48, y + 4, "?", "qs"); return y; });
+    const l = D(g, "M-36 -20 H26", "ln"), r = D(g, "M-36 20 H-8", "ln hotl"); [l, r].forEach(p => p.setAttribute("pathLength", 1)); R(g, 28, -32, 32, 24, "card", 6); T(g, 44, -16, "모델", "m"); R(g, -6, 7, 66, 26, "card best", 6); T(g, 27, 24, "저장한 답", "m");
+    return t => [l, r].forEach((p, i) => { const k = i ? part(t, .7, .8) : part(t, 0, .6); p.style.strokeDasharray = `${k} 2`; p.style.opacity = k ? 1 : 0; });
+  },
+  routing(g) {
+    const m = [[-19, 24, "빠른 모델"], [19, 34, "큰 모델"]].map(([y, h, n]) => { D(g, `M-30 ${y} H-6`, "ln thin"); const r = R(g, -4, y - h / 2, 62, h, "card", 6); T(g, 27, y + 4, n, "m"); return r; });
+    [["쉬움", -19], ["어려움", 19]].forEach(([s, y]) => T(g, -45, y + 4, s, "b")); return t => m.forEach((r, i) => r.classList.toggle("best", i ? t > .6 : t > .2));
+  },
+  usage(g) {
+    const r = [["입력", 52], ["출력", 34]].map(([n, w], i) => { T(g, -56, -16 + i * 20, n, "b", "start"); return [R(g, -26, -25 + i * 20, w, 11, i ? "k2" : "ask", 2), w]; }); D(g, "M-56 14 H56", "ln thin"); const s = T(g, 0, 31, "토큰 수 = 비용", "b");
+    return t => { r.forEach(([e, w], i) => e.setAttribute("width", 1 + w * part(t, i * .25, .45 + i * .25))); s.style.opacity = part(t, .7, .95); };
+  },
+  /* Agent */
+  history(g) {
+    const r = [["질문", "askc"], ["요청", ""], ["결과", "okc"]].map(([n, c], i) => { const q = grp(g); R(q, i ? -56 : -30, -10, 86, 20, "card " + c, 7); T(q, (i ? -56 : -30) + 8, 4, n, "b", "start"); R(q, i ? -18 : 8, -2, 38, 4, i ? "k" : "ask", 1.5); return q; });
+    return t => r.forEach((q, i) => { const k = part(t, i * .28, .35 + i * .28); put(q, 0, -24 + i * 24 + (1 - k) * 8, k); });
+  },
+  judge(g, o = {}) {
+    const w = o.w || 124, h = o.h || 78, n = 3, gap = h / n, bh = Math.min(gap - 5, 44), r = ["문서 검색", "DB 조회", "답하기"].map((s, i) => { const y = -h / 2 + gap * (i + .5); const e = R(g, -w / 2, y - bh / 2, w, bh, "card", 7); const c = el("circle", { cx: -w / 2 + 16, cy: y, r: 5, class: "pickdot" }, g); T(g, 8, y + 4.5, s, h > 100 ? "l" : "b"); return [e, c]; });
+    return (t, mode = 0) => r.forEach(([e, c], i) => { const on = t > .55 ? i === mode : Math.floor(t * 11) % 3 === i; e.classList.toggle("best", on); c.classList.toggle("on", on); });
+  },
+  toolcall(g, o = {}) {
+    R(g, -58, -34, 116, 68, "card", 6); const a = [["도구", "문서 검색"], ["입력", "느린 이유"]].map(([k, v], i) => { const q = grp(g); T(q, -48, -8 + i * 25, k, "m", "start"); R(q, -20, -21 + i * 25, 70, 19, i ? "card askc" : "card best", 4); return [q, T(q, 15, -7.5 + i * 25, v, "b")]; });
+    return (t, mode = 0) => { a[0][1].textContent = mode ? "DB 조회" : "문서 검색"; a[1][1].textContent = mode ? "보고서 번호" : "느린 이유"; a.forEach(([q], i) => q.style.opacity = part(t, .1 + i * .35, .4 + i * .35)); };
+  },
+  exec(g, o = {}) {
+    const w = o.w || 124, h = o.h || 78, wide = w > h * 2.2, r = ["문서 검색", "DB 조회"].map((s, i) => { const cw = wide ? w / 2 - 6 : w, ch = wide ? h : h / 2 - 5, x = wide ? (i ? 6 : -w / 2) : -w / 2, y = wide ? -h / 2 : (i ? 5 : -h / 2); const e = R(g, x, y, cw, ch, "card", 7); T(g, x + cw / 2, y + ch / 2 - 2, s, "b"); R(g, x + 12, y + ch / 2 + 6, cw - 24, 6, "pale", 3); return [e, R(g, x + 12, y + ch / 2 + 6, 1, 6, "okf", 3), cw - 24]; });
+    return (t, mode = 0) => r.forEach(([e, b, bw], i) => { e.classList.toggle("best", i === mode); b.setAttribute("width", i === mode ? Math.max(1, bw * part(t, .1, .9)) : 0); });
+  },
+  toolmsg(g) {
+    const a = grp(g), b = grp(g); R(a, -58, -32, 74, 24, "card", 5); T(a, -50, -16, "요청", "b", "start"); T(a, 8, -16, "#1", "b", "end"); R(b, -16, 8, 74, 24, "card okc", 5); T(b, -8, 24, "결과", "b", "start"); T(b, 50, 24, "#1", "b", "end");
+    const l = D(g, "M4 -6 C4 4 44 -4 44 6", "ln hotl"); return t => { const k = part(t, .1, .5); put(b, mixN(12, 0, k), 0, k); l.style.opacity = part(t, .55, .8); };
+  },
+  answer(g) {
+    R(g, -58, -36, 116, 72, "card", 7); const r = [52, 42, 48].map((w, i) => { const q = grp(g); R(q, -48, -22 + i * 20, w, 5, "k2", 2); const b = grp(q); R(b, 24, -28 + i * 20, 24, 16, "card okc", 4); T(b, 36, -16 + i * 20, `[${i % 2 + 1}]`, "b"); return q; });
+    return t => r.forEach((q, i) => q.style.opacity = part(t, i * .25, .3 + i * .25));
+  },
+  schema(g) {
+    R(g, -56, -36, 112, 72, "card", 6); R(g, -56, -36, 112, 17, "k", 6); T(g, 0, -23.5, "문서 검색", "b"); const r = ["언제 쓰나", "무엇을 넣나"].map((s, i) => { const y = 1 + i * 22; return [T(g, -48, y, s, "m", "start"), R(g, 16, y - 6, 32, 5, "k2", 2)]; }); return t => r.forEach((p, i) => p.forEach(e => e.style.opacity = part(t, .15 + i * .35, .5 + i * .35)));
+  },
+  argcheck(g) {
+    const r = [["번호 63", 1], ["번호 -1", 0]].map(([s, ok], i) => { const q = grp(g), y = -18 + i * 36; R(q, -30, -11, 60, 22, "card" + (ok ? "" : " badc"), 5); T(q, 0, 4, s, "m"); return [q, y, ok]; }); D(g, "M8 -36 V-28 M8 -8 V8 M8 28 V36", "ln fat"); const x = D(g, "M40 13 l10 10 m0 -10 l-10 10", "nom");
+    return t => { r.forEach(([q, y, ok], i) => { const k = part(t, i * .4, .5 + i * .4); put(q, ok ? mixN(-30, 32, k) : mixN(-34, -28, k), y); }); x.style.opacity = part(t, .8, .95); };
+  },
+  limit(g) {
+    const r = [0, 1, 2].map(i => { const x = -44 + i * 30; el("circle", { cx: x, cy: -6, r: 11, class: "card" }, g); const f = el("circle", { cx: x, cy: -6, r: 11, class: "k2" }, g); T(g, x, -2, i + 1, "b inv"); return f; }); const s = grp(g); D(s, "M38 -17 h12 l8 8 v8 l-8 8 h-12 l-8 -8 v-8 z", "stopf"); T(s, 44, -1, "끝", "b inv"); T(g, 0, 29, "정한 횟수까지만", "m");
+    return t => { r.forEach((f, i) => f.style.opacity = part(t, i * .22, .15 + i * .22)); s.style.opacity = part(t, .72, .85); };
+  },
+  perm(g) {
+    const r = [["읽기", 1], ["지우기", 0]].map(([s, ok], i) => { const y = -18 + i * 36; R(g, -56, y - 12, 66, 24, "card" + (ok ? "" : " badc"), 6); T(g, -23, y + 4, s, "b"); return D(g, ok ? `M26 ${y} l6 6 11 -12` : `M28 ${y - 6} l12 12 m0 -12 l-12 12`, ok ? "okm" : "nom"); }); return t => r.forEach((m, i) => m.style.opacity = part(t, .2 + i * .35, .45 + i * .35));
   }
 };
-
-/* ── RAG 영역: 문서가 들어오는 길과 질문이 오는 길이 pgvector에서 만난다 ── */
-const RAG = {
-  docs: ["문서", "docs", "PDF, 웹 페이지, 글 파일처럼 형식이 제각각인 원본입니다."],
-  parse: ["Parsing", "parse", "파일에서 글자와 구조(제목·문단·표)를 꺼냅니다."],
-  chunk: ["Chunking", "chunk", "긴 글을 찾기 좋은 크기로 자릅니다. 문맥이 끊기지 않게 이웃한 조각끼리 끝을 조금 겹칩니다."],
-  embed: ["Embedding", "embed", "글의 뜻을 숫자 묶음(벡터)으로 바꿉니다. 문서와 질문을 같은 모델로 바꿔야 서로 비교할 수 있습니다."],
-  store: ["pgvector", "store", "벡터를 저장해 두는 곳입니다. 뜻이 비슷한 글은 가까이 모여 있어서, 질문 근처를 보면 관련 문서가 나옵니다."],
-  rewrite: ["Query Rewrite", "rewrite", "앞 대화를 알아야 통하는 질문을, 그 문장만 봐도 뜻이 통하는 질문으로 바꿉니다."],
-  search: ["Retrieval", "search", "질문과 가까운 순서대로 후보를 넉넉히 가져옵니다."],
-  rerank: ["Reranking", "rerank", "질문과 후보를 한 쌍씩 함께 읽고 순서를 다시 매겨, 정말 맞는 것만 위로 올립니다."],
-  context: ["Context", "context", "고른 근거에 번호와 출처를 붙여 질문과 함께 묶습니다. LLM은 이 묶음을 보고 답합니다."],
-  gold: ["Gold Dataset", "gold", "질문마다 찾아야 할 정답 문서를 사람이 미리 정해 둔 시험지입니다."],
-  evalSearch: ["검색 평가", "evalSearch", "정답 문서를 빠뜨리지 않았는지, 위쪽에 잘 올렸는지 봅니다."],
-  evalAnswer: ["답변 평가", "evalAnswer", "답의 문장마다 근거가 있는지 봅니다. 근거 없는 문장은 지어낸 말일 수 있습니다."]
-};
-function ragScene() {
-  const m = narrow.matches;
-  const L = m ? { W: 430, H: 930, w: 126, h: 118,
-      n: { docs: [73, 92], parse: [215, 92], chunk: [357, 92], rewrite: [215, 262], embed: [357, 262], store: [286, 440, 268, 172], search: [357, 622], rerank: [215, 622], context: [73, 622], agent: [73, 262, 126, 118], evalAnswer: [73, 830], gold: [215, 830], evalSearch: [357, 830] },
-      heads: [[10, 20, "문서를 넣을 때"], [10, 190, "질문이 올 때"]], frame: [4, 732, 422, 170, "잘 찾고, 잘 답했는지 볼 때", 14, 758],
-      p: { a: ["docs", "parse"], b: ["parse", "chunk"], c: ["chunk", "embed"], d: ["embed", [357, 440]], q1: ["agent", "rewrite"], q2: ["rewrite", "embed"], s: [[357, 440], "search"], r: ["search", "rerank"], x: ["rerank", "context"], back: ["context", "agent"] },
-      tap: [[[357, 622], [357, 830]], [[73, 262], [18, 262], [18, 715], [73, 715], [73, 830]], [[215, 830], [357, 830]], [[215, 830], [73, 830]]] }
-    : { W: 1240, H: 742, w: 152, h: 128,
-      n: { docs: [84, 100], parse: [266, 100], chunk: [448, 100], rewrite: [266, 288], embed: [636, 194, 158, 316], store: [872, 194, 238, 316], search: [1148, 100], rerank: [1148, 288], context: [636, 456], agent: [84, 372, 152, 296], evalAnswer: [448, 652], gold: [800, 652], evalSearch: [1148, 652] },
-      heads: [[8, 22, "문서를 넣을 때"], [190, 210, "질문이 올 때"]], frame: [352, 552, 882, 180, "잘 찾고, 잘 답했는지 볼 때", 540, 576],
-      p: { a: ["docs", "parse"], b: ["parse", "chunk"], c: ["chunk", [636, 100]], d: [[636, 100], [872, 100]], q1: [[84, 288], "rewrite"], q2: ["rewrite", [636, 288]], d2: [[636, 288], [872, 288]], s: [[872, 100], "search"], r: ["search", "rerank"], x: ["rerank", [1148, 456], "context"], back: ["context", [84, 456]] },
-      tap: [[[1148, 456], [1148, 652]], [[84, 456], [84, 652], [448, 652]], [[800, 652], [1148, 652]], [[800, 652], [448, 652]]] };
-  const at = v => typeof v === "string" ? L.n[v].slice(0, 2) : v, P = {};
-  for (const k in L.p) P[k] = L.p[k].map(at);
-  P.d2 ||= P.d;
-  const svg = el("svg", { viewBox: `0 0 ${L.W} ${L.H}`, role: "group", "aria-label": "RAG 그림. 문서는 Parsing, Chunking, Embedding을 거쳐 pgvector에 저장됩니다. Agent가 보낸 질문은 다듬어지고 같은 모델로 벡터가 되어 pgvector에서 가까운 문서를 찾습니다. 후보는 다시 순서를 매긴 뒤 근거로 묶여 Agent로 돌아갑니다. 아래에서는 정답과 비교해 검색과 답변을 평가합니다." });
-  const [fx, fy, fw, fh, ft, tx, ty] = L.frame;
-  el("rect", { x: fx, y: fy, width: fw, height: fh, rx: 16, class: "evalf" }, svg);
-  L.tap.forEach(p => el("path", { class: "tapl", d: line(p) }, svg));
-  Object.entries(P).forEach(([k, p]) => { if (!(m && k === "d2")) pipe(svg, p); });
-  L.heads.forEach(([x, y, s]) => el("text", { x, y, class: "rowname" }, svg, s));
-  el("text", { x: tx, y: ty, class: "rowname" }, svg, ft);
-  const toks = grp(svg), up = {}, box = {};
-  const col = { rewrite: "--d3", gold: "--d5", evalSearch: "--d5", evalAnswer: "--d5" };
-  for (const k in RAG) {
-    const [x, y, w = L.w, h = L.h] = L.n[k], [name, viz, txt] = RAG[k];
-    const g = box[k] = el("g", { class: "box", role: "button", tabindex: 0, "aria-haspopup": "dialog", "aria-label": `${name}. ${txt}`, style: `--c: var(${col[k] || "--d2"})` }, svg);
-    el("rect", { class: "node", x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 14 }, g);
-    el("text", { class: "t" + (m ? " sm" : ""), x, y: y - h / 2 + 23, "text-anchor": "middle" }, g, name);
-    const add = (dx, dy, o, v = viz) => { const q = grp(g); q.setAttribute("transform", `translate(${x + dx} ${y + dy}) scale(${m && k !== "store" ? .9 : 1})`); return VIZ[v](q, o); };
-    if (k === "store") up.store = add(0, 12, { w: w - 34, h: h - 62, r: m ? 5 : 6 });
-    else if (k === "embed" && !m) { up.embed = add(0, -78); up.embedQ = add(0, 92, { ask: 1 }); el("text", { class: "s", x, y: y + 12, "text-anchor": "middle" }, g, "같은 모델로"); }
-    else up[k] = add(0, 12);
-    if (k === "embed" && m) up.embedQ = up.embed;
-    const see = el("g", { class: "see", transform: `translate(${x + w / 2 - 3} ${y - h / 2 + 3})` }, g);
-    el("circle", { r: 9 }, see); el("path", { d: "M-3.5 0 H3.5 M0 -3.5 V3.5" }, see);
-    const open = () => openPop("RAG", name, txt, viz);
-    g.addEventListener("click", open);
-    g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
-  }
-  /* 가장자리: 질문이 오고 근거가 돌아가는 곳. 여기만 다른 영역으로 간다 */
-  const [x, y, w, h] = L.n.agent, a = el("a", { href: "../agent/", class: "gate", style: "--c: var(--d3)", "aria-label": "Agent 영역으로 이동. 질문을 보내고 근거를 받는 곳입니다." }, svg);
-  el("rect", { class: "node", x: x - w / 2, y: y - h / 2, width: w, height: h, rx: 14 }, a);
-  const mid = m ? y : y + 6;
-  el("text", { class: "t" + (m ? " sm" : ""), x, y: m ? y - 34 : mid - 34, "text-anchor": "middle" }, a, "Agent");
-  el("text", { class: "s", x, y: m ? y - 12 : y - h / 2 + 68, "text-anchor": "middle" }, a, "질문을 보내고");
-  el("text", { class: "s", x, y: m ? y + 6 : y + h / 2 - 60, "text-anchor": "middle" }, a, "근거를 받는다");
-  R(a, x - 54, mid + (m ? 20 : -12), 108, 28, "gobtn", 14); el("text", { class: "gotxt", x, y: mid + (m ? 38.5 : 6.5), "text-anchor": "middle" }, a, "Agent 영역 ›");
-  host.replaceChildren(svg);
-
-  /* 흐르는 조각: 지나온 단계에 따라 모양이 바뀐다 */
-  const K = {
-    doc(g) { sheet(g, 26, 32, "pg f"); T(g, 0, 6, "PDF", "b"); }, text(g) { R(g, -16, -13, 32, 26, "card", 4); [-7, 0, 7].forEach((v, i) => R(g, -11, v - 1.5, [22, 16, 20][i], 3, "k2", 1.5)); },
-    chunk(g) { [-14, 0, 14].forEach(v => { R(g, v - 6, -11, 12, 22, "card", 3); R(g, v - 2, -7, 4, 14, "k2", 1); }); },
-    vec(g) { R(g, -27, -15, 54, 30, "card", 6); bars(g, -23.5, "k2", VEC.map(v => v * .7)).forEach(f => f(1)); },
-    ask(g) { el("circle", { r: 14, class: "askdot" }, g); T(g, 0, 6, "?", "qs big"); }, askvec(g) { R(g, -27, -15, 54, 30, "card askc", 6); bars(g, -23.5, "ask", VEC.map(v => v * .7)).forEach(f => f(1)); },
-    cards(g) { [-6, 0, 6].forEach(v => R(g, -14 + v, -10 - v, 28, 18, "card", 3)); }, proof(g) { R(g, -18, -13, 36, 26, "card best", 5); T(g, 0, 5, "근거", "b"); }
-  }, tok = {};
-  for (const k in K) { tok[k] = el("g", { style: "--c: var(--d2)" }, toks); K[k](tok[k]); tok[k].style.opacity = 0; }
-  /* [시작, 끝, 상자 | 조각, 길, 설명] 초 단위 */
-  const TL = []; let c = 0;
-  const go = (k, p, s = .85) => { TL.push([c, c += s, null, k, p]); }, work = (b, u, s, say, mode) => { TL.push([c, c += s, b, u, null, say, mode]); };
-  go("doc", "a"); work("parse", "parse", 1.4, "파일에서 글자를 꺼냅니다"); go("text", "b"); work("chunk", "chunk", 1.4, "찾기 좋은 크기로 자릅니다"); go("chunk", "c"); work("embed", "embed", 1.4, "조각의 뜻을 벡터로 바꿉니다"); go("vec", "d"); work("store", "store", 1.5, "뜻이 비슷한 것끼리 가까이 저장됩니다", "add");
-  go("ask", "q1"); work("rewrite", "rewrite", 1.6, "질문을 혼자서도 뜻이 통하게 다듬습니다"); go("ask", "q2", 1.1); work("embed", "embedQ", 1.3, "질문도 같은 모델로 벡터가 됩니다"); go("askvec", "d2"); work("store", "store", 2, "질문과 가까운 문서를 찾습니다");
-  go("cards", "s", .8); work("search", "search", 1.4, "가까운 순서로 후보를 가져옵니다"); go("cards", "r", .7); work("rerank", "rerank", 1.6, "정말 맞는 것을 위로 올립니다"); go("proof", "x", 1.3); work("context", "context", 1.4, "근거에 출처를 붙여 묶습니다"); go("proof", "back", 1.3);
-  work("gold", "gold", 1.3, "미리 정해 둔 정답을 꺼냅니다"); work("evalSearch", "evalSearch", 1.6, "정답 문서를 찾았는지 봅니다"); work("evalAnswer", "evalAnswer", 1.8, "답이 근거에서 나왔는지 봅니다"); c += .8;
-  const seen = [...new Set(Object.values(up))], say = document.querySelector(".say");
-  seen.forEach(f => f(1));
-  let was = null;
-  const frame = s => {
-    const i = TL.findIndex(e => s >= e[0] && s < e[1]), e = TL[i];
-    if (was && was !== e) { if (was[2]) { up[was[3]](1); box[was[2]].classList.remove("hot"); } else tok[was[3]].style.opacity = 0; }
-    was = e; if (!e) return;
-    const k = (s - e[0]) / (e[1] - e[0]);
-    if (e[2]) { up[e[3]](Math.min(1, k / .8), e[6]); box[e[2]].classList.add("hot"); say.textContent = e[5]; }
-    else { const [px, py] = along(P[e[4]], ez(k)); put(tok[e[3]], px, py, 1); }
-  };
-  window.ragSeek = frame;   // 장면 확인용
-  if (still) { say.textContent = "문서와 질문이 pgvector에서 만나 근거가 됩니다"; return; }
-  play(c, frame);
-}
