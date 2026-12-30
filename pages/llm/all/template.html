@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<style>
+__TOKENS__
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-text); font: 400 1rem/1.7 var(--font-body); word-break: keep-all; }
+main { max-width: 78rem; margin-inline: auto; padding: 2rem 1rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+h1, h2, p { margin: 0; }
+h1 { color: var(--color-heading); line-height: 1.3; font-size: clamp(1.6rem, 3.6vw, 2.1rem); letter-spacing: -0.02em; }
+header { display: grid; gap: 0.35rem; }
+.eyebrow { font-size: 0.85rem; font-weight: 700; color: var(--color-muted); display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; }
+.mock { padding: 0 0.6rem; border: 1px dashed var(--color-muted); border-radius: 999px; }
+.lead { color: var(--color-muted); }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+
+/* 영역 이동: 작은 전체 그림 + 영역 이름 */
+.where { display: flex; align-items: center; gap: 0.75rem 1.25rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 0.6rem 0.9rem; }
+.where > svg { width: 11.5rem; height: auto; flex: none; }
+.mini rect { fill: var(--color-soft); stroke: var(--c); stroke-width: 5; transition: fill .2s; }
+.mini path { fill: none; stroke: var(--flow); stroke-width: 7; }
+.mini a:hover rect { fill: color-mix(in srgb, var(--c) 35%, var(--color-surface)); }
+.mini .now rect { fill: var(--c); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tabs a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-heading); font-weight: 700; font-size: 0.95rem; text-decoration: none; }
+.tabs a:hover { border-color: var(--c); }
+.tabs a[aria-current] { background: var(--c); border-color: var(--c); color: var(--on-fill); }
+
+.board { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 0.75rem; }
+.board svg { display: block; width: 100%; height: auto; }
+.pipe { fill: none; stroke: var(--pipe); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.flow { fill: none; stroke: var(--flow); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 16; animation: flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+svg text { font-family: var(--font-body); fill: var(--color-heading); }
+.t { font-size: 17px; font-weight: 800; }
+.s { font-size: 13px; font-weight: 600; }
+svg .s { fill: var(--color-muted); }
+.rowname { font-size: 15px; font-weight: 800; }
+
+/* 전체 그림: 영역 */
+.area { cursor: pointer; }
+.area .frame { fill: color-mix(in srgb, var(--c) 6%, var(--color-surface)); stroke: var(--c); stroke-width: 2; transition: fill .25s; }
+.area:hover .frame, .area:focus-visible .frame { fill: color-mix(in srgb, var(--c) 17%, var(--color-surface)); stroke-width: 3.5; }
+.area:focus { outline: none; }
+.area .an { font-size: 17px; font-weight: 800; }
+svg .area .an { fill: var(--c); }
+.area .go { stroke: var(--c); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.node { fill: var(--color-surface); stroke: var(--c); stroke-width: 2; transition: fill .25s; }
+.hot .node { fill: color-mix(in srgb, var(--c) 24%, var(--color-surface)); }
+.tok rect { fill: var(--color-primary); }
+svg .tok text { fill: var(--on-primary); font-size: 13px; font-weight: 800; }
+.say { text-align: center; font-weight: 700; color: var(--color-heading); min-height: 1.7rem; }
+
+/* 영역 그림: 상자 */
+.box { cursor: pointer; }
+.box:focus { outline: none; }
+.box:hover .node, .box:focus-visible .node { fill: color-mix(in srgb, var(--c) 14%, var(--color-surface)); stroke-width: 3.5; }
+.box.door .node { stroke-dasharray: 6 5; }
+.see circle { fill: var(--color-surface); stroke: var(--c); stroke-width: 1.6; }
+.see path { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.step { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.step a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 0.7rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-heading); font-weight: 700; text-decoration: none; }
+.step a:hover { border-color: var(--color-primary); }
+
+.pop { width: min(40rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); }
+.pop::backdrop { background: rgba(10, 20, 40, .45); }
+.pop-in { display: grid; gap: 1rem; padding: 1.1rem 1.25rem 1.4rem; }
+.pop-head { display: flex; align-items: start; gap: 0.75rem; }
+.pop-head > div { flex: 1; }
+.pop-head small { font-size: 0.85rem; font-weight: 700; color: var(--color-muted); }
+.pop-head h2 { font-size: 1.25rem; color: var(--color-heading); line-height: 1.35; }
+.pop-close { font: inherit; font-weight: 700; min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-soft); color: var(--color-heading); cursor: pointer; }
+.slot { border: 1.5px dashed var(--color-muted); border-radius: 0.7rem; padding: 0.8rem 1rem; color: var(--color-muted); font-weight: 700; }
+.slot.pic { min-height: 10rem; display: grid; place-items: center; }
+@media (max-width: 44rem) {
+  .where { display: grid; }
+  .where > svg { width: 9rem; }
+  .tabs a { padding: 0 0.8rem; font-size: 0.9rem; }
+  .pop { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--radius-card) var(--radius-card) 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+</style>
+</head>
+<body>
+<main>
+<header>
+  <p class="eyebrow">1학기 · 생성형 AI·LLM 및 RAG 엔지니어링 · __DAYS__ <span class="mock">화면 이동 목업</span></p>
+  <h1>__TITLE__</h1>
+  <p class="lead">__LEAD__</p>
+</header>
+__NAV__
+<div class="board"><div data-svg></div>__SAY__</div>
+__STEP__
+<dialog class="pop" aria-labelledby="pop-title">
+  <div class="pop-in">
+    <div class="pop-head"><div><small data-kind></small><h2 id="pop-title"></h2></div><button class="pop-close" type="button" aria-label="닫기">✕</button></div>
+    <p class="slot">개념 한 줄이 들어갈 자리</p>
+    <div class="slot pic">움직이는 그림이 들어갈 자리</div>
+  </div>
+</dialog>
+</main>
+<script>
+const PAGE = __PAGE__, AREAS = __AREAS__;
+const host = document.querySelector("[data-svg]"), pop = document.querySelector(".pop");
+const narrow = matchMedia("(max-width: 44rem)"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(tag, attrs, parent, txt) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (txt != null) e.textContent = txt;
+  parent?.append(e);
+  return e;
+}
+const line = pts => "M" + pts.map(p => p.join(",")).join(" L");
+function pipe(svg, pts) { el("path", { class: "pipe", d: line(pts) }, svg); el("path", { class: "flow", d: line(pts) }, svg); }
+let raf;
+
+/* ── 전체 그림: 질문 하나가 답이 되어 돌아오는 길 ── */
+function overview() {
+  const m = narrow.matches;
+  const L = m ? { W: 430, H: 610, bw: 150, bh: 66,
+      n: { ui: [108, 60], api: [108, 265], db: [108, 520], llm: [322, 82], agent: [322, 265], rag: [322, 520] },
+      f: { "api-db": [12, 180, 192, 415], llm: [226, 12, 192, 130], agent: [226, 180, 192, 145], rag: [226, 435, 192, 160] },
+      sql: [[285, 265], [285, 385], [145, 385], [145, 520]], crud: [[75, 265], [75, 520]] }
+    : { W: 1200, H: 570, bw: 180, bh: 84,
+      n: { ui: [105, 165], api: [370, 165], db: [370, 445], llm: [1050, 165], agent: [710, 165], rag: [770, 445] },
+      f: { "api-db": [240, 50, 260, 490], agent: [580, 50, 260, 200], llm: [920, 50, 260, 200], rag: [580, 330, 380, 210] },
+      sql: [[650, 165], [650, 290], [420, 290], [420, 445]], crud: [[320, 165], [320, 445]] };
+  const N = L.n, svg = el("svg", { viewBox: `0 0 ${L.W} ${L.H}`, role: "group", "aria-label": "질문이 API, Agent, 문서 검색 또는 DB 조회, LLM을 거쳐 답변으로 돌아오는 전체 그림. 영역을 누르면 그 영역으로 들어갑니다." });
+  const ragIn = [N.agent[0] + (m ? 40 : 60), N.rag[1]];
+  const down = [[ragIn[0], N.agent[1]], ragIn];
+  const frames = el("g", {}, svg), pipes = el("g", {}, svg), toks = el("g", {}, svg), nodes = el("g", {}, svg);
+  const G = {};
+  for (const a of AREAS) {
+    const [x, y, w, h] = L.f[a.id];
+    const g = el("a", { href: a.id + "/", class: "area", style: `--c: var(${a.c})`, "aria-label": `${a.name} 영역으로 들어가기` }, frames);
+    el("rect", { class: "frame", x, y, width: w, height: h, rx: 16 }, g);
+    el("text", { class: "an", x: x + 16, y: y + 27 }, g, a.name);
+    el("path", { class: "go", d: `M${x + w - 28} ${y + 15} l6 6 l-6 6` }, g);
+    G[a.id] = g;
+  }
+  [[N.ui, N.api], [N.api, N.agent], [N.agent, N.llm], [N.rag, N.db], down, L.sql, L.crud].forEach(p => pipe(pipes, p));
+  pipes.style.pointerEvents = nodes.style.pointerEvents = toks.style.pointerEvents = "none";
+  const names = { ui: ["화면", "질문을 보낸다"], api: ["API 서버", "요청을 받는다"], db: ["PostgreSQL", "데이터 · 벡터"], agent: ["Agent", "도구를 고른다"], llm: ["LLM", "글을 만든다"], rag: ["문서 검색", "근거를 찾는다"] };
+  const color = { ui: "--color-muted", api: "--d1", db: "--d1", agent: "--d3", llm: "--d4", rag: "--d2" }, B = {};
+  for (const k in N) {
+    const [x, y] = N[k], g = B[k] = el("g", { style: `--c: var(${color[k]})` }, nodes);
+    el("rect", { class: "node", x: x - L.bw / 2, y: y - L.bh / 2, width: L.bw, height: L.bh, rx: 12 }, g);
+    el("text", { class: "t", x, y: y - 3, "text-anchor": "middle" }, g, names[k][0]);
+    el("text", { class: "s", x, y: y + 20, "text-anchor": "middle" }, g, names[k][1]);
+  }
+  host.replaceChildren(svg);
+
+  // 한 바퀴는 문서 검색, 다음 바퀴는 DB 조회로 근거를 찾는다
+  const rev = p => [...p].reverse();
+  const find = [
+    [["찾기", down, "rag", "Agent가 문서 검색 도구를 씁니다"], ["벡터", [N.rag, N.db], "db", "질문과 가까운 문서를 찾습니다"], ["근거", [N.db, N.rag], "rag", "찾은 문서를 근거로 고릅니다"], ["근거", rev(down), "agent", "근거를 들고 Agent로 돌아옵니다"]],
+    [["SQL", L.sql, "db", "Agent가 DB 조회 도구를 씁니다"], ["결과", rev(L.sql), "agent", "조회 결과를 들고 Agent로 돌아옵니다"]]
+  ];
+  const trip = i => [
+    ["질문", [N.ui, N.api], "api", "질문이 API 서버로 들어옵니다"], ["질문", [N.api, N.agent], "agent", "Agent가 질문을 받습니다"],
+    ["질문", [N.agent, N.llm], "llm", "LLM이 어떤 도구가 필요한지 판단합니다"], ["도구", [N.llm, N.agent], "agent", "고른 도구를 Agent에 알려 줍니다"],
+    ...find[i], ["근거", [N.agent, N.llm], "llm", "LLM이 근거를 보고 답을 씁니다"],
+    ["답변", [N.llm, N.agent], "agent", "완성된 답을 돌려줍니다"], ["답변", [N.agent, N.api], "api", "API 서버가 응답을 보냅니다"], ["답변", [N.api, N.ui], "ui", "답변과 출처가 화면에 보입니다"]];
+  const all = [...trip(0), ...trip(1)], say = document.querySelector(".say");
+  const tok = el("g", { class: "tok" }, toks);
+  el("rect", { x: -24, y: -14, width: 48, height: 28, rx: 14 }, tok);
+  const tt = el("text", { y: 5, "text-anchor": "middle" }, tok);
+  nodes.before(toks);
+  const STEP = 1500, t0 = performance.now();
+  let last = -1;
+  function at(i, k) {
+    const [name, pts, to, msg] = all[i];
+    const seg = pts.slice(1).map((b, j) => Math.hypot(b[0] - pts[j][0], b[1] - pts[j][1]));
+    let d = k * seg.reduce((a, b) => a + b, 0), j = 0;
+    while (j < seg.length - 1 && d > seg[j]) d -= seg[j++];
+    const q = d / seg[j], a = pts[j], b = pts[j + 1];
+    tok.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * q} ${a[1] + (b[1] - a[1]) * q})`);
+    if (i !== last) { tt.textContent = name; say.textContent = msg; last = i; }
+    for (const n in B) B[n].classList.toggle("hot", n === to && k > .6);
+  }
+  if (still) { at(5, .5); say.textContent = "질문이 Agent를 거쳐 근거를 찾고, 답변이 되어 돌아옵니다"; return; }
+  (function tick(now) {
+    const p = Math.max(0, now - t0) / STEP;
+    at(Math.floor(p) % all.length, Math.min(1, (p % 1) / .8));
+    raf = requestAnimationFrame(tick);
+  })(t0);
+}
+
+/* ── 영역 그림: 상자를 누르면 팝업, 점선 상자는 다른 영역으로 가는 문 ── */
+function detail() {
+  const m = narrow.matches, a = AREAS.find(x => x.id === PAGE), rows = a.rows;
+  const bw = m ? 190 : 184, bh = m ? 66 : 92, W = m ? 430 : 1200;
+  const svg = el("svg", { role: "group", "aria-label": `${a.name} 영역 그림` });
+  let y = 0;
+  rows.forEach(([name, items, apart]) => {
+    el("text", { class: "rowname", x: m ? 14 : 20, y: y + 26 }, svg, name);
+    const step = m ? 92 : (W - 40 - bw) / (Math.max(...rows.map(r => r[1].length)) - 1);
+    const pos = items.map((_, i) => m ? [215, y + 78 + i * step] : [20 + bw / 2 + i * step, y + 92]);
+    if (!apart) pipe(svg, [pos[0], pos.at(-1)]);
+    items.forEach((it, i) => {
+      const [t, s, to] = it, [x, cy] = pos[i], d = AREAS.find(q => q.id === to);
+      const g = el(to ? "a" : "g", { class: "box" + (to ? " door" : ""), style: `--c: var(${(d || a).c})`,
+        ...(to ? { href: `../${to}/`, "aria-label": `${t}, ${d.name} 영역으로 이동` } : { role: "button", tabindex: 0, "aria-haspopup": "dialog", "aria-label": `${t} 팝업 열기` }) }, svg);
+      el("rect", { class: "node", x: x - bw / 2, y: cy - bh / 2, width: bw, height: bh, rx: 12 }, g);
+      el("text", { class: "t", x, y: cy - 2, "text-anchor": "middle" }, g, t);
+      el("text", { class: "s", x, y: cy + 20, "text-anchor": "middle" }, g, to ? `${d.name} 영역으로` : s);
+      const see = el("g", { class: "see", transform: `translate(${x + bw / 2 - 3} ${cy - bh / 2 + 3})` }, g);
+      el("circle", { r: 10 }, see);
+      el("path", { d: to ? "M-2 -4 L2.5 0 L-2 4" : "M-4 0 H4 M0 -4 V4" }, see);
+      if (!to) {
+        const open = () => { pop.querySelector("[data-kind]").textContent = `${a.name} · ${name}`; pop.querySelector("h2").textContent = t; pop.showModal(); };
+        g.addEventListener("click", open);
+        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      }
+    });
+    y += m ? 78 + (items.length - 1) * step + bh / 2 + 24 : 168;
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${y}`);
+  host.replaceChildren(svg);
+}
+pop.querySelector(".pop-close").addEventListener("click", () => pop.close());
+pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
+const draw = () => { cancelAnimationFrame(raf); PAGE ? detail() : overview(); };
+narrow.addEventListener("change", draw);
+draw();
+</script>
+</body>
+</html>

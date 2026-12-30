@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM·RAG 종합 · LLM</title>
+<style>
+:root {
+  --color-primary: #142849; --color-heading: #1C2B40; --color-text: #222F44; --color-muted: #52667E;
+  --color-canvas: #F9FBFE; --color-surface: #FFFFFF; --color-soft: #F0F6FD; --color-border: #D8E4F2;
+  --on-primary: #FFFFFF; --on-fill: #FFFFFF;
+  --d1: #2F66DE; --d2: #0E8A6A; --d3: #B5531B; --d4: #7A3FC4; --d5: #B8336A; --warn: #C2363A;
+  --pipe: #DCE6F3; --flow: #8FA9CC; --frame: #9FB3CE;
+  --font-body: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, "Segoe UI", "Malgun Gothic", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-card: 1rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+    --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C;
+    --on-primary: #0E1626; --on-fill: #0E1626;
+    --d1: #7FA6FF; --d2: #4FD1A8; --d3: #F29A63; --d4: #BE9BF5; --d5: #F08BB8; --warn: #FF8A8E;
+    --pipe: #24344F; --flow: #5C7499; --frame: #4A6188; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --color-primary: #A9C3EC; --color-heading: #E7EEF9; --color-text: #D4DDEB; --color-muted: #9DADC4;
+  --color-canvas: #0E1626; --color-surface: #152038; --color-soft: #1A2844; --color-border: #2A3B5C;
+  --on-primary: #0E1626; --on-fill: #0E1626;
+  --d1: #7FA6FF; --d2: #4FD1A8; --d3: #F29A63; --d4: #BE9BF5; --d5: #F08BB8; --warn: #FF8A8E;
+  --pipe: #24344F; --flow: #5C7499; --frame: #4A6188; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--color-canvas); color: var(--color-text); font: 400 1rem/1.7 var(--font-body); word-break: keep-all; }
+main { max-width: 78rem; margin-inline: auto; padding: 2rem 1rem 3rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1rem; }
+h1, h2, p { margin: 0; }
+h1 { color: var(--color-heading); line-height: 1.3; font-size: clamp(1.6rem, 3.6vw, 2.1rem); letter-spacing: -0.02em; }
+header { display: grid; gap: 0.35rem; }
+.eyebrow { font-size: 0.85rem; font-weight: 700; color: var(--color-muted); display: flex; flex-wrap: wrap; gap: 0.3rem 0.6rem; align-items: center; }
+.mock { padding: 0 0.6rem; border: 1px dashed var(--color-muted); border-radius: 999px; }
+.lead { color: var(--color-muted); }
+:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 3px; }
+
+/* 영역 이동: 작은 전체 그림 + 영역 이름 */
+.where { display: flex; align-items: center; gap: 0.75rem 1.25rem; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 0.6rem 0.9rem; }
+.where > svg { width: 11.5rem; height: auto; flex: none; }
+.mini rect { fill: var(--color-soft); stroke: var(--c); stroke-width: 5; transition: fill .2s; }
+.mini path { fill: none; stroke: var(--flow); stroke-width: 7; }
+.mini a:hover rect { fill: color-mix(in srgb, var(--c) 35%, var(--color-surface)); }
+.mini .now rect { fill: var(--c); }
+.tabs { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.tabs a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1rem; border-radius: 999px; border: 1px solid var(--color-border); color: var(--color-heading); font-weight: 700; font-size: 0.95rem; text-decoration: none; }
+.tabs a:hover { border-color: var(--c); }
+.tabs a[aria-current] { background: var(--c); border-color: var(--c); color: var(--on-fill); }
+
+.board { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: var(--radius-card); padding: 0.75rem; }
+.board svg { display: block; width: 100%; height: auto; }
+.pipe { fill: none; stroke: var(--pipe); stroke-width: 12; stroke-linecap: round; stroke-linejoin: round; }
+.flow { fill: none; stroke: var(--flow); stroke-width: 3; stroke-linecap: round; stroke-dasharray: 2 16; animation: flow 1.2s linear infinite; }
+@keyframes flow { to { stroke-dashoffset: -18; } }
+svg text { font-family: var(--font-body); fill: var(--color-heading); }
+.t { font-size: 17px; font-weight: 800; }
+.s { font-size: 13px; font-weight: 600; }
+svg .s { fill: var(--color-muted); }
+.rowname { font-size: 15px; font-weight: 800; }
+
+/* 전체 그림: 영역 */
+.area { cursor: pointer; }
+.area .frame { fill: color-mix(in srgb, var(--c) 6%, var(--color-surface)); stroke: var(--c); stroke-width: 2; transition: fill .25s; }
+.area:hover .frame, .area:focus-visible .frame { fill: color-mix(in srgb, var(--c) 17%, var(--color-surface)); stroke-width: 3.5; }
+.area:focus { outline: none; }
+.area .an { font-size: 17px; font-weight: 800; }
+svg .area .an { fill: var(--c); }
+.area .go { stroke: var(--c); stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.node { fill: var(--color-surface); stroke: var(--c); stroke-width: 2; transition: fill .25s; }
+.hot .node { fill: color-mix(in srgb, var(--c) 24%, var(--color-surface)); }
+.tok rect { fill: var(--color-primary); }
+svg .tok text { fill: var(--on-primary); font-size: 13px; font-weight: 800; }
+.say { text-align: center; font-weight: 700; color: var(--color-heading); min-height: 1.7rem; }
+
+/* 영역 그림: 상자 */
+.box { cursor: pointer; }
+.box:focus { outline: none; }
+.box:hover .node, .box:focus-visible .node { fill: color-mix(in srgb, var(--c) 14%, var(--color-surface)); stroke-width: 3.5; }
+.box.door .node { stroke-dasharray: 6 5; }
+.see circle { fill: var(--color-surface); stroke: var(--c); stroke-width: 1.6; }
+.see path { fill: none; stroke: var(--c); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+
+.step { display: flex; justify-content: space-between; gap: 0.75rem; flex-wrap: wrap; }
+.step a { display: inline-flex; align-items: center; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 0.7rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-heading); font-weight: 700; text-decoration: none; }
+.step a:hover { border-color: var(--color-primary); }
+
+.pop { width: min(40rem, calc(100% - 2rem)); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); }
+.pop::backdrop { background: rgba(10, 20, 40, .45); }
+.pop-in { display: grid; gap: 1rem; padding: 1.1rem 1.25rem 1.4rem; }
+.pop-head { display: flex; align-items: start; gap: 0.75rem; }
+.pop-head > div { flex: 1; }
+.pop-head small { font-size: 0.85rem; font-weight: 700; color: var(--color-muted); }
+.pop-head h2 { font-size: 1.25rem; color: var(--color-heading); line-height: 1.35; }
+.pop-close { font: inherit; font-weight: 700; min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-soft); color: var(--color-heading); cursor: pointer; }
+.slot { border: 1.5px dashed var(--color-muted); border-radius: 0.7rem; padding: 0.8rem 1rem; color: var(--color-muted); font-weight: 700; }
+.slot.pic { min-height: 10rem; display: grid; place-items: center; }
+@media (max-width: 44rem) {
+  .where { display: grid; }
+  .where > svg { width: 9rem; }
+  .tabs a { padding: 0 0.8rem; font-size: 0.9rem; }
+  .pop { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--radius-card) var(--radius-card) 0 0; }
+}
+@media (prefers-reduced-motion: reduce) { .flow { animation: none; } }
+</style>
+<link rel="stylesheet" href="/fonts/pretendard/pretendardvariable-dynamic-subset.css">
+<script>/* =====================================================================
+ * 라이트/다크 전환 — 화면 밝기 버튼(.theme-toggle)
+ *
+ * build_site.py가 다크 CSS가 있는 페이지의 <head>에 이 파일을 끼워 넣는다.
+ * (홈·과목 목록은 항상, 요약·가이드는 원본에 prefers-color-scheme가 있을 때만)
+ *
+ * 원리
+ *   페이지마다 어두운 화면용 CSS가 @media (prefers-color-scheme: dark) { … } 안에 있다.
+ *   원래는 컴퓨터(OS) 설정을 따라 켜지고 꺼진다. 버튼을 누르면 그 media 조건 글자를
+ *     다크 고정 → (min-width:0px)                     항상 참
+ *     라이트 고정 → (max-width:0px) and (min-width:1px)  항상 거짓
+ *   으로 바꿔 끼워, OS 설정과 관계없이 고른 쪽을 보여 준다.
+ *
+ * 저장
+ *   고른 값은 localStorage 'site-theme'에 둔다 (다른 페이지·새로고침에도 유지).
+ *   OS 설정과 같은 쪽을 고르면 저장값을 지워 다시 OS 설정을 따른다.
+ *
+ * 번쩍임 막기
+ *   페이지를 읽는 도중에 추가되는 <style>(강의 목차 블록 등)도 화면에 그려지기 전에
+ *   바꿔 끼우도록, 읽기가 끝날 때(DOMContentLoaded)까지 새 style·link를 지켜본다.
+ * ===================================================================== */
+(function () {
+
+  /* ── 1. 설정 ──────────────────────────────────────────────────────── */
+  var STORAGE_KEY = 'site-theme';
+  var DARK_QUERY = /\(\s*prefers-color-scheme\s*:\s*dark\s*\)/i;   // 바꿔 끼울 media 조건
+  var ALWAYS = '(min-width:0px)';                                  // 항상 참
+  var NEVER = '(max-width:0px) and (min-width:1px)';               // 항상 거짓
+
+  var doc = document;
+  var root = doc.documentElement;
+  var osDark = matchMedia('(prefers-color-scheme: dark)');         // OS 설정
+
+  var seenSheets = [];   // 이미 훑어본 스타일시트
+  var darkRules = [];    // [규칙, 원래 media 글자] — 바꿔 끼울 대상
+  var memory = '';       // localStorage를 못 쓰는 브라우저(사생활 보호 모드 등)용 임시 저장
+
+
+  /* ── 2. 고른 값 읽기·저장: 'dark' · 'light' · ''(OS 설정 따름) ────── */
+  function getChoice() {
+    try {
+      var v = localStorage.getItem(STORAGE_KEY);
+      return v === 'dark' || v === 'light' ? v : '';
+    } catch (e) {
+      return memory;
+    }
+  }
+
+  function saveChoice(v) {
+    memory = v;
+    try {
+      if (v) localStorage.setItem(STORAGE_KEY, v);
+      else localStorage.removeItem(STORAGE_KEY);
+    } catch (e) {}
+  }
+
+  function osMode() {
+    return osDark.matches ? 'dark' : 'light';
+  }
+
+
+  /* ── 3. 다크 CSS 규칙 찾기 ──────────────────────────────────────────
+   *   스타일시트 안에서 media 조건에 prefers-color-scheme: dark가 있는 규칙을
+   *   모두 모은다. @media 안의 @media처럼 겹친 규칙도 따라 들어간다.        */
+  function collectDarkRules(rules) {
+    for (var i = 0; i < rules.length; i++) {
+      var rule = rules[i];
+      if (rule.media && DARK_QUERY.test(rule.media.mediaText)) {
+        darkRules.push([rule, rule.media.mediaText]);
+      }
+      if (rule.cssRules) collectDarkRules(rule.cssRules);
+    }
+  }
+
+  function scanNewSheets() {
+    var sheets = doc.styleSheets;
+    for (var i = 0; i < sheets.length; i++) {
+      var sheet = sheets[i];
+      if (seenSheets.indexOf(sheet) >= 0) continue;
+      seenSheets.push(sheet);
+      try { collectDarkRules(sheet.cssRules); } catch (e) {}   // 다른 도메인 CSS는 읽을 수 없다
+    }
+  }
+
+
+  /* ── 4. 화면에 적용 ─────────────────────────────────────────────── */
+  function apply() {
+    scanNewSheets();
+    var choice = getChoice();
+    var mode = choice || osMode();   // 지금 보여 줄 쪽
+
+    // 다크 CSS 규칙의 media 조건 바꿔 끼우기 (고른 값이 없으면 원래대로)
+    for (var j = 0; j < darkRules.length; j++) {
+      var rule = darkRules[j][0], original = darkRules[j][1];
+      rule.media.mediaText = choice
+        ? original.replace(DARK_QUERY, choice === 'dark' ? ALWAYS : NEVER)
+        : original;
+    }
+
+    // 버튼 아이콘(해·달)과 브라우저 기본 색(스크롤바·입력창)
+    root.setAttribute('data-theme', mode);
+    root.style.colorScheme = choice;
+
+    // 버튼 설명: 누르면 무엇이 되는지
+    var label = mode === 'dark' ? '밝은 화면으로 보기' : '어두운 화면으로 보기';
+    var buttons = doc.querySelectorAll('.theme-toggle');
+    for (var k = 0; k < buttons.length; k++) {
+      buttons[k].setAttribute('aria-label', label);
+      buttons[k].setAttribute('data-tip', label);
+    }
+  }
+
+
+  /* ── 5. 버튼 누름: 지금과 반대쪽으로 ──────────────────────────────── */
+  doc.addEventListener('click', function (e) {
+    var button = e.target.closest && e.target.closest('.theme-toggle');
+    if (!button) return;
+    var next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    saveChoice(next === osMode() ? '' : next);   // OS 설정과 같으면 저장값을 지운다
+    apply();
+  });
+
+
+  /* ── 6. OS 설정이 바뀌면 다시 적용 ────────────────────────────────── */
+  if (osDark.addEventListener) osDark.addEventListener('change', apply);
+  else osDark.addListener(apply);   // 옛 Safari
+
+
+  /* ── 7. 시작: 지금 한 번, 읽는 도중 새 CSS가 생길 때마다, 다 읽은 뒤 한 번 ── */
+  apply();
+
+  var watcher = window.MutationObserver && new MutationObserver(function (changes) {
+    for (var i = 0; i < changes.length; i++) {
+      for (var j = 0; j < changes[i].addedNodes.length; j++) {
+        var name = changes[i].addedNodes[j].nodeName;
+        if (name === 'STYLE' || name === 'LINK') { apply(); return; }
+      }
+    }
+  });
+  if (watcher) watcher.observe(root, { childList: true, subtree: true });
+
+  doc.addEventListener('DOMContentLoaded', function () {
+    if (watcher) watcher.disconnect();
+    apply();
+  });
+})();</script>
+<style>
+.theme-toggle{display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font:inherit;line-height:1}
+.theme-toggle svg{display:block;width:1.05rem;height:1.05rem}
+.theme-toggle .i-sun,:root[data-theme=dark] .theme-toggle .i-moon{display:none}
+:root[data-theme=dark] .theme-toggle .i-sun{display:block}
+.cn-nav .theme-toggle{margin:0;width:2rem;height:2rem;padding:0;border:0;border-radius:.5rem;background:none;color:#fff}
+.cn-nav .theme-toggle:hover,.cn-nav .theme-toggle:focus-visible{background:rgba(255,255,255,.16);outline:none}
+/* [data-tip]까지 붙여야 nav.css의 .cn-nav [data-tip]{position:relative}보다 우선해서 sticky가 실제로 걸린다 */
+@media (max-width:760px){.cn-nav .theme-toggle[data-tip]{width:auto;height:auto;position:sticky;right:-.75rem;flex:none;margin-right:-.75rem;padding:.35rem .75rem;border-radius:0;
+  background:#142849;box-shadow:-10px 0 10px -4px #142849}.cn-nav .theme-toggle:hover{background:#142849}}
+@media print{.theme-toggle{display:none!important}}
+</style>
+</head>
+<body><style>
+.cn-nav{position:sticky;top:0;z-index:100;box-sizing:border-box;width:100%;max-width:none;margin:0;display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;
+  padding:.5rem 1rem;background:#142849;color:#fff;font:500 .875rem/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.cn-nav a{color:#fff;text-decoration:none;padding:.125rem .375rem;border-radius:.375rem}
+.cn-nav a:hover,.cn-nav a:focus-visible{background:rgba(255,255,255,.16);outline:none}
+.cn-nav .cn-here{opacity:.7}
+.cn-nav .cn-right{margin-left:auto;display:flex;gap:.25rem .75rem;flex-wrap:wrap}
+.cn-nav .cn-ico{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;width:2rem;height:2rem;padding:0;border-radius:.5rem}
+.cn-nav .cn-ico svg{display:block;width:1.15rem;height:1.15rem}
+.cn-nav .cn-slack img{display:block;width:1.15rem;height:1.15rem}
+.cn-nav .cn-colab{width:auto;padding:0 .3rem}.cn-nav .cn-colab img{display:block;width:1.7rem;height:1rem}
+.cn-nav .cn-right{align-items:center}
+.cn-nav [data-tip]{position:relative}
+.cn-nav [data-tip]:hover::after,.cn-nav [data-tip]:focus-visible::after{content:attr(data-tip);position:absolute;top:calc(100% + .5rem);right:0;z-index:200;
+  white-space:nowrap;padding:.35rem .6rem;border-radius:.4rem;background:#0B1730;color:#fff;font:500 .8125rem/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.35);pointer-events:none}
+html{scroll-padding-top:3rem}
+@media (max-width:760px){.cn-nav{flex-wrap:nowrap;overflow-x:auto;white-space:nowrap;gap:.25rem .5rem;padding:.4rem .75rem}.cn-nav .cn-right{flex-wrap:nowrap}html{scroll-padding-top:2.5rem}}
+@media print{.cn-nav{display:none}}
+</style><nav class="cn-nav" aria-label="사이트 메뉴"><a href="../../">← 학습 아카이브</a><a href="../../llm/">LLM·RAG 18일 종합</a><span class="cn-here">LLM</span><span class="cn-right"><a class="cn-ico cn-dl" href="download.html" download="LLM_RAG_종합_LLM.html" data-tip="HTML 파일 하나로 받기 (인터넷 없이 열림)" aria-label="HTML 파일 하나로 받기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"/><path d="M7 10l5 5 5-5"/><path d="M5 21h14"/></svg></a></span><button class="theme-toggle" type="button" aria-label="화면 밝기 바꾸기" data-tip="화면 밝기 바꾸기"><svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg></button></nav><script>window.va=window.va||function(){(window.vaq=window.vaq||[]).push(arguments)};</script>
+<script defer src="/_vercel/insights/script.js"></script>
+<script>/* =====================================================================
+ * Google Analytics 4 — 사이트 방문·행동 기록
+ *
+ * build_site.py가 이 파일을 모든 사이트 화면에 <script>로 끼워 넣는다.
+ * (내려받기용 download.html 원본과 강의 view.html에는 넣지 않는다)
+ *
+ * 확인 방법: 주소 끝에 ?ga_debug=1 → GA 관리 > DebugView 에서 바로 보인다.
+ *
+ * 보내는 이벤트
+ *   page_view         페이지 열림 (GA 기본)
+ *   section_view      요약의 단락 제목(h2)까지 내려옴 — 단락마다 1번
+ *   toc_open          강의 목차 상자를 펼침 (details_open: 그 밖의 접힌 상자)
+ *   site_click        링크 클릭 — link_type으로 종류 구분 (colab, html_download, …)
+ *   theme_toggle      다크/라이트 전환
+ *   slide_view        강의 자료에서 슬라이드를 넘김
+ *   lecture_progress  강의 자료를 떠날 때 본 슬라이드 수
+ * ===================================================================== */
+(function () {
+
+  /* ── 1. 설정 ──────────────────────────────────────────────────────── */
+  var GA_ID = 'G-9743VJ73E0';                 // GA 측정 ID
+  var LIVE_HOST = 'nvidiasesac.vercel.app';   // 이 주소에서만 기록을 보낸다
+  var PENDING_KEY = 'ga-pending-click';       // 페이지 이동 클릭을 잠시 맡겨 두는 이름
+
+  // 미리보기·내 컴퓨터에서 열면 아무것도 하지 않는다 (통계에 섞이지 않게)
+  if (location.hostname !== LIVE_HOST) return;
+
+  var doc = document;
+  var debug = /[?&]ga_debug=1/.test(location.search);
+
+
+  /* ── 2. GA 기본 설치 (GA 공식 코드와 같다) ─────────────────────────── */
+  var tag = doc.createElement('script');
+  tag.async = true;
+  tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA_ID;
+  doc.head.appendChild(tag);
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { dataLayer.push(arguments); }
+  window.gtag = gtag;
+  gtag('js', new Date());
+
+
+  /* ── 3. 공통 도구 ─────────────────────────────────────────────────── */
+
+  // 이벤트 보내기: 모든 이벤트는 여기를 지난다
+  function send(name, params) {
+    params = params || {};
+    if (debug) params.debug_mode = true;
+    gtag('event', name, params);
+  }
+
+  // 글자 정리: 공백을 하나로 줄이고 100자까지만 (GA 값 길이 제한)
+  function shorten(text) {
+    return (text || '').replace(/\s+/g, ' ').trim().slice(0, 100);
+  }
+
+
+  /* ── 4. 페이지 정보: 과목·페이지 종류·Day ───────────────────────────
+   *   주소 예: /llm/20261118/lecture/  →  과목 llm · 종류 lecture
+   *   Day는 위쪽 메뉴 글자(Day24)에서 읽는다.                            */
+  function pageType(parts) {
+    var top = parts[0];
+    if (!parts.length) return 'home';
+    if (top === 'setup') return 'guide';
+    if (top === 'cheatsheet') return 'cheatsheet';
+    if (parts.length === 1) return 'subject';                // /llm/
+    if (/^\d{8}/.test(parts[1])) {                           // /llm/20261118/…
+      if (parts[2] === 'lecture') return 'lecture';
+      return parts[2] ? 'day_sub' : 'day';
+    }
+    return 'other';
+  }
+
+  function startPage() {
+    var parts = location.pathname.split('/').filter(Boolean);
+    var nav = doc.querySelector('.cn-nav');
+    var day = nav && nav.textContent.match(/Day\d+(?:-\d+)?/);
+
+    // 이 페이지에서 보내는 모든 이벤트에 붙는 값
+    gtag('set', {
+      content_group: parts[0] || 'home',
+      page_type: pageType(parts),
+      day_label: day ? day[0] : '(none)'
+    });
+    gtag('config', GA_ID, debug ? { debug_mode: true } : {});   // ← 여기서 page_view가 나간다
+
+    // 앞 페이지에서 맡겨 둔 클릭이 있으면 지금 보낸다 (8번 참고)
+    try {
+      var pending = sessionStorage.getItem(PENDING_KEY);
+      if (pending) {
+        sessionStorage.removeItem(PENDING_KEY);
+        send('site_click', JSON.parse(pending));
+      }
+    } catch (e) {}
+  }
+
+
+  /* ── 5. 단락 도달: section_view ────────────────────────────────────
+   *   h2 제목이 화면 위쪽 60%까지 올라오면 한 번 보낸다.
+   *   위쪽 경계를 크게 열어 두어, 빠르게 스크롤해 지나친 단락도 센다.     */
+  function watchSections() {
+    if (!('IntersectionObserver' in window)) return;
+    var headings = [].slice.call(doc.querySelectorAll('h2')).filter(function (h) {
+      return !h.closest('.cn-nav');
+    });
+    var observer = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        observer.unobserve(entry.target);                     // 단락마다 한 번만
+        send('section_view', {
+          section_id: entry.target.id || '(none)',
+          section_title: shorten(entry.target.textContent),
+          section_index: headings.indexOf(entry.target) + 1
+        });
+      });
+    }, { rootMargin: '100000px 0px -40% 0px' });
+    headings.forEach(function (h) { observer.observe(h); });
+  }
+
+
+  /* ── 6. 접힌 상자 펼침: toc_open / details_open ────────────────── */
+  function watchDetails() {
+    doc.addEventListener('toggle', function (e) {
+      var box = e.target;
+      if (box.tagName !== 'DETAILS' || !box.open) return;
+      var summary = box.querySelector('summary');
+      send(box.classList.contains('lt-box') ? 'toc_open' : 'details_open', {
+        details_label: shorten(summary && (summary.innerText || summary.textContent))
+      });
+    }, true);
+  }
+
+
+  /* ── 7. 링크 종류 나누기 (site_click의 link_type) ──────────────── */
+  function linkType(a) {
+    var url = a.href, href = a.getAttribute('href');
+    var external = a.host && a.host !== location.host;
+    if (a.classList.contains('cn-colab') || /colab\.research|drive\.google/.test(url)) return 'colab';
+    if (a.classList.contains('cn-dl') || a.hasAttribute('download')) return 'html_download';
+    if (a.classList.contains('cn-slack') || /slack\.com/.test(url)) return 'slack';
+    if (/swexpertacademy/.test(url)) return 'swea';
+    if (/programmers\.co\.kr/.test(url)) return 'programmers';
+    if (/\.pdf(\?|#|$)/i.test(url)) return 'pdf';
+    if (/(^|\/)lecture\/?$/.test(href)) return 'lecture_view';
+    if (href.charAt(0) === '#') return 'anchor';
+    return external ? 'outbound' : 'internal';
+  }
+
+
+  /* ── 8. 클릭: site_click · theme_toggle ────────────────────────────
+   *   같은 탭에서 사이트 안 다른 페이지로 가면, 떠나는 순간 기록이 사라질
+   *   수 있다. 그런 클릭은 sessionStorage에 맡겨 두고 다음 페이지가 보낸다. */
+  function watchClicks() {
+    doc.addEventListener('click', function (e) {
+      // 다크 모드 버튼: 테마가 바뀐 뒤의 값을 보낸다
+      var themeBtn = e.target.closest && e.target.closest('.theme-toggle');
+      if (themeBtn) {
+        setTimeout(function () {
+          send('theme_toggle', { theme: doc.documentElement.getAttribute('data-theme') || '' });
+        }, 0);
+        return;
+      }
+
+      var a = e.target.closest && e.target.closest('a[href]');
+      if (!a) return;
+      var type = linkType(a);
+      var external = a.host && a.host !== location.host;
+      var params = {
+        link_type: type,
+        link_text: shorten(a.getAttribute('aria-label') || a.textContent),
+        link_url: a.href,
+        link_area: a.closest('.cn-nav') ? 'nav' : 'body',
+        link_from: location.pathname
+      };
+
+      var leavesThisTab = !external && type !== 'anchor' && type !== 'html_download' &&
+        a.target !== '_blank' && !e.defaultPrevented && !e.ctrlKey && !e.metaKey && !e.shiftKey;
+      if (leavesThisTab) {
+        try { sessionStorage.setItem(PENDING_KEY, JSON.stringify(params)); return; } catch (x) {}
+      }
+      send('site_click', params);
+    }, true);
+  }
+
+
+  /* ── 9. 강의 자료: slide_view · lecture_progress ───────────────────
+   *   강의는 iframe 안에서 열리고, 슬라이드를 넘기면 주소의 #id만 바뀐다.
+   *   (replaceState라 알림 이벤트가 없어서 1초마다 주소를 읽는다)          */
+  function watchLecture() {
+    var frame = doc.querySelector('iframe.lecture-frame');
+    if (!frame) return;
+    var last = '', seen = {}, count = 0, reported = false;
+
+    setInterval(function () {
+      var id = '';
+      try { id = frame.contentWindow.location.hash.slice(1); } catch (x) { return; }
+      if (!id || id === last) return;
+      last = id;
+      if (!seen[id]) { seen[id] = 1; count++; }
+      send('slide_view', { slide_id: id, slides_seen: count });
+    }, 1000);
+
+    // 탭을 닫거나 다른 곳으로 갈 때 한 번: 몇 장까지 봤나
+    doc.addEventListener('visibilitychange', function () {
+      if (doc.visibilityState === 'hidden' && count && !reported) {
+        reported = true;
+        send('lecture_progress', { slides_seen: count, last_slide: last });
+      }
+    });
+  }
+
+
+  /* ── 10. 시작 ──────────────────────────────────────────────────── */
+  function init() {
+    startPage();
+    watchSections();
+    watchDetails();
+    watchClicks();
+    watchLecture();
+  }
+
+  if (doc.readyState === 'loading') doc.addEventListener('DOMContentLoaded', init);
+  else init();
+})();</script>
+<main>
+<header>
+  <p class="eyebrow">1학기 · 생성형 AI·LLM 및 RAG 엔지니어링 · Day20–22 <span class="mock">화면 이동 목업</span></p>
+  <h1>LLM·RAG 종합 · LLM</h1>
+  <p class="lead">문장이 토큰이 되어 다음 단어가 나오고, 프롬프트로 원하는 형식의 답을 받습니다.</p>
+</header>
+<nav class="where" aria-label="종합 영역"><svg class="mini" viewBox="0 20 1200 550" aria-hidden="true"><path d="M190 150H920M500 435H580M710 250V330"/><g style="--c: var(--color-muted)"><rect x="20" y="100" width="170" height="100" rx="24"/></g><a href="../api-db/" data-site tabindex="-1" class="" style="--c: var(--d1)"><rect x="240" y="50" width="260" height="490" rx="24"/></a><a href="../llm/" data-site tabindex="-1" class="now" style="--c: var(--d4)"><rect x="920" y="50" width="260" height="200" rx="24"/></a><a href="../rag/" data-site tabindex="-1" class="" style="--c: var(--d2)"><rect x="580" y="330" width="380" height="210" rx="24"/></a><a href="../agent/" data-site tabindex="-1" class="" style="--c: var(--d3)"><rect x="580" y="50" width="260" height="200" rx="24"/></a></svg><div class="tabs"><a href="../" data-site style="--c: var(--color-primary)">전체 그림</a><a href="../api-db/" data-site style="--c: var(--d1)">API·DB</a><a href="../llm/" data-site style="--c: var(--d4)" aria-current=page>LLM</a><a href="../rag/" data-site style="--c: var(--d2)">RAG</a><a href="../agent/" data-site style="--c: var(--d3)">Agent</a></div></nav>
+<div class="board"><div data-svg></div></div>
+<nav class="step" aria-label="이전 다음 영역"><a href="../api-db/" data-site>← API·DB</a><a href="../rag/" data-site>RAG →</a></nav>
+<dialog class="pop" aria-labelledby="pop-title">
+  <div class="pop-in">
+    <div class="pop-head"><div><small data-kind></small><h2 id="pop-title"></h2></div><button class="pop-close" type="button" aria-label="닫기">✕</button></div>
+    <p class="slot">개념 한 줄이 들어갈 자리</p>
+    <div class="slot pic">움직이는 그림이 들어갈 자리</div>
+  </div>
+</dialog>
+</main>
+<script>
+const PAGE = "llm", AREAS = [{"id": "api-db", "name": "API·DB", "c": "--d1", "days": "Day17–19", "lead": "요청이 들어와 검증되고, DB에 저장·조회되어 돌아옵니다.", "rows": [["요청이 지나는 길", [["HTTP 요청", "Method · URL"], ["Router", "맞는 함수로 연결"], ["요청 검증", "Pydantic Schema"], ["DB 연동", "Session · CRUD"], ["HTTP 응답", "상태 코드 · JSON"]]], ["DB 안에서", [["테이블 관계", "PK · FK"], ["조회", "SELECT · JOIN"], ["제약조건", "잘못된 값 막기"], ["트랜잭션", "COMMIT · ROLLBACK"], ["Migration", "테이블 구조 변경"]], true]]}, {"id": "llm", "name": "LLM", "c": "--d4", "days": "Day20–22", "lead": "문장이 토큰이 되어 다음 단어가 나오고, 프롬프트로 원하는 형식의 답을 받습니다.", "rows": [["모델 안에서", [["Token", "문장을 조각으로"], ["Embedding", "조각을 벡터로"], ["Attention", "서로의 관계 보기"], ["다음 토큰", "확률로 고르기"]]], ["모델에 부탁하기", [["Prompt", "할 일을 정하기"], ["Context", "참고할 정보 넣기"], ["API 호출", "요청 · Streaming"], ["출력 검증", "형식 · 내용"], ["재시도 · 캐시", "실패와 비용 다루기"]]]]}, {"id": "rag", "name": "RAG", "c": "--d2", "days": "Day23–24 · Day26–28", "lead": "문서를 잘라 벡터로 저장하고, 질문과 가까운 근거를 찾아 답하고, 잘 찾았는지 평가합니다.", "rows": [["문서를 넣을 때", [["Parsing", "글자와 구조 꺼내기"], ["Chunking", "알맞게 자르기"], ["Embedding", "뜻을 벡터로"], ["Indexing", "pgvector에 저장"]]], ["질문이 올 때", [["Query Rewrite", "질문 다듬기"], ["Retrieval", "가까운 후보 찾기"], ["Reranking", "순서 다시 매기기"], ["답변 생성", "", "llm"]]], ["잘 되는지 볼 때", [["Gold Dataset", "정답 묶음 만들기"], ["검색 평가", "잘 찾았나"], ["답변 평가", "근거대로 답했나"], ["비교 · 개선", "하나씩 바꿔 보기"]]]]}, {"id": "agent", "name": "Agent", "c": "--d3", "days": "Day29 · Day32", "lead": "LLM이 도구를 고르고, 결과를 보고, 더 할지 끝낼지 정합니다.", "rows": [["판단과 실행의 반복", [["LLM 판단", "", "llm"], ["Tool Call", "도구와 입력 정하기"], ["Tool 실행", "서버가 실행"], ["결과 확인", "더 할지 끝낼지"], ["최종 답변", "답 · 출처"]]], ["쓸 수 있는 도구", [["Tool Schema", "도구 설명서"], ["문서 검색", "", "rag"], ["DB 조회", "", "api-db"], ["실행 제한", "횟수 · 권한"]], true]]}];
+const host = document.querySelector("[data-svg]"), pop = document.querySelector(".pop");
+const narrow = matchMedia("(max-width: 44rem)"), still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+function el(tag, attrs, parent, txt) {
+  const e = document.createElementNS("http://www.w3.org/2000/svg", tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (txt != null) e.textContent = txt;
+  parent?.append(e);
+  return e;
+}
+const line = pts => "M" + pts.map(p => p.join(",")).join(" L");
+function pipe(svg, pts) { el("path", { class: "pipe", d: line(pts) }, svg); el("path", { class: "flow", d: line(pts) }, svg); }
+let raf;
+
+/* ── 전체 그림: 질문 하나가 답이 되어 돌아오는 길 ── */
+function overview() {
+  const m = narrow.matches;
+  const L = m ? { W: 430, H: 610, bw: 150, bh: 66,
+      n: { ui: [108, 60], api: [108, 265], db: [108, 520], llm: [322, 82], agent: [322, 265], rag: [322, 520] },
+      f: { "api-db": [12, 180, 192, 415], llm: [226, 12, 192, 130], agent: [226, 180, 192, 145], rag: [226, 435, 192, 160] },
+      sql: [[285, 265], [285, 385], [145, 385], [145, 520]], crud: [[75, 265], [75, 520]] }
+    : { W: 1200, H: 570, bw: 180, bh: 84,
+      n: { ui: [105, 165], api: [370, 165], db: [370, 445], llm: [1050, 165], agent: [710, 165], rag: [770, 445] },
+      f: { "api-db": [240, 50, 260, 490], agent: [580, 50, 260, 200], llm: [920, 50, 260, 200], rag: [580, 330, 380, 210] },
+      sql: [[650, 165], [650, 290], [420, 290], [420, 445]], crud: [[320, 165], [320, 445]] };
+  const N = L.n, svg = el("svg", { viewBox: `0 0 ${L.W} ${L.H}`, role: "group", "aria-label": "질문이 API, Agent, 문서 검색 또는 DB 조회, LLM을 거쳐 답변으로 돌아오는 전체 그림. 영역을 누르면 그 영역으로 들어갑니다." });
+  const ragIn = [N.agent[0] + (m ? 40 : 60), N.rag[1]];
+  const down = [[ragIn[0], N.agent[1]], ragIn];
+  const frames = el("g", {}, svg), pipes = el("g", {}, svg), toks = el("g", {}, svg), nodes = el("g", {}, svg);
+  const G = {};
+  for (const a of AREAS) {
+    const [x, y, w, h] = L.f[a.id];
+    const g = el("a", { href: a.id + "/", class: "area", style: `--c: var(${a.c})`, "aria-label": `${a.name} 영역으로 들어가기` }, frames);
+    el("rect", { class: "frame", x, y, width: w, height: h, rx: 16 }, g);
+    el("text", { class: "an", x: x + 16, y: y + 27 }, g, a.name);
+    el("path", { class: "go", d: `M${x + w - 28} ${y + 15} l6 6 l-6 6` }, g);
+    G[a.id] = g;
+  }
+  [[N.ui, N.api], [N.api, N.agent], [N.agent, N.llm], [N.rag, N.db], down, L.sql, L.crud].forEach(p => pipe(pipes, p));
+  pipes.style.pointerEvents = nodes.style.pointerEvents = toks.style.pointerEvents = "none";
+  const names = { ui: ["화면", "질문을 보낸다"], api: ["API 서버", "요청을 받는다"], db: ["PostgreSQL", "데이터 · 벡터"], agent: ["Agent", "도구를 고른다"], llm: ["LLM", "글을 만든다"], rag: ["문서 검색", "근거를 찾는다"] };
+  const color = { ui: "--color-muted", api: "--d1", db: "--d1", agent: "--d3", llm: "--d4", rag: "--d2" }, B = {};
+  for (const k in N) {
+    const [x, y] = N[k], g = B[k] = el("g", { style: `--c: var(${color[k]})` }, nodes);
+    el("rect", { class: "node", x: x - L.bw / 2, y: y - L.bh / 2, width: L.bw, height: L.bh, rx: 12 }, g);
+    el("text", { class: "t", x, y: y - 3, "text-anchor": "middle" }, g, names[k][0]);
+    el("text", { class: "s", x, y: y + 20, "text-anchor": "middle" }, g, names[k][1]);
+  }
+  host.replaceChildren(svg);
+
+  // 한 바퀴는 문서 검색, 다음 바퀴는 DB 조회로 근거를 찾는다
+  const rev = p => [...p].reverse();
+  const find = [
+    [["찾기", down, "rag", "Agent가 문서 검색 도구를 씁니다"], ["벡터", [N.rag, N.db], "db", "질문과 가까운 문서를 찾습니다"], ["근거", [N.db, N.rag], "rag", "찾은 문서를 근거로 고릅니다"], ["근거", rev(down), "agent", "근거를 들고 Agent로 돌아옵니다"]],
+    [["SQL", L.sql, "db", "Agent가 DB 조회 도구를 씁니다"], ["결과", rev(L.sql), "agent", "조회 결과를 들고 Agent로 돌아옵니다"]]
+  ];
+  const trip = i => [
+    ["질문", [N.ui, N.api], "api", "질문이 API 서버로 들어옵니다"], ["질문", [N.api, N.agent], "agent", "Agent가 질문을 받습니다"],
+    ["질문", [N.agent, N.llm], "llm", "LLM이 어떤 도구가 필요한지 판단합니다"], ["도구", [N.llm, N.agent], "agent", "고른 도구를 Agent에 알려 줍니다"],
+    ...find[i], ["근거", [N.agent, N.llm], "llm", "LLM이 근거를 보고 답을 씁니다"],
+    ["답변", [N.llm, N.agent], "agent", "완성된 답을 돌려줍니다"], ["답변", [N.agent, N.api], "api", "API 서버가 응답을 보냅니다"], ["답변", [N.api, N.ui], "ui", "답변과 출처가 화면에 보입니다"]];
+  const all = [...trip(0), ...trip(1)], say = document.querySelector(".say");
+  const tok = el("g", { class: "tok" }, toks);
+  el("rect", { x: -24, y: -14, width: 48, height: 28, rx: 14 }, tok);
+  const tt = el("text", { y: 5, "text-anchor": "middle" }, tok);
+  nodes.before(toks);
+  const STEP = 1500, t0 = performance.now();
+  let last = -1;
+  function at(i, k) {
+    const [name, pts, to, msg] = all[i];
+    const seg = pts.slice(1).map((b, j) => Math.hypot(b[0] - pts[j][0], b[1] - pts[j][1]));
+    let d = k * seg.reduce((a, b) => a + b, 0), j = 0;
+    while (j < seg.length - 1 && d > seg[j]) d -= seg[j++];
+    const q = d / seg[j], a = pts[j], b = pts[j + 1];
+    tok.setAttribute("transform", `translate(${a[0] + (b[0] - a[0]) * q} ${a[1] + (b[1] - a[1]) * q})`);
+    if (i !== last) { tt.textContent = name; say.textContent = msg; last = i; }
+    for (const n in B) B[n].classList.toggle("hot", n === to && k > .6);
+  }
+  if (still) { at(5, .5); say.textContent = "질문이 Agent를 거쳐 근거를 찾고, 답변이 되어 돌아옵니다"; return; }
+  (function tick(now) {
+    const p = Math.max(0, now - t0) / STEP;
+    at(Math.floor(p) % all.length, Math.min(1, (p % 1) / .8));
+    raf = requestAnimationFrame(tick);
+  })(t0);
+}
+
+/* ── 영역 그림: 상자를 누르면 팝업, 점선 상자는 다른 영역으로 가는 문 ── */
+function detail() {
+  const m = narrow.matches, a = AREAS.find(x => x.id === PAGE), rows = a.rows;
+  const bw = m ? 190 : 184, bh = m ? 66 : 92, W = m ? 430 : 1200;
+  const svg = el("svg", { role: "group", "aria-label": `${a.name} 영역 그림` });
+  let y = 0;
+  rows.forEach(([name, items, apart]) => {
+    el("text", { class: "rowname", x: m ? 14 : 20, y: y + 26 }, svg, name);
+    const step = m ? 92 : (W - 40 - bw) / (Math.max(...rows.map(r => r[1].length)) - 1);
+    const pos = items.map((_, i) => m ? [215, y + 78 + i * step] : [20 + bw / 2 + i * step, y + 92]);
+    if (!apart) pipe(svg, [pos[0], pos.at(-1)]);
+    items.forEach((it, i) => {
+      const [t, s, to] = it, [x, cy] = pos[i], d = AREAS.find(q => q.id === to);
+      const g = el(to ? "a" : "g", { class: "box" + (to ? " door" : ""), style: `--c: var(${(d || a).c})`,
+        ...(to ? { href: `../${to}/`, "aria-label": `${t}, ${d.name} 영역으로 이동` } : { role: "button", tabindex: 0, "aria-haspopup": "dialog", "aria-label": `${t} 팝업 열기` }) }, svg);
+      el("rect", { class: "node", x: x - bw / 2, y: cy - bh / 2, width: bw, height: bh, rx: 12 }, g);
+      el("text", { class: "t", x, y: cy - 2, "text-anchor": "middle" }, g, t);
+      el("text", { class: "s", x, y: cy + 20, "text-anchor": "middle" }, g, to ? `${d.name} 영역으로` : s);
+      const see = el("g", { class: "see", transform: `translate(${x + bw / 2 - 3} ${cy - bh / 2 + 3})` }, g);
+      el("circle", { r: 10 }, see);
+      el("path", { d: to ? "M-2 -4 L2.5 0 L-2 4" : "M-4 0 H4 M0 -4 V4" }, see);
+      if (!to) {
+        const open = () => { pop.querySelector("[data-kind]").textContent = `${a.name} · ${name}`; pop.querySelector("h2").textContent = t; pop.showModal(); };
+        g.addEventListener("click", open);
+        g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); open(); } });
+      }
+    });
+    y += m ? 78 + (items.length - 1) * step + bh / 2 + 24 : 168;
+  });
+  svg.setAttribute("viewBox", `0 0 ${W} ${y}`);
+  host.replaceChildren(svg);
+}
+pop.querySelector(".pop-close").addEventListener("click", () => pop.close());
+pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
+const draw = () => { cancelAnimationFrame(raf); PAGE ? detail() : overview(); };
+narrow.addEventListener("change", draw);
+draw();
+</script>
+<style>
+/* 맨 위로 버튼 — 강의 요약·치트시트·설치 가이드 페이지 오른쪽 아래.
+   꺾쇠 아이콘 + 테두리 원이 읽은 만큼 찬다. 한 화면쯤 내려가면 나타난다 (web/totop.js).
+   색은 버튼 안에서만 쓰는 변수(--tt-*)로 둬서 페이지 변수와 섞이지 않게 한다.
+   어두운 화면 색은 totop-dark.css (다크 모드가 있는 페이지에만 붙인다). */
+.to-top{
+  --tt-bg:rgba(255,255,255,.86);--tt-fg:#172d49;--tt-track:#d8e1eb;--tt-accent:#124d8a;--tt-shadow:rgba(15,30,55,.16);
+  position:fixed;right:24px;bottom:24px;z-index:900;
+  width:44px;height:44px;margin:0;padding:0;border:0;border-radius:999px;
+  display:grid;place-items:center;cursor:pointer;
+  background:var(--tt-bg);color:var(--tt-fg);
+  box-shadow:0 4px 14px var(--tt-shadow);
+  -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);
+  opacity:0;visibility:hidden;transform:translateY(8px);
+  transition:opacity .2s ease,transform .2s ease,visibility .2s,color .15s,box-shadow .15s;
+}
+.to-top.show{opacity:1;visibility:visible;transform:none}
+.to-top.show:hover{transform:translateY(-2px);color:var(--tt-accent);box-shadow:0 8px 22px var(--tt-shadow)}
+.to-top:focus-visible{outline:3px solid var(--tt-accent);outline-offset:3px}
+.to-top .tt-ring{position:absolute;inset:0;width:44px;height:44px;transform:rotate(-90deg);pointer-events:none}
+.to-top .tt-track{fill:none;stroke:var(--tt-track);stroke-width:2}
+.to-top .tt-bar{fill:none;stroke:var(--tt-accent);stroke-width:2;stroke-linecap:round}
+.to-top .tt-icon{width:20px;height:20px;display:block}
+@media (max-width:720px){.to-top{right:16px;bottom:16px}}
+@media (prefers-reduced-motion:reduce){.to-top{transition:none}}
+@media print{.to-top{display:none}}
+/* 맨 위로 버튼의 어두운 화면 색. 다크 모드가 있는 페이지에만 붙인다
+   (다크 모드가 없는 페이지에 붙이면 OS가 어두울 때 밝은 페이지 위에 어두운 버튼이 뜬다).
+   화면 밝기 버튼(theme.js)이 이 media 조건도 함께 바꿔 끼운다. */
+@media (prefers-color-scheme: dark){
+  .to-top{--tt-bg:rgba(19,32,51,.86);--tt-fg:#e5eaf2;--tt-track:#2d425d;--tt-accent:#93c5fd;--tt-shadow:rgba(0,0,0,.45)}
+}
+</style>
+<button class="to-top" type="button" aria-label="맨 위로" title="맨 위로"><svg class="tt-ring" viewBox="0 0 44 44" aria-hidden="true"><circle class="tt-track" cx="22" cy="22" r="21"/><circle class="tt-bar" cx="22" cy="22" r="21"/></svg><svg class="tt-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m18 15-6-6-6 6"/></svg></button>
+<script>/* =====================================================================
+ * 맨 위로 버튼(.to-top) — 강의 요약·치트시트·설치 가이드 페이지
+ *
+ * - 한 화면의 60%쯤 내려가면 나타나고, 위로 돌아오면 사라진다.
+ * - 테두리 원(.tt-bar)이 페이지를 읽은 만큼 찬다.
+ * - 누르면 맨 위로 부드럽게 올라간다 (동작 줄이기 설정이면 바로 이동).
+ * ===================================================================== */
+(function () {
+  var btn = document.querySelector('.to-top');
+  if (!btn) return;
+  var bar = btn.querySelector('.tt-bar');
+  var LENGTH = 2 * Math.PI * 21;          // 원 둘레 (반지름 21)
+  bar.style.strokeDasharray = LENGTH;
+  var waiting = false;
+
+  function update() {
+    waiting = false;
+    var root = document.documentElement;
+    var y = window.scrollY || root.scrollTop;
+    var max = root.scrollHeight - window.innerHeight;
+    var read = max > 0 ? Math.min(1, y / max) : 0;
+    bar.style.strokeDashoffset = LENGTH * (1 - read);
+    btn.classList.toggle('show', y > window.innerHeight * 0.6);
+  }
+
+  function schedule() {
+    if (!waiting) { waiting = true; requestAnimationFrame(update); }
+  }
+
+  window.addEventListener('scroll', schedule, { passive: true });
+  window.addEventListener('resize', schedule);
+  window.addEventListener('load', update);
+  update();
+
+  btn.addEventListener('click', function () {
+    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' });
+  });
+})();</script>
+</body>
+</html>
