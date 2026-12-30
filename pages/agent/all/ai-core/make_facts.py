@@ -75,10 +75,23 @@ img_splits = {
     sp: sum(1 for _ in (img_root / sp).rglob("*.jpg"))
     for sp in ("train", "valid", "test")
 }
+def resize_crop_224(img):
+    # Day51 support.py·Day52 ai_core.py의 평가 변환(Resize(256) → CenterCrop(224))과 같은 비율·영역으로 자른다.
+    w, h = img.size
+    if w < h:
+        nw, nh = 256, int(round(h * 256 / w))
+    else:
+        nh, nw = 256, int(round(w * 256 / h))
+    resized = img.resize((nw, nh), Image.Resampling.BILINEAR)
+    left = (nw - 224) // 2
+    top = (nh - 224) // 2
+    return resized.crop((left, top, left + 224, top + 224))
+
+
 chelsea = Image.open(AI_CORE / "20261229/mentor/01_basic/chelsea.png").convert("RGB")
 cat_tiny = jpg_uri(ImageOps.fit(chelsea, (56, 56)), 74)
 cat_src = jpg_uri(chelsea.resize((chelsea.width // 2, chelsea.height // 2)), 74)
-cat_224 = jpg_uri(ImageOps.fit(chelsea, (224, 224)), 76)
+cat_224 = jpg_uri(resize_crop_224(chelsea), 76)
 
 html51 = (SITE / "pages/agent/20261229/lecture/index.html").read_text(encoding="utf-8")
 m51 = re.search(r"const DATA=", html51)
@@ -86,10 +99,10 @@ d51, _ = json.JSONDecoder().raw_decode(html51, m51.end())
 r51_mid = {r["run"]: r for r in d51["real"][1]["rows"]}
 r51_adv = {r["run"]: r for r in d51["real"][2]["rows"]}
 day51_scores = [
-    {"name": "직접 설계 CNN (처음부터)", "params": int(r51_mid["intermediate"]["trainable"]), "acc": round(float(r51_mid["intermediate"]["val_acc"]), 4), "f1": round(float(r51_mid["intermediate"]["val_f1"]), 4)},
-    {"name": "ResNet18 · head만 학습", "params": int(r51_mid["head"]["trainable"]), "acc": round(float(r51_mid["head"]["val_acc"]), 4), "f1": round(float(r51_mid["head"]["val_f1"]), 4)},
-    {"name": "ResNet18 · layer3·4 fine-tuning", "params": int(r51_mid["two"]["trainable"]), "acc": round(float(r51_mid["two"]["val_acc"]), 4), "f1": round(float(r51_mid["two"]["val_f1"]), 4)},
-    {"name": "ResNet18 · 전체 fine-tuning", "params": int(r51_adv["all"]["trainable"]), "acc": round(float(r51_adv["all"]["val_acc"]), 4), "f1": round(float(r51_adv["all"]["val_f1"]), 4)},
+    {"name": "직접 설계 CNN (Intermediate)", "params": int(r51_mid["intermediate"]["trainable"]), "epochs": int(r51_mid["intermediate"]["epoch"]), "acc": round(float(r51_mid["intermediate"]["val_acc"]), 4), "f1": round(float(r51_mid["intermediate"]["val_f1"]), 4)},
+    {"name": "ResNet18 · head만 학습", "params": int(r51_mid["head"]["trainable"]), "epochs": int(r51_mid["head"]["epoch"]), "acc": round(float(r51_mid["head"]["val_acc"]), 4), "f1": round(float(r51_mid["head"]["val_f1"]), 4)},
+    {"name": "ResNet18 · layer3·4 fine-tuning", "params": int(r51_mid["two"]["trainable"]), "epochs": int(r51_mid["two"]["epoch"]), "acc": round(float(r51_mid["two"]["val_acc"]), 4), "f1": round(float(r51_mid["two"]["val_f1"]), 4)},
+    {"name": "ResNet18 · 전체 fine-tuning", "params": int(r51_adv["all"]["trainable"]), "epochs": int(r51_adv["all"]["epoch"]), "acc": round(float(r51_adv["all"]["val_acc"]), 4), "f1": round(float(r51_adv["all"]["val_f1"]), 4)},
 ]
 
 # 3. Day52 · 독일 일별 전력 소비량 + 세 모델 검증 결과 + 4경로 통합 추론 결과

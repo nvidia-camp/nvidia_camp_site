@@ -58,9 +58,9 @@ python3 pages/agent/all/data/build.py
 - 사용자 요청: Day50~52(ML & DNN · CNN & Vision · Sequence & Agent) 3일 내용을 Data Engineering 4일 종합과 같은 스타일의 인터랙티브 아키텍처 한 장으로 묶어 `main`에 반영.
 - 위치: `pages/agent/all/ai-core/` (`/agent/ai-core/`). `site.toml`의 `ai-core` 트랙에 `all_path = "agent/ai-core/"`, `all_title = "AI Core 3일 종합"`을 등록하고 `[subject_all.agent]`의 `pages`에 `["ai-core", "AI Core 3일"]`을 추가.
 - 색 연속성: Data Engineering 종합과 같은 팔레트 토큰을 유지한다(`--d2` 표·DNN, `--d5` 사진·CNN, `--d1` 시계열·Sequence, `--d4` AI Core 통합 추론·Agent, `--d3` `.pt` 저장 번들).
-- 구조: 날짜 표기를 뺀 단일 아키텍처 SVG. 왼쪽 원천 입력 3갈래(Dry Bean 표 · 동물 사진 2,000장 · 독일 일별 전력) → **AI Core 학습 · 평가 파이프라인 틀**(분할 · 전처리 | 모델 설계 · 학습 | 검증 · 저장 번들) → **AI Core 서비스**(FastAPI Lifespan · 체크포인트 복원 · Pydantic `POST /ai-core/predict` 계약 검증 · `Core.invoke` 어댑터) → 호출 · Agent 3경로(직접 호출·HTTP · LangChain Tool · MCP·LangGraph).
-- 모션: 14초 반복. 전반부(0.2~8.4초)에 세 입력 토큰이 단계마다 모양을 바꾸며 `.pt`(+`manifest.json`) 번들로 밀봉되어 AI Core 서비스로 들어가고, 후반부(8.7~12.9초)에 API·Tool·MCP 요청이 AI Core 서비스로 들어가 `200` 응답으로 돌아온다. 하단 공통 줄(누수 방지·train fit · 공통 학습 루프·역전파 · 검증 선정·독립 시험 1회 · 복원 검산·4경로 동등성)이 해당 단계에 맞춰 켜진다.
-- 상세 팝업 7개: 원천 입력 3개(Dry Bean 표 견본, Chelsea RGB/224 전처리와 10범주, 독일 전력 28일 실측 SVG 차트), 모델 3개(Day50 시험 점수표, Day51 검증 전략 비교표, Day52 RNN·LSTM·Transformer 검증 MAE/RMSE표), AI Core 서비스 1개(`200/422/503` 계약·4경로 동등성 실측·모델 교체 비교). 모든 수치는 `make_facts.py`가 Day50~52 로컬 원천과 강의 HTML에서 추출해 `facts.json`에 저장한다.
+- 구조: 날짜 표기를 뺀 단일 아키텍처 SVG. 왼쪽 원천 입력 3갈래(Dry Bean 표 · 동물 사진 2,000장 · 독일 일별 전력) → **AI Core 학습 · 평가 파이프라인 틀**(분할 · 전처리 | 모델 설계 · 학습 | 검증 · 저장 번들) → **AI Core 서비스**(FastAPI Lifespan · 체크포인트 복원 · Pydantic `POST /ai-core/predict` 계약 검증 · `Core.invoke` 추론) → 공통 추론 버스(fan-out)를 거쳐 호출 · Agent 3경로(직접 호출·HTTP `Core · HttpModel` 어댑터 · LangChain Tool · MCP·LangGraph).
+- 모션: 14초 반복. 전반부(0.2~8.4초)에 세 입력 토큰이 단계마다 모양을 바꾸며 체크포인트(`frozen.pt` · `best.pt` · `<모델>.pt + manifest.json`)로 밀봉되어 AI Core 서비스로 들어가고, 후반부(8.6~13.0초)에 API·Tool·MCP 요청이 공통 추론 버스를 통해 AI Core 서비스로 들어가 `200` 응답으로 돌아온다. 하단 공통 설계 규칙(데이터 누수 방지·train 기준 · 신경망 학습 루프·역전파 · 검증 선정·독립 시험 1회 · 복원 검산·4경로 동등성)이 해당 단계에 맞춰 켜진다.
+- 상세 팝업 7개: 원천 입력 3개(Dry Bean 표 견본, Chelsea `Resize(256) → CenterCrop(224)` 전처리와 10범주, 독일 전력 28일 윈도 실측 SVG 차트), 모델 3개(Day50 `ReLU(x+F(x))`·`frozen.pt` 시험 점수표, Day51 동물 1,200장·5~6 epoch 전략 비교표와 `MyCNN_v4` vs `ResNet18` 구분, Day52 RNN·LSTM·Transformer `seed=42` 검증 MAE/RMSE표와 시드 변동 조건), AI Core 서비스 1개(`health`·`model-info`·`predict` `200/422/503` 계약·`confidence` 4경로 동등성 실측·모델 교체 비교). 모든 수치는 `make_facts.py`가 Day50~52 로컬 원천과 강의 HTML에서 추출해 `facts.json`에 저장한다.
 - 수정 명령 (`site` 폴더에서):
 
 ```bash
