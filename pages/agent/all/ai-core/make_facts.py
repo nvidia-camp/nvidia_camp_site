@@ -5,7 +5,9 @@ import csv
 import datetime
 import io
 import json
+import math
 import re
+from collections import Counter
 from pathlib import Path
 
 from PIL import Image, ImageOps
@@ -50,9 +52,10 @@ for r in bean_rows:
         break
 bean_sample.sort(key=lambda row: pick_classes.index(row[-1]))
 
-# 실제 시험 평가 결과 (mentor/basic/예시)
-day50_base = read_csv_rows(AI_CORE / "20261228/mentor/basic/예시/test.csv")
-day50_res = read_csv_rows(AI_CORE / "20261228/mentor/basic/예시/residual_test.csv")
+# 실제 시험 평가 결과 및 전처리·잔차 비교 실측 (mentor/basic/예시)
+day50_ex = AI_CORE / "20261228/mentor/basic/예시"
+day50_base = read_csv_rows(day50_ex / "test.csv")
+day50_res = read_csv_rows(day50_ex / "residual_test.csv")
 day50_scores = []
 for row in day50_base:
     label = "Logistic Regression (기준)" if row["model"] == "ML" else "첫 DNN (16→32→16→7)"
@@ -67,6 +70,50 @@ for row in day50_res:
         "acc": round(float(row["accuracy"]), 4),
         "f1": round(float(row["macro_f1"]), 4),
     })
+
+# 품종별 건수 분포 (불균형 확인용)
+bean_counts = Counter(r["target"] for r in bean_rows)
+top_cls, top_n = bean_counts.most_common(1)[0]
+min_cls, min_n = bean_counts.most_common()[-1]
+
+# split.csv 기준 train 행 통계로 첫 SEKER 행의 표준화 전/후 실제 값 계산
+split_rows = read_csv_rows(day50_ex / "split.csv")
+train_ids = {int(r["row_id"]) for r in split_rows if r["split"] == "train"}
+demo_cols = ["Area", "Perimeter", "MajorAxisLength", "AspectRation", "roundness"]
+seker0 = next(r for r in bean_rows if r["target"] == "SEKER")
+scale_demo = []
+for col in demo_cols:
+    vals = [float(bean_rows[i][col]) for i in train_ids]
+    mu = sum(vals) / len(vals)
+    sd = math.sqrt(sum((v - mu) ** 2 for v in vals) / len(vals))
+    raw_v = float(seker0[col])
+    scale_demo.append({
+        "col": col,
+        "raw": int(round(raw_v)) if col == "Area" else round(raw_v, 3 if col == "roundness" else 1 if col != "AspectRation" else 2),
+        "z": round((raw_v - mu) / sd, 2),
+    })
+
+# ranking.csv: 표준화 적용(base) vs 미적용(raw) 3-seed 평균 검증 Macro F1·loss
+ranking_map = {r["name"]: r for r in read_csv_rows(day50_ex / "ranking.csv")}
+scale_exp = {
+    "base_f1": round(float(ranking_map["base"]["mean_f1"]), 4),
+    "base_loss": round(float(ranking_map["base"]["mean_loss"]), 4),
+    "raw_f1": round(float(ranking_map["raw"]["mean_f1"]), 4),
+    "raw_loss": round(float(ranking_map["raw"]["mean_loss"]), 4),
+}
+
+# residual_compare.csv: 같은 파라미터(3,399) · 5 epoch · 3-seed 평균 Path A(잔차 없음) vs Path B(MyNet_B)
+res_cmp_rows = read_csv_rows(day50_ex / "residual_compare.csv")
+res_exp = {}
+for path_key in ("A", "B"):
+    grp = [r for r in res_cmp_rows if r["path"] == path_key]
+    res_exp[path_key] = {
+        "params": int(grp[0]["params"]),
+        "epochs": int(grp[0]["epochs"]),
+        "first_grad": round(sum(float(r["first_grad"]) for r in grp) / len(grp), 3),
+        "val_loss": round(sum(float(r["val_loss"]) for r in grp) / len(grp), 4),
+        "val_f1": round(sum(float(r["val_f1"]) for r in grp) / len(grp), 4),
+    }
 
 # 2. Day51 · 동물 사진 2,000장 구성 + Chelsea(CC0) 기준 사진
 img_root = AI_CORE / "20261229/common/data"
@@ -164,6 +211,10 @@ facts = {
         "cols": show_cols + ["품종"],
         "sample": bean_sample,
         "scores": day50_scores,
+        "imbalance": {"top_cls": top_cls, "top_n": top_n, "min_cls": min_cls, "min_n": min_n, "ratio": round(top_n / min_n, 1)},
+        "scale_demo": scale_demo,
+        "scale_exp": scale_exp,
+        "res_exp": res_exp,
     },
     "img": {
         "total": sum(img_splits.values()),

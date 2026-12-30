@@ -124,47 +124,66 @@ header > div { display: grid; gap: 0.35rem; flex: 1 1 20rem; }
 .box.src { cursor: pointer; }
 .box.src:hover rect.base, .box.src:focus-visible rect.base { stroke: var(--color-primary); stroke-width: 2.6; stroke-dasharray: none; }
 .box.src:focus { outline: none; }
-.box .see circle { fill: var(--color-primary); }
-.box .see path { fill: none; stroke: var(--on-primary); stroke-width: 1.6; stroke-linecap: round; }
+.box .see circle { fill: var(--color-surface); stroke: var(--c); stroke-width: 1.5; transition: fill .2s, stroke .2s; }
+.box .see path { fill: none; stroke: var(--c); stroke-width: 1.5; stroke-linecap: round; transition: stroke .2s; }
+.box.src:hover .see circle, .box.src:focus-visible .see circle { fill: var(--color-primary); stroke: var(--color-primary); }
+.box.src:hover .see path, .box.src:focus-visible .see path { stroke: var(--on-primary); }
 
-.pop { width: min(46rem, calc(100% - 2rem)); max-height: min(88vh, 48rem); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); box-shadow: 0 24px 60px rgba(10, 20, 40, .28); }
+.pop { width: min(48rem, calc(100% - 2rem)); max-height: min(88vh, 52rem); padding: 0; border: 1px solid var(--color-border); border-radius: var(--radius-card); background: var(--color-surface); color: var(--color-text); box-shadow: 0 24px 60px rgba(10, 20, 40, .28); }
 .pop::backdrop { background: rgba(10, 20, 40, .45); }
-.pop-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; padding: 1.1rem 1.25rem 1.25rem; }
-.pop-in [data-pop-body] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.9rem; }
-.pop-in [data-pop-body] > *, .pop .two > * { min-width: 0; }
+.pop-in { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; padding: 1.1rem 1.25rem 1.25rem; }
+.pop-in [data-pop-body] { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.85rem; }
+.pop-in [data-pop-body] > *, .pop .two > *, .pop .pair > * { min-width: 0; }
 .pop-head { display: flex; align-items: start; gap: 0.75rem; }
 .pop-head > div { flex: 1; display: grid; gap: 0.1rem; }
 .pop-head small { font-size: 0.8rem; font-weight: 700; color: var(--color-muted); }
 .pop-head h2 { margin: 0; font-size: 1.2rem; color: var(--color-heading); line-height: 1.35; }
 .pop-close { font: inherit; font-weight: 700; min-width: 2.75rem; min-height: 2.75rem; border-radius: 999px; border: 1px solid var(--color-border); background: var(--color-soft); color: var(--color-heading); cursor: pointer; }
 .pop-close:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.pop .purpose { font-size: 0.92rem; color: var(--color-text); line-height: 1.6; padding-bottom: 0.15rem; }
 .pop .lbl { font-size: 0.8rem; font-weight: 800; color: var(--color-muted); margin-bottom: 0.35rem; }
 .pop .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 0.9rem; align-items: start; }
+.pop .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(15rem, 100%), 1fr)); gap: 0.7rem; align-items: stretch; }
+.pop .mini-box { padding: 0.65rem 0.85rem; border-radius: 0.6rem; background: var(--color-soft); border: 1px solid var(--color-border); display: grid; gap: 0.25rem; font-size: 0.84rem; line-height: 1.5; }
+.pop .mini-box.hi { background: color-mix(in srgb, var(--c, var(--d2)) 10%, var(--color-surface)); border-color: color-mix(in srgb, var(--c, var(--d2)) 45%, var(--color-border)); }
+.pop .mini-box b { color: var(--color-heading); font-size: 0.86rem; }
+.pop .mini-num { font: 800 0.95rem/1.4 var(--font-mono); color: var(--color-heading); }
+.pop .cmp { display: grid; gap: 0.48rem; }
+.pop .cmp-item { border: 1px solid var(--color-border); border-left: 4px solid var(--ic, var(--color-border)); border-radius: 0.6rem; padding: 0.56rem 0.8rem; background: var(--color-surface); display: grid; gap: 0.32rem; }
+.pop .cmp-item.pick { background: color-mix(in srgb, var(--ic, var(--color-primary)) 8%, var(--color-surface)); border-color: color-mix(in srgb, var(--ic, var(--color-primary)) 42%, var(--color-border)); border-left-color: var(--ic, var(--color-primary)); }
+.pop .cmp-top { display: flex; flex-wrap: wrap; align-items: center; gap: 0.3rem 0.45rem; }
+.pop .cmp-top b { font-size: 0.88rem; color: var(--color-heading); }
+.pop .pick-badge { padding: 0.08rem 0.48rem; border-radius: 999px; font-size: 0.72rem; font-weight: 800; background: var(--ic, var(--color-primary)); color: var(--on-fill); }
+.pop .cmp-grid { display: grid; gap: 0.2rem; font-size: 0.83rem; line-height: 1.52; }
+.pop .cmp-row { display: grid; grid-template-columns: 5.2rem minmax(0, 1fr); gap: 0.4rem; align-items: baseline; }
+.pop .cmp-row em { font-style: normal; font-size: 0.76rem; font-weight: 800; color: var(--color-muted); }
 .pop .scroll { overflow-x: auto; border: 1px solid var(--color-border); border-radius: 0.6rem; }
-.pop table { border-collapse: collapse; font-size: 0.82rem; font-variant-numeric: tabular-nums; width: 100%; }
-.pop th, .pop td { padding: 0.42rem 0.65rem; border-bottom: 1px solid var(--color-border); text-align: right; white-space: nowrap; }
+.pop table { border-collapse: collapse; font-size: 0.81rem; font-variant-numeric: tabular-nums; width: 100%; }
+.pop th, .pop td { padding: 0.42rem 0.52rem; border-bottom: 1px solid var(--color-border); text-align: right; white-space: nowrap; }
 .pop th { background: var(--color-soft); color: var(--color-heading); font-weight: 800; }
 .pop th.l, .pop td.l { text-align: left; }
+.pop td.name { text-align: left; white-space: normal; min-width: 7.5rem; line-height: 1.4; }
+.pop td.desc { text-align: left; white-space: normal; min-width: 11.5rem; line-height: 1.48; color: var(--color-text); }
 .pop tr:last-child td { border-bottom: 0; }
 .pop tr.win td { background: color-mix(in srgb, var(--d1) 10%, var(--color-surface)); font-weight: 700; color: var(--color-heading); }
-.pop pre { margin: 0; padding: 0.75rem 0.9rem; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 0.6rem; font: 500 0.79rem/1.55 var(--font-mono); overflow-x: auto; white-space: pre; color: var(--color-text); }
+.pop tr.win td.desc { font-weight: 500; }
+.pop pre { margin: 0; padding: 0.7rem 0.85rem; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 0.6rem; font: 500 0.78rem/1.55 var(--font-mono); overflow-x: auto; white-space: pre; color: var(--color-text); }
 .pop img { display: block; max-width: 100%; height: auto; border-radius: 0.5rem; border: 1px solid var(--color-border); }
 .pop .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; }
-.pop .tag { padding: 0.16rem 0.55rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; background: var(--color-soft); border: 1px solid var(--color-border); color: var(--color-heading); }
+.pop .tag { padding: 0.14rem 0.52rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; background: var(--color-soft); border: 1px solid var(--color-border); color: var(--color-heading); }
 .pop .tag.ok { border-color: var(--d2); color: var(--d2); }
 .pop .tag.err { border-color: var(--warn); color: var(--warn); }
-.pop .steps { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; font-size: 0.82rem; font-weight: 700; color: var(--color-heading); }
-.pop .steps span { padding: 0.25rem 0.6rem; border-radius: 0.5rem; background: var(--color-soft); border: 1px solid var(--color-border); }
-.pop .steps i { font-style: normal; color: var(--color-muted); }
 .pop .chart { display: block; width: 100%; height: auto; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: 0.6rem; }
-.pop .feat { border-left: 4px solid var(--c, var(--color-primary)); padding: 0.65rem 0.9rem; background: color-mix(in srgb, var(--c, var(--color-primary)) 8%, var(--color-surface)); border-radius: 0 0.6rem 0.6rem 0; font-size: 0.9rem; display: grid; gap: 0.35rem; }
+.pop .feat { border-left: 4px solid var(--c, var(--color-primary)); padding: 0.65rem 0.9rem; background: color-mix(in srgb, var(--c, var(--color-primary)) 8%, var(--color-surface)); border-radius: 0 0.6rem 0.6rem 0; font-size: 0.89rem; display: grid; gap: 0.35rem; }
 .pop .feat-h { font-size: 0.8rem; font-weight: 800; color: var(--color-heading); }
 .pop .feat ul { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.3rem; line-height: 1.55; }
 .pop .feat li::marker { color: var(--c, var(--color-primary)); }
+.pop .note { font-size: 0.79rem; color: var(--color-muted); line-height: 1.55; padding: 0.5rem 0.75rem; border-radius: 0.5rem; background: var(--color-soft); }
 .pop code { font-family: var(--font-mono); font-size: 0.88em; }
-.pop .cite { font-size: 0.78rem; color: var(--color-muted); }
+.pop .cite { font-size: 0.76rem; color: var(--color-muted); }
 @media (max-width: 44rem) {
   .pop { width: 100%; max-width: 100%; margin: auto 0 0; border-radius: var(--radius-card) var(--radius-card) 0 0; max-height: 88vh; }
+  .pop .cmp-row { grid-template-columns: minmax(0, 1fr); gap: 0.08rem; }
 }
 @media print {
   .play, .box .see { display: none; }
@@ -580,7 +599,7 @@ html{scroll-padding-top:3rem}
   <div>
     <p class="eyebrow">2학기 · 09 · AI Core · Day50–52</p>
     <h1>AI Core 3일 종합</h1>
-    <p class="lead">표·사진·시계열 세 모델이 같은 학습 파이프라인과 아티팩트 규격을 거쳐 하나의 모델 서빙 서버로 통합되는 아키텍처입니다. 돋보기가 붙은 상자를 누르면 실제 데이터와 실험 결과를 볼 수 있습니다.</p>
+    <p class="lead">표·사진·시계열 세 모델이 같은 학습 파이프라인과 아티팩트 규격을 거쳐 하나의 모델 서빙 서버로 통합되는 아키텍처입니다. 어느 상자든 누르면 그 단계의 방법과 차이를 실제 데이터·실험 수치와 함께 볼 수 있습니다.</p>
   </div>
   <button class="play" type="button" data-play></button>
 </header>
@@ -612,7 +631,7 @@ html{scroll-padding-top:3rem}
 </dialog>
 </main>
 <script>
-const F = {"bean":{"raw_rows":13611,"rows":13543,"n_features":16,"n_classes":7,"splits":[8125,2709,2709],"cols":["Area","Perimeter","MajorAxisLength","AspectRation","roundness","품종"],"sample":[[28395,610.3,208.2,1.2,0.958,"SEKER"],[41487,815.9,299.0,1.69,0.783,"BARBUNYA"],[45504,793.4,295.5,1.51,0.908,"CALI"],[20420,524.9,183.6,1.29,0.931,"DERMASON"]],"scores":[{"name":"Logistic Regression (기준)","acc":0.9188,"f1":0.9295},{"name":"첫 DNN (16→32→16→7)","acc":0.9243,"f1":0.9336},{"name":"MyNet_B (잔차 블록 ×2)","acc":0.921,"f1":0.9316}]},"img":{"total":2000,"splits":[1200,400,400],"classes":["Bear","Bird","Cat","Dog","Elephant","Frog","Horse","Lion","Monkey","Tiger"],"cat_wh":[451,300],"cat_tiny":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBUODAsLDBkSEw8VHhsgHx4bHR0hJTApISMtJB0dKjkqLTEzNjY2ICg7Pzo0PjA1NjP/2wBDAQkJCQwLDBgODhgzIh0iMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzP/wAARCAA4ADgDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAQFAwYCAQf/xAAvEAACAQMDAgUDAgcAAAAAAAABAgMABBEFEiExQRMiUWGBFDKRBrEVI1KhosHR/8QAGQEAAwEBAQAAAAAAAAAAAAAAAgMEAQAF/8QAGxEBAAMAAwEAAAAAAAAAAAAAAQACEQMSITH/2gAMAwEAAhEDEQA/AD6pIIDDCE2Rj7mPHxU6WVpt23lMkbpCQPxW5KSkCKVGQddrg/BFe59MaSAHeEVBkBjjca8xss9QkuFULt4Ks2Bk9QO39+tbTqrX8EsniIhiaNxjK44xuNb2tm6XjMrh42HBBB5rSytPrG1TfkxkFOfXHFd2yZ12QBZXMNyIIiyTJglk+3jt+4+asWNy0s+yRsKR5WpZbeaRXdUb6g2+4ntnYRj9qp2lpHazxQRoADArIfit3WZiRyeRYjsz2zknNFYXBKIJ/DLyY27PQ+tFPr2saTe9SJw6XbabPGTEpXjdnqDWWqWVtLrYeUGSA2waFSxK5yQ2B6jj809rE9o7BvEBzgcHp70jHtKBC2+NTlCh5Q9yp/10qR+sJFJxmmXF0dQu7uzMlt9OWITJ2nBPBH4r9D0y4FzosV9CmwzjewH9Xeoeo6RJLaStHqaqh8xiS2Cux9zT36SuY4dCfT5WHiROcA+nXNG3rb2Bx0tUxl60ZCJJgoHOG9+Kj6jr1rY6jaxupkudhVY4+2eRk9ulUlDRQvjhGIyfQVx82n/WfqL+JRQXcxDtsRI/LJycHd0AoaNWbydgMnV6ZqdvexeKYnicMVaJyCcg9qK+2d3b6bDDC6pLcZLzFftDE5IBoqnifPsTc9kuKzsrs744jG/cZ6fFMHSZdymOXI7jGM1tcafPA/jW+9nHVd2A1P2l0lxC28LvUeaMt0+aQ1MlGyWYSimNgGbsT1qHIZNMvA5UKsh8wxzV69iSRtqiUHrggOn/AHivGtaFJqOmLLay7LiPzbCPv9uehqfG7kaJU1lG1uRLplyWAP8ALz8VAs7l0sY0jL7cnCD3qRpWp6jc4s7dWMr8FXwdoHckdq6WwtTBM6+IjCNNuQR17mirxtXIN3yaLo1zNah41BLenainLS5ntJy6TgxAcpjvRV9emSNXZXnRSDkZ/apksIV9469qKKFjCT7iDzbkwGHfFKtc3y4VW/yNFFCAfIWzHTtOksVmkTYkkzl5H7kmqllBI+UhO5mPmJ6UUVz6wX5LVppENspeXzv79KKKKYRbP//Z","cat_src":"data:image/jpeg;base64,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","cat_224":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgFBgcGBQgHBgcJCAgJDBMMDAsLDBgREg4THBgdHRsYGxofIywlHyEqIRobJjQnKi4vMTIxHiU2OjYwOiwwMTD/2wBDAQgJCQwKDBcMDBcwIBsgMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDAwMDD/wAARCADgAOADASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAwQFBgIBBwD/xAA9EAACAQMCBAQDBwIFAgcAAAABAgMABBESIQUTMUEGIlFhMnGBFCNCkaGxwVLRBxVi4fAzgiRDcnOSsvH/xAAZAQADAQEBAAAAAAAAAAAAAAABAgMABAX/xAAkEQACAgMBAQACAgMBAAAAAAAAAQIRAyExEkEiUTJxBBNhQv/aAAwDAQACEQMRAD8AVN4TO6ksCp8pPcUSRpdpIzlX2I9DXFi8bwhbiMlegb0p2COCFXiMo0tup715dnrCdpEgldMDW2+PevXnSOR4mHQ6hj0oILfa2aOVSyb7VLe4nPEmdvKZAcUDDVs7jiUyzSFotI059DSkjS/Z5I/PqV+WCD0GaYt+a6ESr5wRggfhz/emrOJJlkdjpGvdD1yK1mJ9vbTw3Ku3m0zCM+6kU4iGCJWQFDIwBPpv0pvWkSa8jl5zn0J3B/OpCXcp5iFQ2F1gdRnNazDLwiO+muXKrqkCxk99uv60a/kjiuYjG2XA0pv1J71PvJHuDFKm4VsAHsemaQWW5llSWFC7plhkbbdKYUqzRXEpVYnZUz1/0g7n6muRdfZnTUeYZssxJ6DPrTvMY8Jcn/qaM4x09qD9nX7LBzNi0bMRj/nrWMMR8RWfic51Dlw2+ok9BkbCmUghuOH62QjmDJ1bFqFFaRpLBI487ozMvbpjehBZJLaSR2wZMhQDso9vetKqArslK9hZXhlSLVIrBQq+3+9aeIrPCZ5yFMoyMHcVg7OwuY76cyKzKucH3xmtFwCWSHhqrcHJwTkncCizIneI7GT/ADaWd21KI9Mftt1r3lO8TNISSqqdXoMVpI4RxHhZyoBcZz7VD4ukogAQfc6wrjvjP60GzCBdH4JNGzamMnl9fSuuHWsUym0mUuC2Bq64x1pQRKt/yl1JGQc+1OcMsrqO7gkc6sIX1eo3otmQCCA8FnK7sjsfoO1VJWUJHIwGDsRTNzYrcxRSz7YQttSfxSKE8wQYOO5pXsK0AGQ4DLjB8oNU7OXlnTnzNU8OJSjMNwCBmiwMNSydVA/WkYxpEjDRAZyT1pq2tBEmvudhUqxnMoRe5NVhdCTCodl2HvVIMVg5AOZpVctQp5VUFE/7iO9NXGETT0Y/EfSp0wAU6OnrV0wpWd2yCKPluNJbYE9DU66gd5NBkAdR8I9KHdC6gclgRGfqP9qI9zBOqrMp22DBs5/muVhETDPBPqbfIwGphI3cJIxDYO+29FeHQocuWj6hGH7UeCAPH93IBk5wTg0rYUdwQPpLSKrjfB9fakeI3BRo2TCsp3OME9t6PK1xFkodSfixvU26lLSapVBj/F61uBqwkl6ojGYtasMMvagrB9nnDwZEeCAD2rlVAZWd8xk5BxsKZDl0DQOksQOGB+IUPVB8iOGUsyqdLAnJPen+GvHHbLJJs2Qw36Ck7u5cQuix4DHY46CuodPlSPJkTDDPRh3FH02akkXV5Tsyo+zKQT6ZoN0WUW7qMqVMZBG+dsftXdnFF9pk5QI1KJFB9e4/Y0YXEcsLl0KyJgMvoQcA1VEj9PE0M4lLBgsJQJ27mpVtxOL7QHZSQVEajsDnfFOcVkkRIn06vM2o56Ajb96zvD1M1wrYA07ewH/M0rdoKRqVsVlcqmw1AgCoXHddtCeSAViJRz9ck1e8OSaiZGJBZydPtjb9q445YSDgl0qrl5dRwetBGYLwzdie2i1MQmjt60pxyQ2nG1jkb7plDKnuOtSfCsUqQwNM5Rkctoz1x61Q8S2c3Emiu4SQS2ktnoMU9Kxd0J3DQy8SEkSkqV0kj1qp9pV75bZTofRjH71NtLaK1d2D61DDBPc9KLYq58STu5UldI9hmgErcYuBa2oVxpbfB9gKy/COJKLsgefmHUfbeqnj+7WOK1XH3jDBoPhrhMWhGcAyOB+WTRelsHWPXXLYQaRjUhZvaueQrKUh+EDVmiXFq9vxrQBmNgRj02pm1ts2+hCTnb6UKDYThyFLQzDcnyrT/D4mhQySDp09zXJi0SW9vGPuwOtEe4SacRxnyLsPf3rcMdyEEapDU+5lyxWMbU5dAgb9KnSSjOFFN1FIdPbqJkZQZBEvu25pd48zANApP9a9B88UK8tryMobuNtJ/CmTVCxt4CF0LJGcZ8wxU2Ijg26OF1SKf9IOqiwWzMuUTlkHc5rgpLDc+QRFBvnRmmWlWQK2tjjuFAFI3Q6FbmNslXjGT+L4SaQNupYLIpU9D5h0/mqTW32qdW0zTj/UMKPlVeG1tRHuFBHUE9KKTZrox4t1tbkIs4ET9ARt9aafh0QH30WlW31xZ6U7xmGITIgmTLny4XOPlvXdp5FZDO0iY6aTRqgXZBurGewP3EyzW77rncgdxXhgbmRCJNK5yCd1Oe2ascQ4YZ4dVvM+CckNnb5VJtY7m2uBDKjcvqjDdW9vnWafTJ/CmskkaodBSaE9P6lqi8KPdtIuyyxgY7bb0GOQBI5MBo84+VMaSIdIB8h2P7Uy4KSOP61AAYjI1fLFSoUWOOR8eV1L/P2qj4lmASLJxvv+VTuHtrcRnLKTkD0FRbLRRo+DoUKuSNMe+AOu1VL2J5uHFm2Z/fpvQ+GInLCKp8xHWn3GpAmcDOfpTxdonI+ZXd4LXiEltEpUpkFvU/8ADWjuI3TwyIifvGhYswPTaoHFbcQcWlZtLNz84rTmNv8AI2Zso7x6R7Zqlp8FaJvA4UXh1sspBkZSAD+/615w63b/ADqZXAKuSwOe3b9qRt7mWLiCQx508oBTjPTOat8GbnX0srJpOFT86VujJWQPFt9E9xDAyZl17E9q1Xh6AC0Uso2QAfKsz4ks1bi0dyFyDITkDpjFbHgXn4cHXc4AFG7aRvNJsj8Tu0W6aZ1YYJG/oKdguI1tOcq/HgIP5oHiO2XCKVyzNlvbNLWp57YB0wxgLj2opgouxeaAORuwwPYVPZxbzlhtlsb0/ZhwqiT4TvgdflSl+vNkJMelU6Y7miwIfZRPCKn3EAQkdK7sZysgSTO2+/ampYhKxcdKMRroVTiFs6a7S7Qrj4cb0uVViZbl1Abq2sgVmbfhjckMisMDbfcU7a2/ECdMkrSxjpqXpUG74UUS/AEAP30RTsTvTsKowGlVf5japKSvCoEluGYei5pyPiYEJ1RspHbNKpIPllFIxqzoAb0Uf3r8MxkszOw/p0gD86yfGPGc1jlLa2Uf6mPWsrc+KeNcUlMdvIVXvjpV0m1olKl0+nS3YU6hbIuO4bf9KVm4haSPiWKQkjYMhbFYKGPi4jzLdyA9fLtS9wl8py1zOffWaX1/0DdH0CMrasz2gYxnd0U/sKOixXal0+EjofKwr5l/mt3auGF22sdNR601F4vvo5Nc0azY/EpwaNNg9x/Z9BjCcxomGQOhHf3pmRCtuqoNhUDgHiWz4qFPwSDZlPUGtCcFGKnJO9Z60Ot7Mtx90OkONS7Z/OjcCtg7a9OwAC+9e8ctlmDEbCmOBxPGVXBwFG5rley64ai1hC4JPbGa8umcqxXG4wBQmkK5BbArgMZGjycajVo8JsyvHuHNc3ismwD7t6mq935ISobZUHl9TTpiL3KofhJLMe3tU7ikKmVpE1HOD9M4o8B0kx2bMtnKSwaMnXp753q94aiQ2s8jrjUzHPfqaHweAqGVxkHfeq3C4eVAUwNLMfypG25DpVEzvGbFjGggUlY2G3sTvVTwy7/Z2R1AUNgGneJ2g6RtguT0+VCsITEscWkKVOWPrtTrTEfBbxDbkwMwbpux9hUK1d+UI41w/XHzrY38AltJVOMOMfSsTE7R8QYgYAOkLQlpmirRqeGZiQSz+diMAD9hXs5aZmPlQD0r9w+X7oOfxbZI6fKj3ITSdKhR/UxxmrLcST0yWgVTjOcnc+tPLKrQ7HfpSmELAKNWDuV6Cj6d9IIwaRaYz4QOFANErKw1AYANVLBikpUqWV9h7H0qXy3t2LRnRvlduh9DT9rOeZHOqgF9mQfuKgnsvItC2BwuAD+E/wAUK9tEMZ2APcUaGUyMCT8vejyrqTcY9jTtLoiZ8n8bEpdchR5m2Hyqr4c4IILRGKgEjPTqal+LUI8UqCNsgj3rY2hdbVMemdqbNJqKiiX/AKbFprbBAHxZpDi8ZhjHMiQ5IAHTJNVhIGkGob5rNf4kXqJZJCkmmQvkAHfAp/8AGh6eyGSVIgce4fAL6eK6doJomK7DK7e9TbdW3GdRU9fWicFuhcCS2uCXaTJDMc9q74Kuu9K9sb16ORKtHLH4w0cUkbrNauYpV6EVtfCviP7ZEbe5IS4j2IPeosNn5zpGM1C4sZOG8USeI4PfFeevzfk7oy8K/h9UlhSc7/jHT3pyJBFhQO1Q/DXEhf2cbjrWiiGojJ3pfCOiwUh3wTkZ3NDW50zyjTpAwQT2oswUrg/ipTiGj7N91u7Pt7nFBIDGbG55kLEbsDpB6ZbNdNh4n5iDy4UehHf9aXg5cUaqN9tIYevc1+a4WVxG7nCkkkdAB1zTVoUZt0EceVBGdqK5lMZSI4IIb5bV7AoddQ3PXFEyA4GMdM1z1Uiqeg8q64Y2J3GM0qjKGbDbk4zRbotpKL1wcGo4l5S8x+mcV0Eiw8gkt2XORpx86yjapeIkJHhFbHTrWhUkQ+m1TIwUuGZsAHv6VKY8dFa1DCLAA2/SupbJGOuSQv7E7VJl49aW3ladQe/ekJfGPD4pQjytjuxU71VbVEmzQi3TDBFAzSzwOjYwQPWh8O8QcJugBFOhb0xiq6vHNH5WzmjSMZ++s9cTNETqx09aSsp5IAFkQnScaSOtUWlQW5McgIA3XNTHvY+bokVtz0btXM1+i6ZXtLlGlZtwnXHcVatphNFswZSOorIyXDovMiyVz37fOqPCOJo0mgFUY76Ttk08f+itGa/xFsmtryC9TcA4PtVXglw1xw2Nk9N6t8d4enE+GyREDJH61hOAXs3DryTh1ySjIcDPcUZ/lH+iUlT/ALNBcsyamxv0r5/44VmnimYk5yDmvostq7rrQjSfest4q4Ybq0ZFOXXcZrYMijJWc2SLa0YO3kEP3iuyyDpir/huJdLTPnU3QUhw/gsjS5uQQB+Ed61fDbHoEXH0ruzZopUiMINsftU1ZIG56e1ZnxiFEqrjzZ3rb8pbG1aR2XIGd6x99GnEftN1McJGDo9zXHgTnktHXLUKKX+HN2wL25Ow3FfRoUOAQdztXyTwdPyeKJ6HY19estLIGJ2Hb3NdDX5MpH+KB8sZJ646CkLyOVpk0EKqAknG1WTHldO2c9KkzsWnKebQm5Pr7VGWmOtoXttLBBJqGDsO/wDz+9ciMLbOhAxzMLvkkZ3/AGrqdGI+7OgDBPsTQkAYEKWKqCiEfP4if1+tH4At8NIaF5QdnwRj06UafDMCACQCKXsBH9mjWHIBGnejHOojp749ai1sdcA3mtYSV6q2Rmk44xIAGGd8mi3czA4GSMEV+yLSx5spxgEkmqreiYHil/Bw61aa4cAY2HrXzbjviy8vJGSzXkQjuepovi3ic11rmY+UbKvYCplw8V3wkTqoVl2IrpxY4yVs5p5XtIc4UTOgdjqJ65qjccMjuLdgRvU3wudaOD2Na62hyvrmoZvweg4na2ZXgUKxXZilOGU4zX0Hht00ARM6gfWsbDZg+InTHoa1H2K5UDlnapTltM64peaPY2QMUlj8p2JxSNxaqkrFmyg+tVrgYfQzaWPQnvQbmJggODkjdgM/nS18GsmwDnF4dYGAcHOCP7igRWs8bEKcsp8wJ6inpoxHEspTOrbK/hrnNvJpk1MHA2KHH0z/AAaxilw3iyLKIppQo6ebrQvFPhmLiKi8tH5dyu6sOlSLlBLLzkGt840lcH6jv9Kr8Pvbi0jUNJzITtoP4fka38QNJkbh/GJbFxacTRoJBtqPwtVieO2v4sqfqO9OcQ4fY8etlRgAffqKy/EvC3FeHHPC7uRlH4Sam4Rlx0TcWuFFOC26NrZwo9DTLpZWEBkkdUAGeu5rE3l14ih8lxrbHtUy4HE7o/f81vnnaqxwSl2SJP8AplzjXGH4rMILNSsQPX1qPxO4jSFbWBiSvxntn0ry34dxA7Rhxt+GhTcOaI5kJB75rtx+Ma8xA4ze2j9wYkXakHoRX2bgr6rRW6tpB+tfHbKIwyA5x3zX1HwvdE2aoMO2MkE1ObqRaK/E0cbLpIAHu2OtTbxMykKMZ659KpxAY33PUk9BSN3paTBxpJqM3bGiI3cXNAjbzLnJPrSyrKGf7oiLOFycb05OpLkqwAIA2/agMNAQE6mXHmJ2B9qWw0OWCSKqqzBig3we9NzYC5znG9TbN3VzoO37CiXrMsKgsfMDtSXsb4ctKhcKhyc4FJeMpmjsI4V2Lnei2cazSqScEMD9aX8aDVNbr2wasuEJnz7jUJewkz2GazC3OlOWhYIeorfXlrqiZXGVIxtWTj4I4vmDA8sHb3row5IpUzhnF3ot+F4xytsjVW64dbjl6iOg61C8PcM+E6cAVV8RcTj4ZwsxQsOdJ5VA61DJJTdHRjVIn8JQXfiOaVemrH5Vu4YAExjNZTwLYSCI3Eg8zVtd0TJIG1Z1dHUtIz99CJVLI2COhzmpEd08cpjk8zL17HHtR3vohnEh+RFSL+QPNzYRlx21bGktSH8tFY+aVQxPL7jua45EEcTFSqg9m6H+xpK14iiIROj5H1wfbvTUt6lyBoEc4PUdCPnS9NVH6CN7jSkqBd9mHQj5etdOLiDKu5yN8nfUK/XKJymkjZ4cdlHWikXDW6PkEY6H0oABQyqZBPC+jHXuD7H0qza8Ujc6JVB9xURUMzMJ7ZMjvGSD/vRmtWWRCrHUB0OR/tSyQUzQ/Y7ScE4T5Ghtwe1aPGhc9zUaK9kgIV4CuD8WSRTicQkLebBA9qRNLo2/hzdQW9rkAKox26msXxuPnzEIpG9aq+kkuMkqcepqFNAFcvgH65zTKVOx0rVGav4ngKEAZHatt4RncwqOnv2FZu+t+Y+uUHGO3qaNwS8+xS6c9u9UnNyViKFNn0/mqsRCuGJH5mkpGOjLLjP6VHtb55l5gOlcgAk7k1SlmPL8zZONz3+lJ7vbB5rR4APNqLHNcCMsAQMem2cfL+9foDzRnOB2z3FHiAU9wB+tJ6DQGING5LZHoMfzXl25Dx9SemPSmc5lwgIx71+v7Z1i5m2/p2oKWwtaA2atzV1DGTUTxzfx288Abr3qjDLyzzGJ2OSM7VmeLtHxTj/Lb4AuPrV4yVbJONsZs7m1nhA1qcj1rtLO0V9cjqAKl3fhC4RtdjMyn0pZfC/GZm0SXDBaCjF7UiLhJaoucR8S2HDLdktiJJiMACs/we1u+O8UW4us6c5APQCrfCfAaxuJLpi5962tnwy0sLYDCDAqlpfx6NHG1uQbhcC21uqKAMCuOIX6RjBIzU+/4skIKQkZ7DNRHle5m1PnA60ttFOkM3HNJBfUK6SGcyZQh19xvVRuFBMkRqT/AOmvDalQPusH1FLVFrsHDapMh1akcCvV4XJGebDMUbuwGfzo0ZAGksymuFN1bPqDh0PUnrW8itsYthOij/xKtnY6lANfoTJaSmXXqifIZNe30HSgzXY5ZUhArd8Y/wBjSZmxKA+cN8LIawtFN1gD6Ld2LkZVQc4+WaJaCSSRkDywsgzhsqD9KXUCBFxbmTUNmGxFeNOWKvMJdjg5BBx70QUPYmYPzRG6HbUGOPqBvXslq4j1CQLGOgVj/NAjCSlWVgR0DHcD2GN6oPaNhTHdczbo2cY+WaRxDYhFFOyEh0Kk753J+dK3cbM2lcYwcADFWZVMUegqW75AwflSF48caZBCOPNjPb0pWv0MpGfuIXUlpBp2yq+4qfaw5n1tv30n0q9fRmWQMVC6xsTv27/2pGGOOGZH1ABdiW/FRbpDR2yraFikWAQAcb7VSWRUbybnqSD1qMb1XYJGOpGcVQS60gFtl6ZxvULZRqyrHpcAuXz3GelNFwCNsDbfpSFtKrjUTqIHXpmmAxI04ByMkHtSuQtDsaAS5GTqPU09PBzLcr6jp60rw5ASD+AbYzT07YQgbfKqQ5Ysv0Y3iQ5RljwwA3ArLZZOIibJByB862/FgVL9DqXr6GsfcR6bnDMu5zsKeL+ANxw6eKSBScE4o017bw/hBNRLWZFjwVIIG+KA84Ds6qX/ANPeimxWX04hzQQrBfepXEZ53JVgWUdAOtDQyOgcxmIHsTvQp2ZSGLlw223WqKxGcII2OlkCtjYnrQkSQORnC0dolY6iQhPau0WqQVsST0UXKYzjeuDGJOgJrwhHXAFewkxEbbUw4tLYEnpRYrQcvBH508jA7miAK3fFbyH0RLjhsbDGgClW4dEPK+SvuN/zrSSR596DJAdtOMe9K4msjq3KjEQQuvdSM0xHboLZxNHJJqxpG2V+tUWsllQAppcdDQltGiY5dcdwRvU9oOmIyWqIusR4PXynGT9KNbTsU2ymdtsk/n3rzkc19irnc4bbFF1xoQkKsGAwVXIBoNmoGZWTUSxkGn+rv7UncFDGxm0odOSX3xTrlml0A6AfwIpP6muLjyo5Kxk43bG/yGaVhRFkZbls6iV9xgn6Ujxi3mlgEVqAq9c1aFszvGFQ7LuW2+tDvI3RgwXzY8w7GpudMqo6ogJbPZwqQSZAc5J61T4TeAqEmUKxHUmkblp3lyVxGOmK4gOZlIOMGjLfRkq0amNzksScdDp705DkMDqOM/UVFtHcLqXG/TP8VVt5QVDEnArnYxYsJWEpGcgnJqnMVUZPSoloQhVid81YlVWiwRnPrVsd+WRn0hcVuAGOhQwNZS+RDKwZsfiwtXeLM0atj8J7bGsvb5M8rHDBm3PpRx72aSNHYoBFqZwc9D2r2VRnrpIPpS/D8LJoDDT2INEvnxjEm/QAdzVVskz8z8yXMm4UYGTXEsohVQg1jrQZGYRnGeb6Y6V3YcyZ9LjZaqkKw8Nu9ywkkGPamTblRgVRs4SwGwApw2eRXdjxpI5pStkGziu0A1xN+VPaJMeYYHyrP297NG/mmYAe5qrbcSdjhbhj9a5E0dTTQ+rgDGd6IpyK8huZCPM4Ye4BplJzjJVD/wBgqlCWBwcevyr3AI3ov2hc4MKn5Cu05bg4hI+TUjDYFZYwumbGn17/AJ0KSSDH3YA7ZIzRLi2Vh8Dg9s70nKJYFPM33/AK55tlI0zjMYVhrcux2J2FLyZXzI41dyNv4rxb+MzCNiw9jtX6XiNhFIBLKmScAB6jbZSkjmW9jjBW5l3Jwd9zTUfIfQFY5O4ydvyqZxO1gvwAucEbHrmueFcKksVKm4JUno3at1GKtzHGMaG8vcipfEFbIIB0g7e9PadDDTK0h9AciuJYWMZZlZc9m3zUX0tEzd6VOFXYDqe1T1f7wkMOu21P38qanjQYY+oqYG5UpJI1Y/KrwjaBJ0XLKTU/mB3GMgVWhKnynII9azttdqpULjbcGq9pfxsoCuGPTNZ4mT9otW76ZFYsc+h6Yq8J1e2LDDYA2rMWkqSNjVlySSw7e1P/AGjyvo/p7GnxryTm7J/G3E0jEHAPvWcsrfS8mpicknA6VcvySoC4ZRt13xUa1BF62hSBnO29TVqynRxVVE1kluwI7UyY2YB0XSRgk9a7uYVWPXpAU9RXvDo2mYgbge9Vg7RGSOY7OS6lyxKjO9UEtlg2UU1DHykoUz710RVEW7G7KQDFV4SrAVm45tBzT1tfgYBNdeOdkZIzV1wqeUYSF2PsK4teG3Vu+ZUCD3IH71ZuVdwdTufrUW+sw3mYE4rjaSO1NvRctF8m8kQH/ur/ABT0YTpzov1P8ViYLmSCQKRhau2V4jgaTvTRkJKNF08sf+d/8VNFgijcZBdvmMUjbFpDhQx9xVBeYFxHGW+VGTFQY8ldiq/U5pe5tLWZTun0GKVunuE+IxRD0JyaVF5JCCSrSD5YB/muWTXGVin8P0XAwszyIW0n0OKn8f4ELhASi5B6hd6prxZmUF1KKfwj+TQ5eL22wlUZ7b5qdVxj7+kSG0urG3yold/Vsfl1ofDeO3cl39muInyD26fWr8t1HIgOhSP6SMmgQWtu8nNCoCeoAzWt/QjkTIQPODn0BpiSIMhEWZDjBoEVm/O5kRIUdj0FUoEOreRcH2zWjGzOVHzDxfwq7trj7RbxkBTk4qB9oaXPlIk7rivt95ZxXELLJ5lPXbGa+c+JfDpgnM9r1G+y7CuvGqVMhJ+mQbW0kdQ8hKk9qdjt5IFGiQ57VCuOI3trLpYKSO2Ke4fxX7WuCNLjqDTTU0vXwpj/ANUn5+lyzvZYNWtsAkHIp1+MMq686tQI8ux+tRA57nFDaY9NW1RWT9o6Jf46+Man41MXJ0Moz6VU4RqnYzKu3vUnh1pNfShYkJBO59K2dnw8cOtRH1260MitcOf+D6SLya5E5hEfkbvRfDqXETMJAF3/ADr8b0SyShI9RTYZ70fhqXR0ySRdTsA1COtCyKr69PxfpSjai27U+ZWUBTD+deBQdzCPpXSlo57J8mQtTpbqSOTA/Sr06RafMhFINZQyPkMR86K0Z7K7xZHSgyWLuudAA9W2FVSVTuq+wGTS00mTlVyfV96LiOpEWbgsMhLOzMB15Y2H/cdqGDY8OHkCah6Ayt+vlp+6R5v+o5YDoOwpU8KaUZACJ3dthSVXB076FtOPI7aVQj3kOf0G1V4bxpU+IlfbYVFt7C2g80Sc5h1kk8qD+9GF2ocH/rMNhtpQfIf3o7FdfCryllBZUGB+InA/OgSrAozkSkbf6f8Ael5Dc3i+Z9KjudgKXeNo8YYlB3Pf5CueSSfCiPZrU3LZJAbsoH8UhccKEUnMZ8H0Hr/FGkvLw55CiND37n60qZ5x5pAZFX16CpUiqbOo7N2RnllaRz0UbKornh8FyjuwdivYDbJpmHiGE89uce3QU3aX8Tn7pNTd8nGKKi2zOVH60mu+aInClfferMLlVCtj6UnFcwnGwDfOi611ZWME/OuiEWukZSTHFlUjLIx7DsBSd9bxzxMmnY7YFflnUEhySfQb4rwyoSdAOfnV0iTPmXjLhK2l0pT4Se9SrWyigPMUnJFbzxpY/auGzSL8aKWAz6V81HEDytB+Pp8hRlGUlSHxzhF3Iply77HYU9wfh8nEJgSjcrpn1pLhFrccVcRWyFYh8ch/ivo3CbKKztkhjUeUYz61OOOulcuf3pcDcH4fFZQjSvQUW/dGGHxj32r15MfCV+Wd6kcTWe5OEYgUMlJEY7YeGG0jyMjLZI3qhaSxooRfNis7Dbusio3m96t2VmF80bdeoqMFvQ0hueRX3IoPT4Wrp1BOD5W9DStyWj611IgwjXDLsd/Y17G0TndAp9qRFxk4bcURXGMrvQMXmHtXggJGThV9TTTFV+EZPqaFIMnMhJPpTDAdKA4iTW39TdB9KWuGXOXPOcdj8IpiZiRjoPQUHktJso+Z7CsEnXBklPmJOOg7D6UWK2jtkEl1kv1WIdfr6U4/Lt1xEA0h/GR0+VLxQtKxdj7knt70KDZ6sssvxgADcINgo9TQppMtlvN6CizuAvLhG3r3J9TXGnkDJ3k/+v8AvSuNmsA5IOZR8lHU0pdzF2wRsp+EDaqBGhC7byP0z2HrSrRBEzjzN09qm8Y6kBWRGQq6DV2HYfOvYpIc4Tb1I2FDlUhcDbPWlnLRg4G5/SmUDeh8oMhlkEZ+dfvtDsCmstp7k7VPFyVXTpOfWuvtIxk7YG3oKZRA2PpcSox1sMeg6/nXP2qRnB1aV7D1qUbttWw2O3ua6luhyyE3PSnQoXil6XtZFfB1KQcdqw1pwlbziDt0XORmtLdOZgEx5aLw+1jjbpTp0I430pcJgWxt+TGi4UDpt86oG5ZVwP8A8qerMu2ScdDXrSMckj8qRsahl7wscY3FBNzKwJXt2oKFyTkfKixo5Pw4qEtjqkdW8skhIdcZqlA5Qda4gXK7jBHevZRhdS/WjCIkpWMGUOMSbj17ik7p2hHmHMjPQ0PnHOBRYUc5GNSN1U1ckKiES+aE/Q0za2rkjY09acOAIKjAqvDaBQDgUKMf/9k=","scores":[{"name":"직접 설계 CNN (Intermediate)","params":288746,"epochs":5,"acc":0.38,"f1":0.3769},{"name":"ResNet18 · head만 학습","params":5130,"epochs":6,"acc":0.9825,"f1":0.9825},{"name":"ResNet18 · layer3·4 fine-tuning","params":10498570,"epochs":5,"acc":0.9775,"f1":0.9775},{"name":"ResNet18 · 전체 fine-tuning","params":11181642,"epochs":5,"acc":0.9675,"f1":0.9677}]},"power":{"days":4383,"samples":4355,"splits":[3259,731,365],"mean":1323.8,"std":164.5,"win28":[{"d":"2014-12-04","w":3,"v":1639.1},{"d":"2014-12-05","w":4,"v":1604.0},{"d":"2014-12-06","w":5,"v":1363.2},{"d":"2014-12-07","w":6,"v":1272.2},{"d":"2014-12-08","w":0,"v":1584.2},{"d":"2014-12-09","w":1,"v":1632.6},{"d":"2014-12-10","w":2,"v":1648.5},{"d":"2014-12-11","w":3,"v":1631.7},{"d":"2014-12-12","w":4,"v":1578.8},{"d":"2014-12-13","w":5,"v":1342.9},{"d":"2014-12-14","w":6,"v":1246.8},{"d":"2014-12-15","w":0,"v":1551.3},{"d":"2014-12-16","w":1,"v":1563.7},{"d":"2014-12-17","w":2,"v":1564.9},{"d":"2014-12-18","w":3,"v":1519.0},{"d":"2014-12-19","w":4,"v":1460.5},{"d":"2014-12-20","w":5,"v":1302.2},{"d":"2014-12-21","w":6,"v":1195.6},{"d":"2014-12-22","w":0,"v":1363.1},{"d":"2014-12-23","w":1,"v":1326.5},{"d":"2014-12-24","w":2,"v":1154.5},{"d":"2014-12-25","w":3,"v":1089.5},{"d":"2014-12-26","w":4,"v":1101.7},{"d":"2014-12-27","w":5,"v":1198.8},{"d":"2014-12-28","w":6,"v":1168.1},{"d":"2014-12-29","w":0,"v":1316.1},{"d":"2014-12-30","w":1,"v":1300.4},{"d":"2014-12-31","w":2,"v":1183.5}],"target":{"d":"2015-01-01","actual":1111.3},"scores":[{"name":"7일 전 계절 기준선","params":0,"mae":46.8,"rmse":87.7,"winner":false},{"name":"RNN","params":1217,"mae":24.1,"rmse":51.6,"winner":false},{"name":"LSTM","params":4769,"mae":22.5,"rmse":48.5,"winner":true},{"name":"Transformer","params":9601,"mae":23.7,"rmse":49.4,"winner":false}],"swap":{"rnn":1219.5,"lstm":1243.6,"transformer":1265.1}},"core":{"direct":[{"task":"table","model":"project","label":"CALI","score":0.80501},{"task":"image","model":"project","label":"Lion","score":0.338362},{"task":"power","model":"lstm","date":"2015-01-01","value":1243.649,"unit":"GWh"}],"head_ref":{"label":"Cat","score":0.999755}}};
+const F = {"bean":{"raw_rows":13611,"rows":13543,"n_features":16,"n_classes":7,"splits":[8125,2709,2709],"cols":["Area","Perimeter","MajorAxisLength","AspectRation","roundness","품종"],"sample":[[28395,610.3,208.2,1.2,0.958,"SEKER"],[41487,815.9,299.0,1.69,0.783,"BARBUNYA"],[45504,793.4,295.5,1.51,0.908,"CALI"],[20420,524.9,183.6,1.29,0.931,"DERMASON"]],"scores":[{"name":"Logistic Regression (기준)","acc":0.9188,"f1":0.9295},{"name":"첫 DNN (16→32→16→7)","acc":0.9243,"f1":0.9336},{"name":"MyNet_B (잔차 블록 ×2)","acc":0.921,"f1":0.9316}],"imbalance":{"top_cls":"DERMASON","top_n":3546,"min_cls":"BOMBAY","min_n":522,"ratio":6.8},"scale_demo":[{"col":"Area","raw":28395,"z":-0.84},{"col":"Perimeter","raw":610.3,"z":-1.14},{"col":"MajorAxisLength","raw":208.2,"z":-1.3},{"col":"AspectRation","raw":1.2,"z":-1.57},{"col":"roundness","raw":0.958,"z":1.42}],"scale_exp":{"base_f1":0.9489,"base_loss":0.1715,"raw_f1":0.0593,"raw_loss":1.8339},"res_exp":{"A":{"params":3399,"epochs":5,"first_grad":0.117,"val_loss":0.2138,"val_f1":0.9422},"B":{"params":3399,"epochs":5,"first_grad":0.249,"val_loss":0.1837,"val_f1":0.9474}}},"img":{"total":2000,"splits":[1200,400,400],"classes":["Bear","Bird","Cat","Dog","Elephant","Frog","Horse","Lion","Monkey","Tiger"],"cat_wh":[451,300],"cat_tiny":"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBUODAsLDBkSEw8VHhsgHx4bHR0hJTApISMtJB0dKjkqLTEzNjY2ICg7Pzo0PjA1NjP/2wBDAQkJCQwLDBgODhgzIh0iMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzMzP/wAARCAA4ADgDASIAAhEBAxEB/8QAGwAAAwEBAQEBAAAAAAAAAAAAAAQFAwYCAQf/xAAvEAACAQMDAgUDAgcAAAAAAAABAgMABBEFEiExQRMiUWGBFDKRBrEVI1KhosHR/8QAGQEAAwEBAQAAAAAAAAAAAAAAAgMEAQAF/8QAGxEBAAMAAwEAAAAAAAAAAAAAAQACEQMSITH/2gAMAwEAAhEDEQA/AD6pIIDDCE2Rj7mPHxU6WVpt23lMkbpCQPxW5KSkCKVGQddrg/BFe59MaSAHeEVBkBjjca8xss9QkuFULt4Ks2Bk9QO39+tbTqrX8EsniIhiaNxjK44xuNb2tm6XjMrh42HBBB5rSytPrG1TfkxkFOfXHFd2yZ12QBZXMNyIIiyTJglk+3jt+4+asWNy0s+yRsKR5WpZbeaRXdUb6g2+4ntnYRj9qp2lpHazxQRoADArIfit3WZiRyeRYjsz2zknNFYXBKIJ/DLyY27PQ+tFPr2saTe9SJw6XbabPGTEpXjdnqDWWqWVtLrYeUGSA2waFSxK5yQ2B6jj809rE9o7BvEBzgcHp70jHtKBC2+NTlCh5Q9yp/10qR+sJFJxmmXF0dQu7uzMlt9OWITJ2nBPBH4r9D0y4FzosV9CmwzjewH9Xeoeo6RJLaStHqaqh8xiS2Cux9zT36SuY4dCfT5WHiROcA+nXNG3rb2Bx0tUxl60ZCJJgoHOG9+Kj6jr1rY6jaxupkudhVY4+2eRk9ulUlDRQvjhGIyfQVx82n/WfqL+JRQXcxDtsRI/LJycHd0AoaNWbydgMnV6ZqdvexeKYnicMVaJyCcg9qK+2d3b6bDDC6pLcZLzFftDE5IBoqnifPsTc9kuKzsrs744jG/cZ6fFMHSZdymOXI7jGM1tcafPA/jW+9nHVd2A1P2l0lxC28LvUeaMt0+aQ1MlGyWYSimNgGbsT1qHIZNMvA5UKsh8wxzV69iSRtqiUHrggOn/AHivGtaFJqOmLLay7LiPzbCPv9uehqfG7kaJU1lG1uRLplyWAP8ALz8VAs7l0sY0jL7cnCD3qRpWp6jc4s7dWMr8FXwdoHckdq6WwtTBM6+IjCNNuQR17mirxtXIN3yaLo1zNah41BLenainLS5ntJy6TgxAcpjvRV9emSNXZXnRSDkZ/apksIV9469qKKFjCT7iDzbkwGHfFKtc3y4VW/yNFFCAfIWzHTtOksVmkTYkkzl5H7kmqllBI+UhO5mPmJ6UUVz6wX5LVppENspeXzv79KKKKYRbP//Z","cat_src":"data:image/jpeg;base64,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","cat_224":"data:image/jpeg;base64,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","scores":[{"name":"직접 설계 CNN (Intermediate)","params":288746,"epochs":5,"acc":0.38,"f1":0.3769},{"name":"ResNet18 · head만 학습","params":5130,"epochs":6,"acc":0.9825,"f1":0.9825},{"name":"ResNet18 · layer3·4 fine-tuning","params":10498570,"epochs":5,"acc":0.9775,"f1":0.9775},{"name":"ResNet18 · 전체 fine-tuning","params":11181642,"epochs":5,"acc":0.9675,"f1":0.9677}]},"power":{"days":4383,"samples":4355,"splits":[3259,731,365],"mean":1323.8,"std":164.5,"win28":[{"d":"2014-12-04","w":3,"v":1639.1},{"d":"2014-12-05","w":4,"v":1604.0},{"d":"2014-12-06","w":5,"v":1363.2},{"d":"2014-12-07","w":6,"v":1272.2},{"d":"2014-12-08","w":0,"v":1584.2},{"d":"2014-12-09","w":1,"v":1632.6},{"d":"2014-12-10","w":2,"v":1648.5},{"d":"2014-12-11","w":3,"v":1631.7},{"d":"2014-12-12","w":4,"v":1578.8},{"d":"2014-12-13","w":5,"v":1342.9},{"d":"2014-12-14","w":6,"v":1246.8},{"d":"2014-12-15","w":0,"v":1551.3},{"d":"2014-12-16","w":1,"v":1563.7},{"d":"2014-12-17","w":2,"v":1564.9},{"d":"2014-12-18","w":3,"v":1519.0},{"d":"2014-12-19","w":4,"v":1460.5},{"d":"2014-12-20","w":5,"v":1302.2},{"d":"2014-12-21","w":6,"v":1195.6},{"d":"2014-12-22","w":0,"v":1363.1},{"d":"2014-12-23","w":1,"v":1326.5},{"d":"2014-12-24","w":2,"v":1154.5},{"d":"2014-12-25","w":3,"v":1089.5},{"d":"2014-12-26","w":4,"v":1101.7},{"d":"2014-12-27","w":5,"v":1198.8},{"d":"2014-12-28","w":6,"v":1168.1},{"d":"2014-12-29","w":0,"v":1316.1},{"d":"2014-12-30","w":1,"v":1300.4},{"d":"2014-12-31","w":2,"v":1183.5}],"target":{"d":"2015-01-01","actual":1111.3},"scores":[{"name":"7일 전 계절 기준선","params":0,"mae":46.8,"rmse":87.7,"winner":false},{"name":"RNN","params":1217,"mae":24.1,"rmse":51.6,"winner":false},{"name":"LSTM","params":4769,"mae":22.5,"rmse":48.5,"winner":true},{"name":"Transformer","params":9601,"mae":23.7,"rmse":49.4,"winner":false}],"swap":{"rnn":1219.5,"lstm":1243.6,"transformer":1265.1}},"core":{"direct":[{"task":"table","model":"project","label":"CALI","score":0.80501},{"task":"image","model":"project","label":"Lion","score":0.338362},{"task":"power","model":"lstm","date":"2015-01-01","value":1243.649,"unit":"GWh"}],"head_ref":{"label":"Cat","score":0.999755}}};
 const host = document.querySelector("[data-svg]"), board = document.querySelector("[data-board]"), btn = document.querySelector("[data-play]");
 const chips = Object.fromEntries([...document.querySelectorAll("[data-chip]")].map(c => [c.dataset.chip, c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -634,30 +653,30 @@ function layout() {
         main: [162, 16], side: [[72, 54, "입력 데이터", "middle"], [918, 54, "모델 서빙", "middle"], [1146, 54, "클라이언트 · Agent", "middle"]] };
 }
 
-/* 노드 규격: 제목 + 구조 위 고유명사 배치 도식 + 짧은 요약 라벨 */
-const IN  = { h: [128, 146], vt: [128, 96],  end: 1, pop: 1 };
+/* 노드 규격: 제목 + 구조 위 고유명사 배치 도식 + 짧은 요약 라벨 (16개 상자 전체 클릭 가능) */
+const IN  = { h: [128, 146], vt: [128, 96],  end: 1 };
 const PRE = { h: [160, 146], vt: [128, 98] };
-const MOD = { h: [256, 146], vt: [128, 118], pop: 1 };
+const MOD = { h: [256, 146], vt: [128, 118] };
 const VAL = { h: [160, 146], vt: [128, 100] };
 const OUT = { h: [160, 146], vt: [128, 96],  c: "--d4", end: 1 };
 
 const BOX = {
-  in_tab:   { ...IN,  u: 72,   v: TAB, c: "--d2", top: "표 · Dry Bean",    topv: "표 · Dry Bean",   sub: "13,543행 · 16특성 · 7품종", subv: "16특성 · 7품종" },
-  in_img:   { ...IN,  u: 72,   v: IMG, c: "--d5", top: "사진 · 동물 10종",  topv: "사진 · 동물 10종", sub: "2,000장 · RGB 3채널",      subv: "2,000장 · RGB" },
-  in_seq:   { ...IN,  u: 72,   v: SEQ, c: "--d1", top: "시계열 · 전력",     topv: "시계열 · 전력",    sub: "4,383일 · 일별 GWh",       subv: "4,383일 · GWh" },
-  p_tab:    { ...PRE, u: 248,  v: TAB, c: "--d2", top: "계층 분할 · 표준화", topv: "계층 · 표준화",    sub: "train fit · 텐서 [B, 16]", subv: "[B, 16]" },
-  p_img:    { ...PRE, u: 248,  v: IMG, c: "--d5", top: "분할 · 전처리 · 증강", topv: "전처리 · 증강",   sub: "ImageNet · [B, 3, 224, 224]", subv: "[B, 3, 224, 224]" },
-  p_seq:    { ...PRE, u: 248,  v: SEQ, c: "--d1", top: "시간순 분할 · 윈도", topv: "시간순 · 28일",    sub: "train 통계 · 텐서 [B, 28, 3]", subv: "[B, 28, 3]" },
-  m_tab:    { ...MOD, u: 488,  v: TAB, c: "--d2", top: "DNN · 잔차 신경망 (MyNet_B)", topv: "DNN · 잔차", sub: "기준: Logistic Regression vs DNN · MyNet_B", subv: "MyNet_B" },
-  m_img:    { ...MOD, u: 488,  v: IMG, c: "--d5", top: "CNN · 전이학습",    topv: "CNN · 전이학습",   sub: "직접 설계(MyCNN_v4) vs 사전학습(ResNet18)", subv: "MyCNN_v4 · ResNet18" },
-  m_seq:    { ...MOD, u: 488,  v: SEQ, c: "--d1", top: "RNN · LSTM · Transformer", topv: "RNN · LSTM · TF", sub: "[B, 28, 3] → 세 구조 비교 → GWh (vs 7일 기준선)", subv: "세 구조 비교" },
-  v_tab:    { ...VAL, u: 724,  v: TAB, c: "--d2", top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · 열 순서 · 통계",  subv: "Macro F1 · frozen.pt" },
-  v_img:    { ...VAL, u: 724,  v: IMG, c: "--d5", top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · 전처리 · 범주",   subv: "정확도 · best.pt" },
-  v_seq:    { ...VAL, u: 724,  v: SEQ, c: "--d1", top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · manifest.json",  subv: "MAE · <모델>.pt" },
-  core:     { u: 918, v: IMG, h: [164, 530], vt: [408, 152], c: "--d4", pop: 1, top: "추론 서버 (AI Core)" },
-  out_api:  { ...OUT, u: 1146, v: TAB, top: "로컬 · HTTP API", topv: "로컬 · HTTP",    sub: "Core · HttpModel 어댑터", subv: "Core · HttpModel" },
-  out_tool: { ...OUT, u: 1146, v: IMG, top: "LangChain Tool",  topv: "LangChain Tool", sub: "@tool · 3종 도구 래핑",    subv: "Tool 3종" },
-  out_mcp:  { ...OUT, u: 1146, v: SEQ, top: "MCP · LangGraph", topv: "MCP · Agent",   sub: "도구 공개 · Agent 연동",   subv: "Agent 연동" }
+  in_tab:   { ...IN,  u: 72,   v: TAB, c: "--d2", pop: ["in_tab"],       top: "표 · Dry Bean",    topv: "표 · Dry Bean",   sub: "13,543행 · 16특성 · 7품종", subv: "16특성 · 7품종" },
+  in_img:   { ...IN,  u: 72,   v: IMG, c: "--d5", pop: ["in_img"],       top: "사진 · 동물 10종",  topv: "사진 · 동물 10종", sub: "2,000장 · RGB 3채널",      subv: "2,000장 · RGB" },
+  in_seq:   { ...IN,  u: 72,   v: SEQ, c: "--d1", pop: ["in_seq"],       top: "시계열 · 전력",     topv: "시계열 · 전력",    sub: "4,383일 · 일별 GWh",       subv: "4,383일 · GWh" },
+  p_tab:    { ...PRE, u: 248,  v: TAB, c: "--d2", pop: ["pre", "tab"],   top: "계층 분할 · 표준화", topv: "계층 · 표준화",    sub: "train fit · 텐서 [B, 16]", subv: "[B, 16]" },
+  p_img:    { ...PRE, u: 248,  v: IMG, c: "--d5", pop: ["pre", "img"],   top: "분할 · 전처리 · 증강", topv: "전처리 · 증강",   sub: "ImageNet · [B, 3, 224, 224]", subv: "[B, 3, 224, 224]" },
+  p_seq:    { ...PRE, u: 248,  v: SEQ, c: "--d1", pop: ["pre", "seq"],   top: "시간순 분할 · 윈도", topv: "시간순 · 28일",    sub: "train 통계 · 텐서 [B, 28, 3]", subv: "[B, 28, 3]" },
+  m_tab:    { ...MOD, u: 488,  v: TAB, c: "--d2", pop: ["m_tab"],        top: "DNN · 잔차 신경망 (MyNet_B)", topv: "DNN · 잔차", sub: "기준: Logistic Regression vs DNN · MyNet_B", subv: "MyNet_B" },
+  m_img:    { ...MOD, u: 488,  v: IMG, c: "--d5", pop: ["m_img"],        top: "CNN · 전이학습",    topv: "CNN · 전이학습",   sub: "직접 설계(MyCNN_v4) vs 사전학습(ResNet18)", subv: "MyCNN_v4 · ResNet18" },
+  m_seq:    { ...MOD, u: 488,  v: SEQ, c: "--d1", pop: ["m_seq"],        top: "RNN · LSTM · Transformer", topv: "RNN · LSTM · TF", sub: "[B, 28, 3] → 세 구조 비교 → GWh (vs 7일 기준선)", subv: "세 구조 비교" },
+  v_tab:    { ...VAL, u: 724,  v: TAB, c: "--d2", pop: ["val", "tab"],   top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · 열 순서 · 통계",  subv: "Macro F1 · frozen.pt" },
+  v_img:    { ...VAL, u: 724,  v: IMG, c: "--d5", pop: ["val", "img"],   top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · 전처리 · 범주",   subv: "정확도 · best.pt" },
+  v_seq:    { ...VAL, u: 724,  v: SEQ, c: "--d1", pop: ["val", "seq"],   top: "검증 · 아티팩트",   topv: "검증 · 아티팩트",  sub: "가중치 · manifest.json",  subv: "MAE · <모델>.pt" },
+  core:     { u: 918, v: IMG, h: [164, 530], vt: [408, 152], c: "--d4", pop: ["core"], top: "추론 서버 (AI Core)" },
+  out_api:  { ...OUT, u: 1146, v: TAB, pop: ["client", "api"],  top: "로컬 · HTTP API", topv: "로컬 · HTTP",    sub: "Core · HttpModel 어댑터", subv: "Core · HttpModel" },
+  out_tool: { ...OUT, u: 1146, v: IMG, pop: ["client", "tool"], top: "LangChain Tool",  topv: "LangChain Tool", sub: "@tool · 3종 도구 래핑",    subv: "Tool 3종" },
+  out_mcp:  { ...OUT, u: 1146, v: SEQ, pop: ["client", "mcp"],  top: "MCP · LangGraph", topv: "MCP · Agent",   sub: "도구 공개 · Agent 연동",   subv: "Agent 연동" }
 };
 
 /* 흐르는 토큰 경로와 시각 (14초 반복). 오른쪽은 AI Core 공통 버스(BUS)를 통해 3개 호출 경로로 분기한다. */
@@ -1129,7 +1148,7 @@ function draw() {
     B[k] = { g, r };
     if (k === "core") {
       drawCore(g, r);
-      makeOpener(g, r, k, "모델 서빙 · 추론 서버");
+      makeOpener(g, r, b.pop, "추론 서버 (AI Core)");
       continue;
     }
     el("rect", { class: "base", x: r.x, y: r.y, width: r.w, height: r.h, rx: 11 }, g);
@@ -1139,7 +1158,7 @@ function draw() {
     const vg = el("g", { class: "viz", transform: `translate(${r.cx.toFixed(1)},${vy.toFixed(1)}) scale(${sc})` }, g);
     VIZ[k](vg, L.vert);
     text(g, r.cx, r.y + r.h - (L.vert ? 9 : 11), L.vert ? b.subv : b.sub, "s");
-    if (b.pop) makeOpener(g, r, k, b.top);
+    if (b.pop) makeOpener(g, r, b.pop, b.top);
   }
   render(clock);
 }
@@ -1302,21 +1321,44 @@ function sparkSvg(win28, target) {
   </svg>`;
 }
 
+function cmpCards(items, focus) {
+  return `<div class="cmp">${items.map(it => {
+    const picked = focus && it.key === focus;
+    const tags = (it.tags || []).map(t => `<span class="tag">${t}</span>`).join("");
+    const rows = it.rows.map(([lb, txt]) => `<div class="cmp-row"><em>${lb}</em><span>${txt}</span></div>`).join("");
+    return `<div class="cmp-item${picked ? " pick" : ""}" style="--ic:var(${it.c})">
+      <div class="cmp-top"><b>${it.title}</b>${picked ? '<span class="pick-badge">선택한 단계</span>' : ""}${tags}</div>
+      <div class="cmp-grid">${rows}</div>
+    </div>`;
+  }).join("")}</div>`;
+}
+
 const POP = {
   in_tab: () => {
-    const B = F.bean;
+    const B = F.bean, imb = B.imbalance;
     const head = `<tr>${B.cols.map((c, i) => `<th${i === B.cols.length - 1 ? ' class="l"' : ''}>${esc(c)}</th>`).join("")}</tr>`;
     const rows = B.sample.map(r => `<tr>${r.map((v, i) => `<td${i === r.length - 1 ? ' class="l"' : ''}>${i === 0 ? fmt(v) : esc(v)}</td>`).join("")}</tr>`).join("");
+    const sdHead = `<tr><th class="l">SEKER 1행</th>${B.scale_demo.map(x => `<th>${esc(x.col)}</th>`).join("")}</tr>`;
+    const sdRaw = `<tr><td class="l">원본 값</td>${B.scale_demo.map(x => `<td>${x.col === "Area" ? fmt(x.raw) : x.raw}</td>`).join("")}</tr>`;
+    const sdZ = `<tr class="win"><td class="l">표준화 후 (z)</td>${B.scale_demo.map(x => `<td>${x.z > 0 ? "+" + x.z.toFixed(2) : x.z.toFixed(2)}</td>`).join("")}</tr>`;
     return {
-      kind: `원천 입력 · 정형 표 · dry_bean.csv`,
+      kind: `1단계 · 입력 데이터 · 정형 표 (dry_bean.csv)`,
       title: `표 · Dry Bean (${fmt(B.rows)}행 × ${B.n_features}특성)`,
       c: "--d2",
-      body: `<div><p class="lbl">원본 ${fmt(B.raw_rows)}행에서 중복 68행 제거 → ${B.n_classes}품종 대표 4행 (16개 수치 특성 중 5열)</p>
-        <div class="scroll"><table>${head}${rows}</table></div></div>
-        <div class="tags"><span class="tag">계층 분할 60 / 20 / 20 (${B.splits.map(fmt).join(" / ")})</span><span class="tag">훈련 행 기준 StandardScaler.fit</span><span class="tag">입력 텐서 [배치 B, 특성 16]</span></div>`,
+      purpose: `열마다 단위와 범위가 크게 다른 16개 수치 특성으로 7개 콩 품종을 분류하는 정형 데이터입니다.`,
+      body: `<div><p class="lbl">원본 ${fmt(B.raw_rows)}행 중 중복 68행 제거 · 대표 4품종 (16특성 중 5열)</p>
+          <div class="scroll"><table>${head}${rows}</table></div></div>
+        <div><p class="lbl">표준화 전 · 후 체감 (train ${fmt(B.splits[0])}행 기준 StandardScaler · 단위 약 3만 배 격차 정렬)</p>
+          <div class="scroll"><table>${sdHead}${sdRaw}${sdZ}</table></div></div>
+        <div class="tags">
+          <span class="tag">분할 60 / 20 / 20 (${B.splits.map(fmt).join(" / ")})</span>
+          <span class="tag">품종 불균형 · ${imb.top_cls} ${fmt(imb.top_n)} vs ${imb.min_cls} ${fmt(imb.min_n)} (${imb.ratio}배)</span>
+          <span class="tag">입력 텐서 [B, 16]</span>
+        </div>`,
+      featTitle: `이 데이터의 특징과 주의점`,
       feat: [
-        `<code>Area</code>(수만)와 <code>roundness</code>(0~1)처럼 열마다 단위가 달라 표준화가 필요합니다.`,
-        `훈련 행에서만 <code>fit</code>한 평균·표준편차와 열 순서를 체크포인트에 함께 저장해 추론 때 재현합니다.`
+        `<code>Area</code>(수만)와 <code>roundness</code>(0~1)처럼 열별 크기 차이가 커서, 표준화 없이 넣으면 큰 단위 열이 학습을 지배합니다.`,
+        `품종 건수가 최대 ${imb.ratio}배 차이 나므로 전체 정확도만 보면 소수 품종 오분류가 가려집니다.`
       ],
       cite: `Dry Bean Dataset · KOKLU &amp; OZKAN (2020), UCI 602, CC BY 4.0`
     };
@@ -1324,19 +1366,20 @@ const POP = {
   in_img: () => {
     const I = F.img;
     return {
-      kind: `원천 입력 · 비정형 이미지 · 동물 사진 2,000장`,
+      kind: `1단계 · 입력 데이터 · 비정형 이미지 (동물 2,000장)`,
       title: `사진 · 동물 ${I.classes.length}종 분류 (${fmt(I.total)}장)`,
       c: "--d5",
+      purpose: `크기와 비율이 제각각인 RGB 사진을 픽셀의 2차원 이웃 배치를 유지한 채 모델 입력 크기(224×224)로 맞추는 비정형 데이터입니다.`,
       body: `<div class="two">
-          <div><p class="lbl">기준 검산 사진 chelsea.png (${I.cat_wh[0]} × ${I.cat_wh[1]} · RGB)</p><img src="${I.cat_src}" alt="고양이 기준 사진 원본"></div>
-          <div><p class="lbl">Resize(256) → CenterCrop(224) · 이후 ToTensor · ImageNet Normalize</p><img src="${I.cat_224}" alt="Resize 256 뒤 CenterCrop 224로 자른 고양이 사진" style="max-width:210px"></div>
+          <div><p class="lbl">원본 chelsea.png (${I.cat_wh[0]} × ${I.cat_wh[1]} · RGB 3채널)</p><img src="${I.cat_src}" alt="고양이 기준 사진 원본"></div>
+          <div><p class="lbl">Resize(256) → CenterCrop(224) · 이후 ImageNet Normalize</p><img src="${I.cat_224}" alt="Resize 256 뒤 CenterCrop 224로 자른 고양이 사진" style="max-width:210px"></div>
         </div>
-        <div><p class="lbl">${I.classes.length}개 범주 · 분할 train ${fmt(I.splits[0])} / valid ${fmt(I.splits[1])} / test ${fmt(I.splits[2])} · 입력 텐서 [배치 B, 채널 3, 224, 224]</p>
+        <div><p class="lbl">균형 분할 train ${fmt(I.splits[0])} / valid ${fmt(I.splits[1])} / test ${fmt(I.splits[2])} · 입력 텐서 [배치 B, 채널 3, 224, 224]</p>
         <div class="tags">${I.classes.map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div></div>`,
+      featTitle: `이 데이터의 특징과 주의점`,
       feat: [
-        `픽셀을 펼치지 않고 <code>[배치 B, 채널 3, 높이 224, 너비 224]</code> 4차원 텐서로 입력합니다.`,
-        `분할 간 중복 파일은 SHA-256으로 차단합니다.`,
-        `<code>RandomHorizontalFlip</code> 같은 증강(augmentation)은 훈련 집합에만 적용합니다.`
+        `열 이름 없이 픽셀마다 RGB 숫자 3개만 들어 있으므로, 1차원으로 펼치지 않고 공간 배치를 유지한 4차원 텐서 <code>[B, 3, 224, 224]</code>로 입력합니다.`,
+        `사진마다 가로·세로 크기가 달라 <code>Resize(256) → CenterCrop(224)</code>와 <code>ImageNet</code> 정규화로 사전학습 전처리 규격을 맞춥니다.`
       ],
       cite: `Chelsea · Stefan van der Walt (scikit-image, CC0) · 동물 사진 2,000장 (Day51 수업 데이터셋)`
     };
@@ -1344,125 +1387,305 @@ const POP = {
   in_seq: () => {
     const P = F.power;
     return {
-      kind: `원천 입력 · 시계열 · 독일 일별 전력 소비량`,
-      title: `시계열 · 전력 소비량 (${fmt(P.days)}일 → ${fmt(P.samples)}표본)`,
+      kind: `1단계 · 입력 데이터 · 시계열 (opsd_germany_daily.csv)`,
+      title: `시계열 · 독일 일별 전력 소비량 (${fmt(P.days)}일)`,
       c: "--d1",
-      body: `<div><p class="lbl">실제 28일 윈도 (2014-12-04 ~ 2014-12-31)와 다음 날 실제값</p>${sparkSvg(P.win28, P.target)}</div>
-        <div class="tags"><span class="tag">시간순 분할 train ${fmt(P.splits[0])} / valid ${fmt(P.splits[1])} / test ${fmt(P.splits[2])}</span><span class="tag">훈련 평균 ${fmt(P.mean)} · 표준편차 ${P.std} GWh</span><span class="tag">입력 텐서 [배치 B, 28일, 특성 3]</span></div>`,
+      purpose: `시간 순서와 평일·주말 주기가 예측 단서인 연속 데이터로, 과거 28일 흐름을 보고 다음 날 소비량(GWh)을 예측합니다.`,
+      body: `<div><p class="lbl">실제 28일 입력 구간 (2014-12-04 ~ 2014-12-31)과 다음 날 실제 소비량</p>${sparkSvg(P.win28, P.target)}</div>
+        <div class="tags"><span class="tag">4,383일 → 28일 윈도 ${fmt(P.samples)}표본</span><span class="tag">시간순 분할 ${P.splits.map(fmt).join(" / ")}</span><span class="tag">훈련 평균 ${fmt(P.mean)} · 표준편차 ${P.std} GWh</span><span class="tag">입력 텐서 [B, 28, 3]</span></div>`,
+      featTitle: `이 데이터의 특징과 주의점`,
       feat: [
-        `순서가 예측 단서이므로 무작위로 섞지 않고 정답 날짜 기준으로 시간순 분할합니다.`,
-        `소비량 표준화 평균·표준편차는 훈련 구간에서만 구합니다.`,
-        `요일은 일요일과 월요일이 이어지도록 <code>sin</code>·<code>cos</code> 원 좌표로 변환합니다.`
+        `그래프의 회색 음영(주말)마다 소비량이 반복 하락하듯, <b>과거 시점의 순서와 요일 주기</b> 자체가 핵심 예측 단서입니다.`,
+        `행을 무작위로 섞으면 미래 날짜가 훈련에 섞여 누수가 생기므로, 정답 날짜 기준으로 과거→미래 순서 그대로 분할합니다.`
       ],
       cite: `Open Power System Data · jenfly/opsd (MIT)`
     };
   },
-  m_tab: () => {
-    const rows = F.bean.scores.map(s => `<tr><td class="l">${esc(s.name)}</td><td>${s.acc.toFixed(4)}</td><td>${s.f1.toFixed(4)}</td></tr>`).join("");
+  pre: (focus) => {
+    const B = F.bean, se = B.scale_exp, P = F.power;
     return {
-      kind: `모델 설계 · 학습 · 표 분류`,
-      title: `DNN · 잔차 신경망 (MyNet_B)`,
-      c: "--d2",
-      body: `<div><p class="lbl">MyNet_B 층 흐름</p><div class="steps"><span>입력 [B, 16]</span><i>→</i><span>Linear(16→32) · ReLU</span><i>→</i><span>TableBlock ×2 · ReLU(x + F(x))</span><i>→</i><span>Linear(32→16→7) logits</span></div></div>
-        <div><p class="lbl">독립 시험 집합 (2,709행) 실측 비교</p><div class="scroll"><table><tr><th class="l">모델</th><th>정확도</th><th>Macro F1</th></tr>${rows}</table></div></div>`,
+      kind: `2단계 · 분할 · 전처리 · 데이터 형태별 방법 비교`,
+      title: `분할 · 전처리 · 세 데이터의 방법 차이`,
+      c: focus === "img" ? "--d5" : focus === "seq" ? "--d1" : "--d2",
+      purpose: `데이터 누수(train 기준)를 막으면서 표·사진·시계열 각각의 구조를 모델이 읽을 수 있는 텐서로 바꾸는 단계입니다.`,
+      body: cmpCards([
+        {
+          key: "tab", c: "--d2", title: "표 · 계층 분할 + StandardScaler", tags: ["텐서 [B, 16]"],
+          rows: [
+            ["분할 방법", `<b>계층 분할 (60/20/20)</b> · 7품종 비율을 train·valid·test에 동일하게 유지합니다.`],
+            ["변환 방법", `<code>StandardScaler.fit(train)</code> · 훈련 행의 평균·표준편차로 16열 단위를 정렬합니다.`],
+            ["실측 근거", `Day50 3-seed 실험에서 표준화 적용 시 검증 Macro F1 <b>${se.base_f1.toFixed(4)}</b>, 미적용 시 <b>${se.raw_f1.toFixed(4)}</b>(손실 ${se.raw_loss.toFixed(2)})로 크게 갈렸습니다.`]
+          ]
+        },
+        {
+          key: "img", c: "--d5", title: "사진 · 중복 차단 + 평가 전처리 + train 증강", tags: ["텐서 [B, 3, 224, 224]"],
+          rows: [
+            ["분할 방법", `<b>SHA-256 중복 차단</b> · 같은 이미지 파일이 train과 valid·test에 겹쳐 들어가는 누수를 막습니다.`],
+            ["변환 방법", `<code>Resize(256) → CenterCrop(224) → ImageNet Normalize</code>로 사전학습 전처리 규격을 맞춥니다.`],
+            ["train·평가 차이", `<code>RandomHorizontalFlip</code> 같은 증강(augmentation)은 <b>train에만</b> 적용하고, valid·test는 고정 변환으로 일관되게 평가합니다.`]
+          ]
+        },
+        {
+          key: "seq", c: "--d1", title: "시계열 · 시간순 분할 + 28일 윈도 + 요일 sin·cos", tags: ["텐서 [B, 28, 3]"],
+          rows: [
+            ["분할 방법", `<b>시간순 분할</b> · 무작위 셔플 없이 과거(${fmt(P.splits[0])}일) → 중간(${fmt(P.splits[1])}일) → 미래(${fmt(P.splits[2])}일)로 나눕니다.`],
+            ["변환 방법", `28일 슬라이딩 윈도마다 소비량을 <b>train 평균·표준편차</b>로 표준화하고, 요일을 <code>sin</code>·<code>cos</code> 2채널로 붙입니다.`],
+            ["표현 차이", `요일을 숫자 0~6으로 두면 일요일(6)과 월요일(0) 거리가 멀어지므로, 원 위 좌표(<code>sin</code>·<code>cos</code>)로 이어지게 표현합니다.`]
+          ]
+        }
+      ], focus),
+      featTitle: `방법 간 핵심 차이`,
       feat: [
-        `선형 층 사이 <code>ReLU</code>로 비선형 경계를 만들고, <code>ReLU(x + F(x))</code> 잔차 블록이 수정량만 배우며 덧셈 경로로 기울기를 전달합니다.`,
-        `품종별 건수가 달라 <code>Macro F1</code> 기준으로 비교합니다.`,
-        `인계 파일 <code>frozen.pt</code>에 <code>selected</code>(ML/DNN)·<code>project</code>(<code>MyNet_B</code>)·열 순서·표준화 통계·품종을 함께 묶습니다.`
+        `<b>분할 기준</b>이 데이터 성격에 따라 달라집니다(표: 품종 비율 유지 · 사진: 중복 파일 차단 · 시계열: 시간 순서 보존).`,
+        `<b>공통 규칙</b>은 하나입니다. 표준화 통계와 증강은 모두 <code>train</code>에서만 적용해 검증·시험 누수를 막습니다.`
       ],
-      cite: `Day50 실습 예시 기록 (07_agent/03_ai_core/20261228/mentor/basic/예시)`
+      cite: `Day50 s04_data.py·ranking.csv · Day51 support.py · Day52 sequence.py`
+    };
+  },
+  m_tab: () => {
+    const B = F.bean, ra = B.res_exp.A, rb = B.res_exp.B;
+    const desc = [
+      `16개 특성의 가중합으로 선형 결정 경계를 만드는 기준 모델`,
+      `<code>Linear</code> 층 사이에 <code>ReLU</code>를 넣어 비선형 결정 경계를 학습`,
+      `<code>TableBlock</code>이 수정량 <code>F(x)</code>만 배우고 <code>ReLU(x + F(x))</code> 덧셈 경로로 기울기 전달`
+    ];
+    const rows = B.scores.map((s, i) => `<tr><td class="l"><b>${esc(s.name)}</b></td><td class="desc">${desc[i]}</td><td>${s.acc.toFixed(4)}</td><td>${s.f1.toFixed(4)}</td></tr>`).join("");
+    const ratio = (rb.first_grad / ra.first_grad).toFixed(1);
+    return {
+      kind: `3단계 · 모델 설계 · 학습 · 표 분류 (Day50)`,
+      title: `표 모델 · ML vs 기본 DNN vs 잔차 신경망`,
+      c: "--d2",
+      purpose: `정형 표에서 선형 기준 모델과 딥러닝 구조의 차이를 비교하고, 잔차 연결(x + F(x))이 역전파 기울기를 어떻게 유지하는지 확인합니다.`,
+      body: `<div><p class="lbl">세 방법의 구조 차이와 독립 시험 집합 (${fmt(B.splits[2])}행) 실측 결과</p>
+          <div class="scroll"><table><tr><th class="l">방법</th><th class="l">구조와 역할</th><th>정확도</th><th>Macro F1</th></tr>${rows}</table></div></div>
+        <div><p class="lbl">잔차 연결 유무 대조 (같은 ${fmt(ra.params)}파라미터 · ${ra.epochs} epoch · 3-seed 평균)</p>
+          <div class="pair">
+            <div class="mini-box"><b>Path A · 잔차 없음 (순차 적층)</b><span class="mini-num">첫 층 기울기 ${ra.first_grad.toFixed(3)}</span><span>검증 손실 ${ra.val_loss.toFixed(4)} · Macro F1 ${ra.val_f1.toFixed(4)}</span></div>
+            <div class="mini-box hi" style="--c:var(--d2)"><b>Path B · 잔차 연결 MyNet_B (x + F(x))</b><span class="mini-num">첫 층 기울기 ${rb.first_grad.toFixed(3)} (${ratio}배)</span><span>검증 손실 ${rb.val_loss.toFixed(4)} · Macro F1 ${rb.val_f1.toFixed(4)}</span></div>
+          </div></div>`,
+      featTitle: `방법 간 핵심 차이`,
+      feat: [
+        `정형 표에서는 선형 모델(<code>${B.scores[0].f1.toFixed(4)}</code>)도 이미 강하지만, 가장 작은 표 데이터로 <code>ReLU</code> 비선형 층과 잔차 블록 원리를 직접 확인합니다.`,
+        `같은 파라미터(${fmt(ra.params)}개)·초기 ${ra.epochs} epoch 조건에서 잔차 연결을 둔 <code>Path B</code>가 첫 층 기울기를 ${ratio}배 더 크게 전달하며 검증 손실을 더 빠르게 낮췄습니다.`
+      ],
+      cite: `Day50 실습 예시 기록 (test.csv · residual_test.csv · residual_compare.csv)`
     };
   },
   m_img: () => {
-    const rows = F.img.scores.map((s, i) => `<tr${i === 1 ? ' class="win"' : ''}><td class="l">${esc(s.name)}</td><td>${fmt(s.params)}</td><td>${s.epochs}</td><td>${s.acc.toFixed(4)}</td><td>${s.f1.toFixed(4)}</td></tr>`).join("");
+    const desc = [
+      `3×3 <code>Conv2d</code>(weight sharing)·<code>MaxPool2d</code>·<code>GAP</code>을 1,200장으로 처음부터 학습`,
+      `ImageNet 사전학습 <code>backbone</code>(특징 추출부)은 동결하고 10종 <code>head</code>(분류기)만 학습`,
+      `상위 특징 블록(<code>layer3</code>·<code>layer4</code>)과 <code>head</code>를 함께 fine-tuning(미세조정)`,
+      `<code>backbone</code> 전체 가중치를 동물 사진에 맞춰 fine-tuning`
+    ];
+    const rows = F.img.scores.map((s, i) => `<tr${i === 1 ? ' class="win"' : ''}><td class="name"><b>${esc(s.name)}</b></td><td class="desc">${desc[i]}</td><td>${fmt(s.params)}</td><td>${s.epochs}</td><td>${s.acc.toFixed(4)}</td><td>${s.f1.toFixed(4)}</td></tr>`).join("");
     return {
-      kind: `모델 설계 · 학습 · 이미지 분류`,
-      title: `CNN · 전이학습과 Fine-tuning`,
+      kind: `3단계 · 모델 설계 · 학습 · 이미지 분류 (Day51)`,
+      title: `사진 모델 · 직접 CNN vs 전이학습 · Fine-tuning`,
       c: "--d5",
-      body: `<div><p class="lbl">구조 흐름</p><div class="steps"><span>Conv2d (3×3 가중치 공유)</span><i>→</i><span>BatchNorm2d · ReLU · MaxPool2d</span><i>→</i><span>Residual(ReLU(x+F(x))) / ResNet18</span><i>→</i><span>GAP(전역 평균 풀링) → 10범주 logits</span></div></div>
-        <div><p class="lbl">동물 사진 1,200장 학습 · 검증 400장 전략별 실측 비교</p><div class="scroll"><table><tr><th class="l">전략</th><th>학습 파라미터</th><th>epoch</th><th>검증 정확도</th><th>Macro F1</th></tr>${rows}</table></div></div>`,
+      purpose: `동물 사진 1,200장으로 바닥부터 CNN을 학습하는 방식과, 사전학습 ResNet18의 학습 범위를 달리하는 전이학습 전략의 차이를 비교합니다.`,
+      body: `<div><p class="lbl">학습 범위별 전략 차이와 검증 집합 (400장) 실측 비교</p>
+          <div class="scroll"><table><tr><th class="l">전략</th><th class="l">학습 범위와 방식</th><th>파라미터</th><th>epoch</th><th>정확도</th><th>Macro F1</th></tr>${rows}</table></div></div>`,
+      featTitle: `방법 간 핵심 차이`,
       feat: [
-        `3×3 커널을 모든 위치에 똑같이 적용(weight sharing)해 파라미터를 줄이고, <code>GAP</code>(Global Average Pooling, 전역 평균 풀링)으로 채널당 평균 하나로 압축합니다.`,
-        `동물 사진 1,200장(5~6 epoch)에서는 사전학습 <code>backbone</code>(특징 추출부) 동결 + <code>head</code>(분류기) 학습이 가장 높았고, <code>fine-tuning</code>(미세조정) 범위는 검증 점수로 결정합니다.`,
-        `Day52 기본 연결에는 직접 설계 잔차 CNN(<code>MyCNN_v4</code>)을 쓰고, <code>ResNet18 head</code>는 비교 후보로 대조합니다.`
+        `<b>직접 학습(${F.img.scores[0].acc.toFixed(4)}) → 전이학습 head(${F.img.scores[1].acc.toFixed(4)})</b>: 1,200장·5~6 epoch 조건에서는 바닥부터 필터를 익히는 것보다, ImageNet 사전학습 <code>backbone</code> 위에 <code>head</code> 파라미터 ${fmt(F.img.scores[1].params)}개만 학습한 편이 60%p 높았습니다.`,
+        `<b>fine-tuning 범위 선택</b>: 학습 파라미터를 많이 풀수록 점수가 무조건 오르지 않습니다. ImageNet과 비슷한 동물 사진에서는 과적합 부담이 적은 <code>head</code> 단독 학습이 가장 높았고, 미세조정 범위는 검증 점수로 결정합니다.`
       ],
+      note: `참고 · Day52 통합 추론 서버의 기본 이미지 모델은 7교시 직접 설계 잔차 CNN(<code>MyCNN_v4</code>, <code>best.pt</code>)으로 연결하고, <code>ResNet18 head</code>는 비교 후보로 대조합니다.`,
       cite: `Day51 강의 실측 기록 (20261229_Day07_AI_Core_CNN_강의자료_v5.html)`
     };
   },
   m_seq: () => {
-    const rows = F.power.scores.map(s => `<tr${s.winner ? ' class="win"' : ''}><td class="l">${esc(s.name)}${s.winner ? ' (seed=42 선정)' : ''}</td><td>${s.params ? fmt(s.params) : '-'}</td><td>${s.mae.toFixed(1)}</td><td>${s.rmse.toFixed(1)}</td></tr>`).join("");
+    const desc = [
+      `모델 없이 일주일 전(t−7) 소비량을 그대로 예측하는 출발선`,
+      `하루씩 순차 입력을 읽으며 <code>hidden state</code> 하나에 기억을 압축해 전달`,
+      `<code>cell state</code>와 <code>gate</code>로 남길 과거와 버릴 과거를 선별해 긴 흐름 유지`,
+      `<code>positional embedding</code> + <code>Self-Attention</code>으로 28일 전체를 한 번에 서로 참조`
+    ];
+    const rows = F.power.scores.map((s, i) => `<tr${s.winner ? ' class="win"' : ''}><td class="l"><b>${esc(s.name)}</b>${s.winner ? ' (seed=42 선정)' : ''}</td><td class="desc">${desc[i]}</td><td>${s.params ? fmt(s.params) : '-'}</td><td>${s.mae.toFixed(1)}</td><td>${s.rmse.toFixed(1)}</td></tr>`).join("");
     return {
-      kind: `모델 설계 · 학습 · 시계열 예측`,
-      title: `RNN · LSTM · Transformer 비교`,
+      kind: `3단계 · 모델 설계 · 학습 · 시계열 예측 (Day52)`,
+      title: `시계열 모델 · RNN vs LSTM vs Transformer`,
       c: "--d1",
-      body: `<div><p class="lbl">세 모델 공통 입출력</p><div class="steps"><span>입력 [B, 28, 3]</span><i>→</i><span>RNN(hidden state) · LSTM(cell state·gate) · Transformer(positional embedding·Self-Attention)</span><i>→</i><span>다음 날 예측 [B]</span></div></div>
-        <div><p class="lbl">검증 구간 (731일 · 20 epoch · seed=42 · 단위 GWh) 실측 비교</p><div class="scroll"><table><tr><th class="l">모델</th><th>파라미터</th><th>검증 MAE</th><th>검증 RMSE</th></tr>${rows}</table></div></div>`,
+      purpose: `지난 28일 입력 [B, 28, 3]으로 다음 날 전력 소비량(GWh)을 예측할 때, 과거 정보를 다루는 4가지 방법의 구조와 오차 차이를 비교합니다.`,
+      body: `<div><p class="lbl">과거 기억 방식 차이와 검증 구간 (731일 · 20 epoch · seed=42 · 단위 GWh) 실측 비교</p>
+          <div class="scroll"><table><tr><th class="l">방법</th><th class="l">과거 28일을 다루는 방식</th><th>파라미터</th><th>MAE</th><th>RMSE</th></tr>${rows}</table></div></div>`,
+      featTitle: `방법 간 핵심 차이`,
       feat: [
-        `세 모델 모두 7일 전 계절 기준선(MAE ${F.power.scores[0].mae} GWh)의 절반 수준으로 오차를 줄입니다.`,
-        `입력 28일이 모두 과거이므로 Transformer에 causal mask를 쓰지 않습니다.`,
-        `검증 MAE로 후보를 고르되 시드에 따라 LSTM·Transformer 순위는 바뀔 수 있으며, 큰 오차는 주로 공휴일처럼 입력에 없는 일정에서 발생합니다.`
+        `세 신경망 모두 7일 전 기준선(MAE ${F.power.scores[0].mae} GWh)의 <b>절반 수준</b>으로 오차를 줄이지만, 과거를 다루는 구조(순차 압축 vs 게이트 선별 vs 28일 동시 참조)가 다릅니다.`,
+        `파라미터가 가장 큰 Transformer(${fmt(F.power.scores[3].params)}개)가 항상 이기지 않으므로, 검증 MAE 실측으로 후보를 비교해 배포 모델을 고릅니다.`
       ],
+      note: `참고 · 입력 28일이 모두 과거이므로 Transformer에 causal mask를 쓰지 않습니다. 시드에 따라 LSTM과 Transformer 순위는 달라질 수 있으며, 큰 오차는 주로 공휴일처럼 입력에 없는 일정에서 발생합니다.`,
       cite: `Day52 강의 실측 기록 (20261230_Day08_AI_Core_Sequence_Agent_강의자료_v4.html)`
     };
   },
+  val: (focus) => {
+    const imb = F.bean.imbalance;
+    return {
+      kind: `4단계 · 검증 · 아티팩트 · 지표와 저장 규격 비교`,
+      title: `검증 · 아티팩트 · 지표 선택과 체크포인트 패키징`,
+      c: focus === "img" ? "--d5" : focus === "seq" ? "--d1" : "--d2",
+      purpose: `문제 유형에 맞는 지표로 검증 집합에서 후보를 고른 뒤 시험 집합을 1회 평가하고, 서빙 시 동일하게 재현되도록 가중치와 전처리 규격을 함께 묶습니다.`,
+      body: cmpCards([
+        {
+          key: "tab", c: "--d2", title: "표 · Macro F1 + frozen.pt", tags: ["불균형 다중 분류"],
+          rows: [
+            ["지표 선택 이유", `7품종 건수가 최대 ${imb.ratio}배 차이 나므로, 모든 품종 F1을 동등하게 평균 내는 <b>Macro F1</b>으로 소수 품종 성능까지 평가합니다.`],
+            ["아티팩트 구성", `<code>frozen.pt</code>에 가중치(<code>selected</code> ML/DNN · <code>project</code> <code>MyNet_B</code>) + <b>열 순서</b> + <b>train 표준화 평균·표준편차</b> + 품종 목록을 묶습니다.`]
+          ]
+        },
+        {
+          key: "img", c: "--d5", title: "사진 · 정확도·혼동행렬 + best.pt", tags: ["균형 10종 분류"],
+          rows: [
+            ["지표 선택 이유", `10개 동물 범주가 각 40장으로 균형 분할되어 <b>정확도</b>와 함께 <b>혼동행렬</b>로 어느 동물끼리 헷갈리는지 확인합니다.`],
+            ["아티팩트 구성", `<code>best.pt</code>에 최고 검증 시점의 가중치(<code>state_dict</code>) + <b>평가 전처리 규격</b>(256→224·ImageNet) + 10종 클래스 순서를 함께 기록합니다.`]
+          ]
+        },
+        {
+          key: "seq", c: "--d1", title: "시계열 · MAE·RMSE + <모델>.pt · manifest.json", tags: ["연속 수치 회귀"],
+          rows: [
+            ["지표 선택 이유", `전력량(GWh) 연속값 예측이므로 평균 오차 크기(<b>MAE</b>)와 큰 오차에 민감한 <b>RMSE</b>를 함께 비교합니다.`],
+            ["아티팩트 구성", `후보별 체크포인트(<code>rnn.pt</code>·<code>lstm.pt</code>·<code>transformer.pt</code>) + <b>train 평균·표준편차(GWh 역변환용)</b> + 선정 기록(<code>manifest.json</code>·<code>scores.json</code>)을 저장합니다.`]
+          ]
+        }
+      ], focus),
+      featTitle: `방법 간 핵심 차이`,
+      feat: [
+        `<b>평가 지표는 문제 유형을 따릅니다</b>(불균형 분류 → Macro F1 · 균형 다중 분류 → 정확도·혼동행렬 · 연속 수치 예측 → MAE·RMSE).`,
+        `<b>가중치(.pt)만 저장하면 서빙에서 깨집니다.</b> 열 순서·표준화 통계·클래스 매핑을 아티팩트에 함께 묶어야 추론 때 같은 결과가 재현됩니다.`
+      ],
+      cite: `Day50 s08_evaluate.py · Day51 support.py · Day52 assets.py·handoff.py`
+    };
+  },
   core: () => {
-    const d = F.core.direct, t = d[0], im = d[1], pw = d[2], sw = F.power.swap, hr = F.core.head_ref;
+    const P = F.power, sw = P.swap, pw = F.core.direct[2];
+    const reqJson = [
+      `{`,
+      `  "task": "power",`,
+      `  "days": [`,
+      `    {"date": "${P.win28[0].d}", "gwh": ${P.win28[0].v}},`,
+      `    {"...": "총 28일 (1일 간격)"},`,
+      `    {"date": "${P.win28[27].d}", "gwh": ${P.win28[27].v}}`,
+      `  ]`,
+      `}`
+    ].join("\n");
+    const resJson = JSON.stringify(pw, null, 2);
+    return {
+      kind: `5단계 · 모델 서빙 · FastAPI · Pydantic · Core`,
+      title: `추론 서버 (AI Core) · 로드 · 검증 · 추론·교체`,
+      c: "--d4",
+      purpose: `세 모델 아티팩트를 하나의 추론 서버로 통합해, 잘못된 입력은 추론 전에 차단하고 모델을 교체·롤백해도 외부 인터페이스를 유지합니다.`,
+      body: `${cmpCards([
+        {
+          key: "load", c: "--d4", title: "1. 모델 로드 · FastAPI Lifespan", tags: ["GET /ai-core/health", "503"],
+          rows: [
+            ["역할", `요청마다 <code>.pt</code>를 다시 읽지 않고 서버 기동 시 표·사진·전력 3개 아티팩트를 메모리에 1회 로드합니다.`],
+            ["장애 격리", `아티팩트 누락이나 구조 불일치 시 <code>503</code>으로 준비 미완료를 알려 잘못된 추론을 막습니다.`]
+          ]
+        },
+        {
+          key: "schema", c: "--d4", title: "2. 입구 검증 · Pydantic 스키마", tags: ["POST /ai-core/predict", "422"],
+          rows: [
+            ["역할", `<code>task</code>별 필수 필드, 열 이름, 연속 28일 날짜 간격(<code>diff == 1일</code>)을 추론 전에 검증합니다.`],
+            ["상태 분리", `클라이언트 입력 오류는 모델에 닿기 전 <code>422</code>로 차단해 정상(<code>200</code>)·서버 오류(<code>503</code>)와 구분합니다.`]
+          ]
+        },
+        {
+          key: "swap", c: "--d4", title: "3. 추론 실행 · 모델 교체·롤백", tags: ["GET /ai-core/model-info", "Core.invoke"],
+          rows: [
+            ["역할", `<code>Core.invoke(req)</code>가 <code>task</code>에 맞는 모델을 실행하고 전처리 역변환까지 끝낸 JSON을 반환합니다.`],
+            ["교체 검증", `2015-01-01(실제 ${fmt(P.target.actual)} GWh · 공휴일) 기준 전력 모델을 바꿔도 같은 스키마로 응답합니다: <code>rnn ${fmt(sw.rnn)}</code> · <code>lstm ${fmt(sw.lstm)}</code> · <code>transformer ${fmt(sw.transformer)} GWh</code>`]
+          ]
+        }
+      ])}
+      <div class="pair">
+        <div><p class="lbl">요청 · POST /ai-core/predict</p><pre>${esc(reqJson)}</pre></div>
+        <div><p class="lbl">응답 · 200 OK (전력 예측 실측)</p><pre>${esc(resJson)}</pre></div>
+      </div>`,
+      featTitle: `서빙 구조의 핵심 차이`,
+      feat: [
+        `아티팩트 로드와 전처리 설정 동기화를 <code>Lifespan</code> 기동 시점에 끝내 매 요청의 지연과 불일치를 없앱니다.`,
+        `상태 코드를 <code>200</code>(정상)·<code>422</code>(입력 스키마 오류)·<code>503</code>(모델 미준비)로 분리해 운영 중 장애 원인을 바로 좁힙니다.`
+      ],
+      cite: `Day52 service.py · ai_core.py · GET /ai-core/health · GET /ai-core/model-info`
+    };
+  },
+  client: (focus) => {
+    const d = F.core.direct, t = d[0], im = d[1], pw = d[2], hr = F.core.head_ref;
     const rows = [
       ["표 (table)", "MyNet_B (frozen.pt)", `<code>${t.label}</code> · confidence ${t.score.toFixed(6)}`, "4경로 동일"],
       ["사진 (image)", "MyCNN_v4 (best.pt)", `<code>${im.label}</code> · confidence ${im.score.toFixed(6)}`, "4경로 동일"],
       ["전력 (power)", `${pw.model.toUpperCase()} (${pw.model}.pt + manifest.json)`, `<code>${pw.date}</code> · ${fmt(pw.value.toFixed(3))} ${pw.unit}`, "4경로 동일"]
     ].map(r => `<tr><td class="l">${r[0]}</td><td class="l">${r[1]}</td><td class="l">${r[2]}</td><td>${r[3]}</td></tr>`).join("");
     return {
-      kind: `모델 서빙 · FastAPI · LangChain Tool · MCP`,
-      title: `추론 서버 (AI Core) · 3개 모델과 4경로 동등성`,
+      kind: `6단계 · 클라이언트 · Agent · 호출 방식 비교`,
+      title: `호출 경로 · API vs LangChain Tool vs MCP`,
       c: "--d4",
-      body: `<div class="tags">
-          <span class="tag">POST /ai-core/predict</span>
-          <span class="tag">GET /ai-core/health</span>
-          <span class="tag">GET /ai-core/model-info</span>
-          <span class="tag ok">200 OK</span>
-          <span class="tag err">422 스키마 오류</span>
-          <span class="tag err">503 모델 미준비</span>
-        </div>
-        <div><p class="lbl">로컬 호출 · HTTP API · LangChain Tool · MCP 4경로 실측 대조 (분류 score = Softmax 최대 확률 confidence)</p>
-        <div class="scroll"><table><tr><th class="l">태스크</th><th class="l">로드 모델</th><th class="l">예측 응답</th><th>검증</th></tr>${rows}</table></div></div>
-        <div><p class="lbl">모델 교체 검증 (2015-01-01, 실제 ${fmt(F.power.target.actual)} GWh · 공휴일)</p>
-        <pre>rnn: ${fmt(sw.rnn)} GWh  |  lstm: ${fmt(sw.lstm)} GWh  |  transformer: ${fmt(sw.transformer)} GWh</pre>
-        <p class="cite" style="margin-top:.45rem">사진 로드 검산 참고 · Chelsea 기준 MyCNN_v4는 ${im.label} ${im.score.toFixed(6)}(오분류지만 로드 재현을 확인하는 기준값), ResNet18 head는 ${hr.label} ${hr.score.toFixed(6)}입니다.</p></div>`,
+      purpose: `하나의 추론 서버를 애플리케이션·LLM·외부 에이전트가 각자 환경에 맞는 방식으로 호출하면서, 4개 경로 모두 동일한 결과를 얻는 구조입니다.`,
+      body: `${cmpCards([
+        {
+          key: "api", c: "--d4", title: "로컬 · HTTP API (Core · HttpModel)", tags: ["직접 호출 · REST"],
+          rows: [
+            ["역할", `같은 Python 프로세스에서 <code>Core.invoke(req)</code>를 부르거나, 별도 서버에 <code>HttpModel</code> 어댑터로 JSON HTTP 요청을 보냅니다.`],
+            ["적용 상황", `백엔드 앱·배치·회귀 테스트에서 직접 호출할 때. 둘 다 <code>.invoke(req)</code> 규격이 같아 호출 코드 수정 없이 로컬↔HTTP를 전환합니다.`]
+          ]
+        },
+        {
+          key: "tool", c: "--d4", title: "LangChain Tool (@tool)", tags: ["classify_table", "classify_photo", "forecast_power"],
+          rows: [
+            ["역할", `추론 호출을 <code>@tool</code> 데코레이터와 설명·인자 타입으로 감싸 LLM이 선택해 실행할 수 있는 함수 3종으로 제공합니다.`],
+            ["적용 상황", `같은 Python 코드 안의 LLM·Agent가 사용자 요청을 해석해 알맞은 예측 도구를 골라 인자를 채워 실행할 때.`]
+          ]
+        },
+        {
+          key: "mcp", c: "--d4", title: "MCP · LangGraph (stdio 프로토콜)", tags: ["initialize", "tools/list", "tools/call"],
+          rows: [
+            ["역할", `표준 MCP 절차(<code>initialize → tools/list → tools/call</code>)로 도구를 외부에 공개해, 별도 프로세스나 LangGraph 워크플로에서 호출합니다.`],
+            ["적용 상황", `모델 서버의 내부 코드를 모르는 외부 에이전트나 여러 클라이언트가 표준 규약으로 도구를 재사용할 때.`]
+          ]
+        }
+      ], focus)}
+      <div><p class="lbl">4경로 응답 동등성 실측 (로컬 · HTTP · LangChain Tool · MCP)</p>
+        <div class="scroll"><table><tr><th class="l">태스크</th><th class="l">로드 모델</th><th class="l">4경로 공통 응답</th><th>검증</th></tr>${rows}</table></div></div>`,
+      featTitle: `방법 간 핵심 차이`,
       feat: [
-        `서버 기동 시 <code>FastAPI Lifespan</code>으로 세 모델 아티팩트를 한 번만 메모리에 로드합니다.`,
-        `<code>Pydantic</code>이 추론 전에 열 누락·날짜 간격 오류를 <code>422</code>로 차단합니다.`,
-        `로컬 <code>Core</code>와 HTTP 어댑터 <code>HttpModel</code>이 같은 <code>.invoke()</code> 인터페이스를 공유하므로 모델을 교체·롤백해도 Agent 코드를 바꿀 필요가 없습니다.`
+        `<b>호출 방식만 달라질 뿐 추론 엔진은 하나입니다.</b> 4가지 입구가 모두 같은 <code>Core.invoke</code> 규격을 타므로 경로가 달라도 결과가 일치합니다.`,
+        `<b>교체 범위가 격리됩니다.</b> 서버 쪽 모델을 교체·롤백해도 API·Tool·MCP 호출 측 에이전트 코드는 바꿀 필요가 없습니다.`
       ],
-      cite: `Day52 통합 검증 기록 (ai_core.py · service.py · agent_tools.py · handoff.py · test_work.py 8)`
+      note: `참고 · <code>confidence</code>는 Softmax 최대 확률입니다. Chelsea 사진의 <code>MyCNN_v4</code> 응답(<code>${im.label} ${im.score.toFixed(6)}</code>)은 오분류지만 모델 로드 재현을 확인하는 검산 기준값이며, <code>ResNet18 head</code> 비교 후보는 <code>${hr.label} ${hr.score.toFixed(6)}</code>을 반환합니다.`,
+      cite: `Day52 agent_tools.py · mcp_stdio.py · handoff.py · test_work.py`
     };
   }
 };
 
 let opener = null;
-function openPop(key) {
-  const d = POP[key]();
+function openPop(spec) {
+  const [key, focus] = Array.isArray(spec) ? spec : [spec, null];
+  const d = POP[key](focus);
   pop.querySelector("[data-pop-kind]").textContent = d.kind;
   pop.querySelector("[data-pop-title]").textContent = d.title;
-  const featHtml = `<div class="feat" style="--c:var(${d.c})"><p class="feat-h">핵심 포인트</p><ul>${d.feat.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
-  popBody.innerHTML = `${d.body}${featHtml}<p class="cite">출처 · ${d.cite}</p>`;
+  const purposeHtml = d.purpose ? `<p class="purpose">${d.purpose}</p>` : "";
+  const featHtml = `<div class="feat" style="--c:var(${d.c})"><p class="feat-h">${d.featTitle || "핵심 차이"}</p><ul>${d.feat.map(x => `<li>${x}</li>`).join("")}</ul></div>`;
+  const noteHtml = d.note ? `<p class="note">${d.note}</p>` : "";
+  popBody.innerHTML = `${purposeHtml}${d.body}${featHtml}${noteHtml}<p class="cite">출처 · ${d.cite}</p>`;
   opener = document.activeElement;
   pop.showModal();
+  pop.scrollTop = 0;
 }
 pop.querySelector("[data-pop-close]").addEventListener("click", () => pop.close());
 pop.addEventListener("click", e => { if (e.target === pop) pop.close(); });
 pop.addEventListener("close", () => { if (opener && opener.focus) opener.focus(); });
 
-function makeOpener(g, r, key, name) {
+function makeOpener(g, r, spec, name) {
   g.classList.add("src");
   g.setAttribute("tabindex", "0");
   g.setAttribute("role", "button");
-  g.setAttribute("aria-label", `${name} 상세 보기`);
+  g.setAttribute("aria-label", `${name} 방법과 차이 보기`);
   const s = el("g", { class: "see", transform: `translate(${(r.x + r.w - 3).toFixed(1)},${(r.y + 3).toFixed(1)})` }, g);
-  el("circle", { r: 8.5 }, s);
-  el("path", { d: "M-1.2 -1.2 m-2.6 0 a2.6 2.6 0 1 0 5.2 0 a2.6 2.6 0 1 0 -5.2 0 M0.8 0.8 L3.6 3.6" }, s);
-  g.addEventListener("click", () => openPop(key));
-  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPop(key); } });
+  el("circle", { r: 7.2 }, s);
+  el("path", { d: "M-1.1 -1.1 m-2.3 0 a2.3 2.3 0 1 0 4.6 0 a2.3 2.3 0 1 0 -4.6 0 M0.7 0.7 L3.1 3.1" }, s);
+  g.addEventListener("click", () => openPop(spec));
+  g.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); openPop(spec); } });
 }
 
 /* 재생 · 정지 (한 버튼) */
