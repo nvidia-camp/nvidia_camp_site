@@ -333,3 +333,4 @@
 | 2026-12-30 | llm/all | API·DB · LLM · Agent 영역도 RAG와 같은 방식으로 완성(네 영역 상자 44개, 팝업 = 큰 그림 + 개념). 영역 그림 코드를 하나의 틀로 통합 | main (공개 전) |
 | 2026-12-30 | llm/all | LLM·RAG 종합(전체 그림 + 영역 4개) 공개, 실제 사이트에서 이동·팝업 44개 확인 (release 1d04d2f) | 배포 |
 | 2026-12-31 | agent/20261231 | Day53(12/31 Agent Engineering ① · LangGraph, 강사님 Day 09 v7) 강사님 강의 HTML(Slack 03_자유_톡방 원본 2.4MB)과 강의 목차 tree.md(DATA.scenes 61개 화면 원문) 추가. 요약은 준비 중. lint·release·main 빌드 검사(HTML 246개) 통과, 로컬에서 Day 페이지·강의 화면·과목 목록 확인 | main |
+| 2026-12-31 | 배포 | release 055664a (--release --as-of 2026-12-31, rsync --checksum): Day53 LangGraph 강의 자료·강의 목차 공개. 실제 사이트 확인: /·/agent/eng/·/agent/20261231/·lecture/·view.html·download.html·/agent/20261230/ 200(배포본과 동일) | 배포 |
