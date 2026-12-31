@@ -317,3 +317,4 @@
 | 2026-12-28 | 배포 | release (main af5c23b, --release --as-of 2026-12-28, rsync --checksum): Day50 Colab 문제 노트북 폴더 링크 공개(홈·요약·강의 화면 Colab 버튼) | 배포 |
 | 2026-12-28 | 배포 | release (main 631092c, --release --as-of 2026-12-28, rsync --checksum): Day50 제목 ML & DNN (홈 카드·요약 페이지) | 배포 |
 | 2026-12-31 | 배포 | release (main 1064393, --release --as-of 2026-12-31, rsync --checksum): Day53 LangGraph 강의 자료·강의 목차 공개 | 배포 |
+| 2026-12-31 | 배포 | release (main d5f2ea8, --release --as-of 2026-12-31, rsync --checksum): Day53 LangGraph 요약 공개 | 배포 |
